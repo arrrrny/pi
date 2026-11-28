@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-11-27
+
 ### Breaking Changes
 
 - A named query's argument schema is JSON only: a `bytes()` leaf in `queries(Item, { name: args })` or in a private query's `[args, builder]` is refused at declaration, and a value that is not strict JSON as `isJsonValue` has it (bytes, a function, `undefined`, a non-finite number, an object of a class, an array with more properties than its items) is refused `invalid/args` when a reader opens, also past a schema that checks nothing (readers with equal arguments share one read, keyed by the arguments' canonical JSON; builders read arguments as canonical JSON does: key order immaterial, `-0` is `0`).
@@ -46,6 +48,8 @@
 - The plugins component's shared first making of a kind's set runs in the component's own context (aborted by `close`), each caller waiting in its own: one caller going away (a worker's start whose hold ended) no longer fails every other first use waiting for the same build, and a waiter leaves no abort listener behind.
 - Fixed an intermittent CI failure in the grant-cache eviction test when V8 deferred finalization.
 - `FileSystemSyncRemote` creates a slot once when two uploads of a session race (each session's creations are queued in the instance; one process writes a directory), flushes every file to disk before renaming it into place, and finds a session's head from a `head.json` written after each slot instead of reading every slot per upload.
+
+## [1.6.1] - 2026-11-25
 
 ### Breaking Changes
 
