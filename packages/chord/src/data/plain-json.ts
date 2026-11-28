@@ -5,27 +5,35 @@
 /**
  * Whether `value` is the plain JSON `kept` is (a value read before), as their canonical JSON texts were the same: object keys in any order,
  * `-0` as `0`, a field that is missing other than one that is `undefined`. `skip` names a key of the outer objects left
- * out of both. Allocates nothing and counts nothing: its caller counts the walk.
+ * out of both. Walks with an explicit stack, not the call stack, so a value nested thousands deep compares without
+ * overflowing; the stack holds only the pairs still to visit, so a shallow comparison allocates a handful of slots.
  */
 export function sameJson(kept: unknown, value: unknown, skip?: string): boolean {
-	if (kept === value) return true;
-	if (typeof kept !== "object" || kept === null || typeof value !== "object" || value === null) return false;
-	if (Array.isArray(kept)) {
-		if (!Array.isArray(value) || kept.length !== value.length) return false;
-		// Indexed: a for-of allocates an iterator per list.
-		for (let index = 0; index < kept.length; index++) if (!sameJson(kept[index], value[index])) return false;
-		return true;
+	const pending: unknown[] = [kept, value];
+	while (pending.length > 0) {
+		const right = pending.pop();
+		const left = pending.pop();
+		if (left === right) continue;
+		if (typeof left !== "object" || left === null || typeof right !== "object" || right === null) return false;
+		if (Array.isArray(left)) {
+			if (!Array.isArray(right) || left.length !== right.length) return false;
+			// Indexed: a for-of allocates an iterator per list.
+			for (let index = 0; index < left.length; index++) pending.push(left[index], right[index]);
+			continue;
+		}
+		if (Array.isArray(right)) return false;
+		const leftObject = left as { readonly [key: string]: unknown };
+		const rightObject = right as { readonly [key: string]: unknown };
+		let keys = 0;
+		// for-in: `Object.keys` allocates its list. Own keys only: a `__proto__` key is a key.
+		for (const key in rightObject) {
+			if (key === skip) continue;
+			if (!Object.hasOwn(leftObject, key)) return false;
+			pending.push(leftObject[key], rightObject[key]);
+			keys++;
+		}
+		for (const key in leftObject) if (key !== skip) keys--;
+		if (keys !== 0) return false;
 	}
-	if (Array.isArray(value)) return false;
-	const left = kept as { readonly [key: string]: unknown };
-	const right = value as { readonly [key: string]: unknown };
-	let keys = 0;
-	// for-in: `Object.keys` allocates its list. Own keys only: a `__proto__` key is a key.
-	for (const key in right) {
-		if (key === skip) continue;
-		if (!Object.hasOwn(left, key) || !sameJson(left[key], right[key])) return false;
-		keys++;
-	}
-	for (const key in left) if (key !== skip) keys--;
-	return keys === 0;
+	return true;
 }
