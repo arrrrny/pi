@@ -1,0 +1,264 @@
+# Dart release lane (pi_agent / pidart)
+#
+# This is the fork's first-class Dart deploy path. It is deliberately separate
+# from the upstream TypeScript pipeline (build-binaries.yml / release.yml, which
+# build and ship the Node/Bun `coding-agent`): nothing here builds, packages, or
+# publishes the TS packages, and nothing in the TS lane builds or publishes the
+# Dart port. The two lanes share only the `v*` tag that triggers them.
+#
+# A tagged release:
+#   1. runs the Dart gate (pub get, analyze, test, publish --dry-run),
+#   2. compiles the `pidart` executable for each target with `dart compile exe`
+#      and uploads the archives as release assets,
+#   3. publishes `pi_agent` to pub.dev through GitHub Actions OIDC (no token),
+#   4. stages a draft GitHub Release carrying the `pidart` binaries.
+#
+# Install path for consumers (no Node/Bun/npm):
+#   dart pub global activate pi
+#   export PATH="$HOME/.pub-cache/bin:$PATH"
+#   pidart --version
+
+name: Release (Dart port)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build/publish (e.g. v0.2.0)"
+        required: true
+        type: string
+      source_ref:
+        description: "Source ref to build/publish (defaults to tag)"
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-dart-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  SOURCE_REF: ${{ github.event.inputs.source_ref || github.event.inputs.tag || github.ref_name }}
+  DART_SDK: "3.9"
+
+jobs:
+  # The Dart gate. Every later job needs this green, so a release can never
+  # ship binaries or publish to pub.dev with a red analyze/test/dry-run.
+  dart-gate:
+    name: Dart gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: ${{ env.DART_SDK }}
+
+      - name: Resolve dependencies
+        working-directory: pi_agent
+        run: dart pub get
+
+      - name: Analyze
+        working-directory: pi_agent
+        run: dart analyze
+
+      - name: Test
+        working-directory: pi_agent
+        run: dart test -j 2
+
+      - name: Publish dry-run
+        working-directory: pi_agent
+        run: dart pub publish --dry-run
+
+  # Cross-compile `pidart` on each target's native runner. `dart compile exe`
+  # emits a host-platform binary, so the matrix runs on the matching OS/arch.
+  build-pidart:
+    name: build pidart (${{ matrix.platform }})
+    needs: dart-gate
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            platform: darwin-arm64
+          - runner: macos-13
+            platform: darwin-x64
+          - runner: ubuntu-latest
+            platform: linux-x64
+          - runner: windows-latest
+            platform: windows-x64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: ${{ env.DART_SDK }}
+
+      - name: Resolve dependencies
+        working-directory: pi_agent
+        run: dart pub get
+
+      - name: Compile pidart
+        working-directory: pi_agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          if [[ "${{ matrix.platform }}" == windows-* ]]; then
+            dart compile exe bin/pidart.dart -o build/pidart.exe
+          else
+            dart compile exe bin/pidart.dart -o build/pidart
+          fi
+
+      - name: Smoke-test pidart
+        working-directory: pi_agent
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.platform }}" == windows-* ]]; then
+            ./build/pidart.exe --version
+          else
+            ./build/pidart --version
+          fi
+
+      - name: Archive pidart
+        working-directory: pi_agent/build
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          platform="${{ matrix.platform }}"
+          if [[ "${platform}" == windows-* ]]; then
+            archive="pidart-${version}-${platform}.zip"
+            powershell.exe -NoProfile -NonInteractive -Command \
+              "Compress-Archive -LiteralPath pidart.exe -DestinationPath ${archive} -Force"
+          else
+            archive="pidart-${version}-${platform}.tar.gz"
+            tar -czf "${archive}" pidart
+          fi
+          echo "archive=${archive}" >> "$GITHUB_ENV"
+
+      - name: Upload pidart archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pidart-${{ matrix.platform }}
+          path: pi_agent/build/${{ env.archive }}
+          if-no-files-found: error
+          retention-days: 14
+
+  # Publish pi_agent to pub.dev via OIDC. setup-dart sets the OIDC environment;
+  # `dart pub publish` mints the GitHub Actions identity, so no secret is used.
+  publish-pub-dev:
+    name: Publish pi_agent to pub.dev
+    needs: dart-gate
+    runs-on: ubuntu-latest
+    environment: pub-dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: ${{ env.DART_SDK }}
+
+      - name: Resolve dependencies
+        working-directory: pi_agent
+        run: dart pub get
+
+      - name: Publish to pub.dev
+        working-directory: pi_agent
+        run: dart pub publish --force
+
+  # Collect the per-platform archives and stage a draft GitHub Release. The
+  # release is published (draft=false) only after every asset is present.
+  stage-github-release:
+    name: Stage GitHub release
+    needs:
+      - build-pidart
+      - publish-pub-dev
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
+
+      - name: Download pidart archives
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: pidart-*
+          path: release-assets
+
+      - name: Validate and stage draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          cd release-assets
+
+          expected_assets=(
+            "pidart-${version}-darwin-arm64.tar.gz"
+            "pidart-${version}-darwin-x64.tar.gz"
+            "pidart-${version}-linux-x64.tar.gz"
+            "pidart-${version}-windows-x64.zip"
+          )
+
+          # download-artifact nests each archive under its artifact directory.
+          for asset in "${expected_assets[@]}"; do
+            found="$(find . -type f -name "${asset}" -print -quit)"
+            test -n "${found}" || { echo "::error::Missing release asset ${asset}"; exit 1; }
+            mv "${found}" "./${asset}"
+          done
+
+          sha256sum "${expected_assets[@]}" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+
+          existing_release="$(gh release view "${RELEASE_TAG}" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          if [[ "${existing_release}" == "false" ]]; then
+            echo "::error::GitHub Release ${RELEASE_TAG} is already published. Refusing to mutate a public release."
+            exit 1
+          fi
+          if [[ "${existing_release}" == "true" ]]; then
+            gh release delete "${RELEASE_TAG}" --yes
+          fi
+
+          gh release create "${RELEASE_TAG}" \
+            --verify-tag \
+            --draft \
+            --title "${RELEASE_TAG}" \
+            --notes "Dart port (pi_agent / pidart). Install with: dart pub global activate pi" \
+            "${expected_assets[@]}" \
+            SHA256SUMS
