@@ -1,26 +1,26 @@
 # Upstream coverage report
 
 - Upstream: `earendil-works/pi` at `eac23310c3f91cb993b8ba5e0c3111527bdfdb8d`
-- Generator: `pi-coverage` v0.1.0 (node 24.15.0)
+- Generator: `pi-coverage` v0.1.0 (node 24.23.0)
 - Registry version: `eac23310c3f9`
-- Rows: 2970 total — 281 verified, 36 implemented_unverified, 0 in_progress, 2625 unported, 28 not_applicable
+- Rows: 2970 total — 290 verified, 36 implemented_unverified, 0 in_progress, 2616 unported, 28 not_applicable
 
 ## Per-package status
 
 | Area | Package | Version | Exports | Behaviors | Verified | Unverified | Not applicable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| schema | `@earendil-works/pi-schema` | 1.6.0 | 195 | 224 | 49 | 175 | 0 |
-| telemetry | `@earendil-works/pi-telemetry` | 1.6.0 | 72 | 55 | 55 | 0 | 0 |
-| chord | `@earendil-works/chord` | 1.6.0 | 1959 | 928 | 13 | 915 | 0 |
-| ai | `@earendil-works/pi-ai` | 1.6.0 | 1151 | 509 | 51 | 458 | 0 |
-| agent | `@earendil-works/pi-agent-core` | 1.6.0 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.6.0 | 738 | 306 | 36 | 267 | 3 |
-| codemode | `@earendil-works/pi-codemode` | 1.6.0 | 93 | 40 | 17 | 23 | 0 |
-| env | `@earendil-works/pi-env` | 1.6.0 | 50 | 19 | 4 | 15 | 0 |
-| mcp | `@earendil-works/pi-mcp` | 1.6.0 | 194 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.6.0 | 1538 | 705 | 15 | 690 | 0 |
-| tui | `@earendil-works/pi-tui` | 1.6.0 | 311 | 88 | 0 | 88 | 0 |
-| evals | `@earendil-works/pi-evals` | 1.6.0 | 42 | 7 | 0 | 7 | 0 |
+| schema | `@earendil-works/pi-schema` | 1.7.0 | 195 | 224 | 49 | 175 | 0 |
+| telemetry | `@earendil-works/pi-telemetry` | 1.7.0 | 72 | 55 | 55 | 0 | 0 |
+| chord | `@earendil-works/chord` | 1.7.0 | 2008 | 928 | 13 | 915 | 0 |
+| ai | `@earendil-works/pi-ai` | 1.7.0 | 1201 | 509 | 51 | 458 | 0 |
+| agent | `@earendil-works/pi-agent-core` | 1.7.0 | 91 | 54 | 29 | 0 | 25 |
+| durable | `@earendil-works/pi-durable` | 1.7.0 | 738 | 306 | 36 | 267 | 3 |
+| codemode | `@earendil-works/pi-codemode` | 1.7.0 | 93 | 40 | 17 | 23 | 0 |
+| env | `@earendil-works/pi-env` | 1.7.0 | 50 | 19 | 6 | 13 | 0 |
+| mcp | `@earendil-works/pi-mcp` | 1.7.0 | 195 | 35 | 12 | 23 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.7.0 | 1550 | 705 | 22 | 683 | 0 |
+| tui | `@earendil-works/pi-tui` | 1.7.0 | 316 | 88 | 0 | 88 | 0 |
+| evals | `@earendil-works/pi-evals` | 1.7.0 | 42 | 7 | 0 | 7 | 0 |
 
 ## Apps
 
@@ -14744,22 +14744,6 @@
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#85`
 
-### `env.packages-env-src-index.ts.RemoteExecutionEnv.api`
-
-- Area: `env`, kind: `api`
-- Upstream: `packages/env/src/index.ts` → `RemoteExecutionEnv`
-- Dart: `pi_agent/lib/src/execution_env.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#85`
-
-### `env.packages-env-src-index.ts.RemoteWatcher.api`
-
-- Area: `env`, kind: `api`
-- Upstream: `packages/env/src/index.ts` → `RemoteWatcher`
-- Dart: `pi_agent/lib/src/execution_env.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#85`
-
 ### `env.packages-env-test-build-daemon.ts.internal.test`
 
 - Area: `env`, kind: `test`
@@ -16176,14 +16160,6 @@
 - Divergence: GenerateBranchSummaryOptions configures the provider-backed generateBranchSummary; deferred with it to a later slice. Tracked in #44.
 - Issue: `#arrrrny/pi#79`
 
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.calculateContextTokens.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `calculateContextTokens`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
 ### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.compact.api`
 
 - Area: `coding-agent`, kind: `api`
@@ -16256,42 +16232,10 @@
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#79`
 
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.estimateContextTokens.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `estimateContextTokens`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
 ### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.estimateProjectedContextTokens.api`
 
 - Area: `coding-agent`, kind: `api`
 - Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `estimateProjectedContextTokens`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.estimateTokens.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `estimateTokens`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.findCutPoint.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `findCutPoint`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.findTurnStartIndex.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `findTurnStartIndex`
 - Dart: `pi_agent/lib/src/agent.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#79`
@@ -16312,14 +16256,6 @@
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#79`
 
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.getLastAssistantUsage.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `getLastAssistantUsage`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
 ### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.getSummarizationFailure.api`
 
 - Area: `coding-agent`, kind: `api`
@@ -16332,16 +16268,8 @@
 
 - Area: `coding-agent`, kind: `api`
 - Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `prepareCompaction`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#79`
-
-### `coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.shouldCompact.api`
-
-- Area: `coding-agent`, kind: `api`
-- Upstream: `packages/coding-agent/src/core/compaction/compaction.ts` → `shouldCompact`
-- Dart: `pi_agent/lib/src/agent.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
+- Dart: `pi_agent/lib/src/compaction.dart`
+- Divergence: Partial: the Dart `prepareCompaction` selects the cut point through the ported `findCutPoint` and reports tokensCut, but pre-dates upstream's CompactionPreparation shape (firstKeptEntryId, messagesToSummarize, turnPrefixMessages, fileOps, settings). Tracked in #79.
 - Issue: `#arrrrny/pi#79`
 
 ### `coding-agent.packages-coding-agent-src-core-compaction-utils.ts.SUMMARIZATION_SYSTEM_PROMPT.api`

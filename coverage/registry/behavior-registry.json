@@ -68054,18 +68054,16 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_entrypoint": "package:pi/agent.dart",
       "dart_impl": "pi_agent/lib/src/compaction.dart",
-      "dart_test": "pi_agent/test/compaction_test.dart",
-      "status": "verified",
-      "evidence": {
-        "kind": "dart_test",
-        "dart_test": "pi_agent/test/compaction_test.dart",
-        "normalization_version": 1,
-        "note": "Ports upstream `prepareCompaction` cut selection through `findCutPoint`."
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Partial: the Dart `prepareCompaction` selects the cut point through the ported `findCutPoint` and reports tokensCut, but pre-dates upstream's CompactionPreparation shape (firstKeptEntryId, messagesToSummarize, turnPrefixMessages, fileOps, settings). Tracked in #79.",
+        "approved_by": null
       },
-      "divergence": null,
-      "issue": null,
+      "issue": "arrrrny/pi#79",
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.prepareCompaction.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
