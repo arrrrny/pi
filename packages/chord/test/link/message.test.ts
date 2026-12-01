@@ -1022,8 +1022,12 @@ describe("the binary codec's medium strings", () => {
 	});
 
 	it("cost no more than a long one's per byte: 4,095 ASCII bytes take less than twice as long as 4,096", () => {
-		const encode = (bytes: number) => {
-			const message: Message = { kind: "result", call: 0, value: "a".repeat(bytes) };
+		// Both messages are built before the timed loop: a `repeat` inside it allocates an 8 KiB string per encode, so
+		// the reading then carries the allocator's and the collector's work rather than the codec's, and wanders far
+		// enough to fail on a slower runner (0.9 to 2.2 seen across hosts).
+		const medium: Message = { kind: "result", call: 0, value: "a".repeat(4_095) };
+		const long: Message = { kind: "result", call: 0, value: "a".repeat(4_096) };
+		const time = (message: Message) => {
 			const start = performance.now();
 			for (let index = 0; index < 2_000; index++) binaryCodec.encode(message);
 			return performance.now() - start;
@@ -1031,18 +1035,20 @@ describe("the binary codec's medium strings", () => {
 		// Warmed up first: while the encoder is still being compiled the two paths tier up at different times, and the
 		// ratio then says when, not what they cost (2.0 to 2.2 cold, 1.1 warm).
 		for (let round = 0; round < 10; round++) {
-			encode(4_095);
-			encode(4_096);
+			time(medium);
+			time(long);
 		}
-		const medium: number[] = [];
-		const long: number[] = [];
+		const mediumTimes: number[] = [];
+		const longTimes: number[] = [];
 		for (let round = 0; round < 11; round++) {
-			medium.push(encode(4_095));
-			long.push(encode(4_096));
+			mediumTimes.push(time(medium));
+			longTimes.push(time(long));
 		}
-		const median = (list: number[]) => list.sort((a, b) => a - b)[5]!;
+		// The smallest of each: a single reading only ever gains its host's noise (a preempted iteration, a collection),
+		// so the least of them is the closest either path comes to what it costs.
+		const fastest = (list: number[]) => Math.min(...list);
 		// Unit by unit (a loop over the text) this was 3 times as long; with an encoded copy 1.3 times.
-		expect(median(medium) / median(long)).toBeLessThan(2);
+		expect(fastest(mediumTimes) / fastest(longTimes)).toBeLessThan(2);
 	});
 });
 
