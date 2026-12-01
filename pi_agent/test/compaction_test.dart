@@ -20,17 +20,17 @@ void main() {
         AssistantMessage(content: [const TextBlock('hi there')]),
       ];
       final tokens = estimateContextTokens(messages);
-      expect(tokens, greaterThan(0));
+      expect(tokens.tokens, greaterThan(0));
     });
 
     test('empty messages return zero', () {
-      expect(estimateContextTokens([]), 0);
+      expect(estimateContextTokens([]).tokens, 0);
     });
 
     test('uses chars/4 heuristic', () {
       final text = 'a' * 40;
       final tokens = estimateContextTokens([UserMessage.text(text)]);
-      expect(tokens, 10);
+      expect(tokens.tokens, 10);
     });
   });
 
@@ -41,15 +41,19 @@ void main() {
         (_) => UserMessage.text('a' * 1000),
       );
       expect(
-        shouldCompact(messages, 10000, settings: const CompactionSettings()),
+        shouldCompact(
+          estimateContextTokens(messages).tokens,
+          10000,
+          settings: const CompactionSettings(),
+        ),
         isTrue,
       );
     });
 
     test('returns false when tokens within threshold', () {
-      final messages = [UserMessage.text('short')];
       expect(
-        shouldCompact(messages, 100000),
+        shouldCompact(
+            estimateContextTokens([UserMessage.text('short')]).tokens, 100000),
         isFalse,
       );
     });
@@ -61,7 +65,7 @@ void main() {
       );
       expect(
         shouldCompact(
-          messages,
+          estimateContextTokens(messages).tokens,
           10000,
           settings: const CompactionSettings(enabled: false),
         ),
@@ -71,61 +75,80 @@ void main() {
   });
 
   group('findCutPoint', () {
-    test('finds cut point for message entries', () {
-      final now = DateTime.now();
-      final entries = List.generate(
-        10,
-        (i) => MessageEntry(
+    MessageEntry userEntry(int i, {int chars = 40}) => MessageEntry(
           id: 'e$i',
           parentId: i > 0 ? 'e${i - 1}' : '',
-          timestamp: now,
+          timestamp: DateTime.now(),
           role: 'user',
-          message: UserMessage.text('a' * 40),
-        ),
-      );
+          message: UserMessage.text('a' * chars),
+        );
 
-      final cutPoint = findCutPoint(entries, 40);
-      expect(cutPoint, isNotNull);
-      expect(cutPoint!, lessThan(entries.length));
+    test('finds a cut point on a message entry', () {
+      final entries = [for (var i = 0; i < 10; i++) userEntry(i)];
+
+      final cutPoint = findCutPoint(entries, 0, entries.length, 40);
+      expect(entries[cutPoint.firstKeptEntryIndex], isA<MessageEntry>());
+      expect(cutPoint.firstKeptEntryIndex, lessThan(entries.length));
     });
 
-    test('returns null when not enough tokens', () {
-      final now = DateTime.now();
-      final entries = [
-        MessageEntry(
-          id: 'e0',
-          parentId: '',
-          timestamp: now,
-          role: 'user',
-          message: UserMessage.text('short'),
-        ),
-      ];
+    test('keeps everything when the budget exceeds the whole range', () {
+      final entries = [userEntry(0, chars: 4), userEntry(1, chars: 4)];
 
-      final cutPoint = findCutPoint(entries, 10000);
-      expect(cutPoint, isNull);
+      final cutPoint = findCutPoint(entries, 0, entries.length, 100000);
+      expect(cutPoint.firstKeptEntryIndex, 0);
+      expect(cutPoint.turnStartIndex, -1);
+      expect(cutPoint.isSplitTurn, isFalse);
     });
 
-    test('skips non-MessageEntry entries', () {
-      final now = DateTime.now();
+    test('returns startIndex when the range holds no valid cut point', () {
       final entries = <SessionTreeEntry>[
         ThinkingLevelChangeEntry(
           id: 'e0',
           parentId: '',
-          timestamp: now,
+          timestamp: DateTime.now(),
           level: ThinkingLevel.high,
-        ),
-        MessageEntry(
-          id: 'e1',
-          parentId: 'e0',
-          timestamp: now,
-          role: 'user',
-          message: UserMessage.text('a' * 400),
         ),
       ];
 
-      final cutPoint = findCutPoint(entries, 100);
-      expect(cutPoint, isNotNull);
-      expect(cutPoint, 1);
+      final cutPoint = findCutPoint(entries, 0, entries.length, 1);
+      expect(cutPoint.firstKeptEntryIndex, 0);
+      expect(cutPoint.isSplitTurn, isFalse);
+    });
+
+    test('backs up over leading non-context metadata entries', () {
+      final entries = <SessionTreeEntry>[
+        ThinkingLevelChangeEntry(
+          id: 'e0',
+          parentId: '',
+          timestamp: DateTime.now(),
+          level: ThinkingLevel.high,
+        ),
+        userEntry(1, chars: 400),
+      ];
+
+      // The budget is reached at the message, but the metadata entry above it
+      // contributes no context, so the kept range starts at it (upstream's
+      // `findCutPoint` scan).
+      final cutPoint = findCutPoint(entries, 0, entries.length, 100);
+      expect(cutPoint.firstKeptEntryIndex, 0);
+    });
+
+    test('splits a turn when the cut lands on an assistant message', () {
+      final entries = <SessionTreeEntry>[
+        userEntry(0, chars: 40),
+        MessageEntry(
+          id: 'e1',
+          parentId: 'e0',
+          timestamp: DateTime.now(),
+          role: 'assistant',
+          message: AssistantMessage(content: [TextBlock('b' * 4000)]),
+        ),
+      ];
+
+      final cutPoint = findCutPoint(entries, 0, entries.length, 500);
+      expect(cutPoint.firstKeptEntryIndex, 1);
+      expect(cutPoint.turnStartIndex, 0);
+      expect(cutPoint.isSplitTurn, isTrue);
     });
   });
 

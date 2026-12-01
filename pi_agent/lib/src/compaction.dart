@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'types.dart';
 import 'agent_loop.dart';
@@ -11,52 +12,353 @@ import 'llm_client.dart';
 /// Default compaction settings.
 const CompactionSettings defaultCompactionSettings = CompactionSettings();
 
+/// Characters budgeted for one image block in the chars/4 estimate.
+///
+/// Upstream's `ESTIMATED_IMAGE_CHARS` (`compaction.ts`): image payloads are
+/// not decoded, so a fixed size stands in for the tokens the provider bills.
+const int _estimatedImageChars = 4800;
+
 /// Calculates context tokens from a [Usage] object.
+///
+/// Port of `calculateContextTokens` in `compaction.ts`: cache reads and writes
+/// are part of the context a provider bills and are counted when the upstream
+/// summary field is absent — dropping them under-reports a cached conversation
+/// and delays compaction until the context window overflows.
 int calculateContextTokens(Usage usage) =>
-    usage.inputTokens + usage.outputTokens;
+    usage.inputTokens +
+    usage.outputTokens +
+    (usage.cacheReadInputTokens ?? 0) +
+    (usage.cacheCreationInputTokens ?? 0);
+
+/// Returns [message]'s usage when it is a valid context anchor.
+///
+/// Port of `getAssistantUsage` in `compaction.ts`: an assistant message that
+/// aborted, failed, or reported all-zero usage carries no trustworthy context
+/// size, so it never anchors the estimate.
+Usage? _getAssistantUsage(AgentMessage message) {
+  if (message is! AssistantMessage) return null;
+  final usage = message.usage;
+  if (usage == null) return null;
+  if (message.stopReason == StopReason.aborted ||
+      message.stopReason == StopReason.error) {
+    return null;
+  }
+  return calculateContextTokens(usage) > 0 ? usage : null;
+}
+
+/// Finds the last valid assistant message usage in session [entries].
+///
+/// Port of `getLastAssistantUsage` in `compaction.ts`.
+Usage? getLastAssistantUsage(List<SessionTreeEntry> entries) {
+  for (var i = entries.length - 1; i >= 0; i--) {
+    final entry = entries[i];
+    if (entry is MessageEntry) {
+      final usage = _getAssistantUsage(entry.message);
+      if (usage != null) return usage;
+    }
+  }
+  return null;
+}
+
+/// A context-size estimate anchored on the last usage the provider reported.
+///
+/// Port of `ContextUsageEstimate` in `compaction.ts`: [tokens] is
+/// [usageTokens] (the anchor's billed size) plus [trailingTokens] (the chars/4
+/// estimate of everything after it), so a conversation with a real usage
+/// reading is not re-estimated from scratch.
+class ContextUsageEstimate {
+  /// Total estimated context tokens.
+  final int tokens;
+
+  /// Tokens reported by the anchor usage, zero when there is no anchor.
+  final int usageTokens;
+
+  /// Tokens estimated for the messages after the anchor.
+  final int trailingTokens;
+
+  /// Index of the anchor message, or null when no usage anchored the estimate.
+  final int? lastUsageIndex;
+
+  /// Creates a context usage estimate.
+  const ContextUsageEstimate({
+    required this.tokens,
+    required this.usageTokens,
+    required this.trailingTokens,
+    required this.lastUsageIndex,
+  });
+}
 
 /// Estimates context tokens from a list of messages.
 ///
-/// Uses a chars/4 heuristic per message when usage data is unavailable.
-int estimateContextTokens(List<AgentMessage> messages) {
-  var total = 0;
-  for (final msg in messages) {
-    total += _estimateMessageTokens(msg);
+/// Port of `estimateContextTokens` in `compaction.ts`: the last valid
+/// assistant usage anchors the count and only the messages after it are
+/// estimated with the chars/4 heuristic.
+ContextUsageEstimate estimateContextTokens(List<AgentMessage> messages) {
+  var lastUsageIndex = -1;
+  for (var i = messages.length - 1; i >= 0; i--) {
+    if (_getAssistantUsage(messages[i]) != null) {
+      lastUsageIndex = i;
+      break;
+    }
   }
-  return total;
+
+  if (lastUsageIndex < 0) {
+    var estimated = 0;
+    for (final message in messages) {
+      estimated += estimateTokens(message);
+    }
+    return ContextUsageEstimate(
+      tokens: estimated,
+      usageTokens: 0,
+      trailingTokens: estimated,
+      lastUsageIndex: null,
+    );
+  }
+
+  final usageTokens =
+      calculateContextTokens(_getAssistantUsage(messages[lastUsageIndex])!);
+  var trailingTokens = 0;
+  for (var i = lastUsageIndex + 1; i < messages.length; i++) {
+    trailingTokens += estimateTokens(messages[i]);
+  }
+
+  return ContextUsageEstimate(
+    tokens: usageTokens + trailingTokens,
+    usageTokens: usageTokens,
+    trailingTokens: trailingTokens,
+    lastUsageIndex: lastUsageIndex,
+  );
 }
 
-/// Checks if compaction should be triggered based on estimated tokens.
+/// Checks if compaction should be triggered at [contextTokens].
+///
+/// Port of `shouldCompact` in `compaction.ts`: the threshold is the context
+/// window minus the tokens reserved for the response to come.
 bool shouldCompact(
-  List<AgentMessage> messages,
+  int contextTokens,
   int contextWindow, {
   CompactionSettings settings = defaultCompactionSettings,
 }) {
   if (!settings.enabled) return false;
-  final estimated = estimateContextTokens(messages);
-  return estimated > contextWindow - settings.reserveTokens;
+  return contextTokens > contextWindow - settings.reserveTokens;
 }
 
-/// Finds the cut point index in entries to keep [keepTokens] recent tokens.
+/// Sums the characters [content] contributes to the token estimate.
 ///
-/// Walks entries from leaf backward and returns the index where older
-/// entries should be summarized.
-int? findCutPoint(
-  List<SessionTreeEntry> entries,
-  int keepTokens, {
-  int startIndex = 0,
-}) {
-  var accumulated = 0;
-  for (var i = entries.length - 1; i >= startIndex; i--) {
-    final entry = entries[i];
-    if (entry is MessageEntry) {
-      accumulated += _estimateMessageTokens(entry.message);
-    }
-    if (accumulated >= keepTokens) {
-      return i;
+/// Port of `estimateTextAndImageContentChars` in `compaction.ts`: text blocks
+/// count their length and an image block counts a fixed
+/// [_estimatedImageChars], because the payload is neither decoded nor sent as
+/// text.
+int _estimateContentChars(List<ContentBlock> content) {
+  var chars = 0;
+  for (final block in content) {
+    switch (block) {
+      case TextBlock(:final text):
+        chars += text.length;
+      case ImageBlock():
+        chars += _estimatedImageChars;
     }
   }
-  return null;
+  return chars;
+}
+
+/// Estimates the token count for one [message] with a chars/4 heuristic.
+///
+/// Port of `estimateTokens` in `compaction.ts`. The estimate is deliberately
+/// conservative (it overestimates) so a cut point is chosen before the context
+/// window overflows. An assistant message counts thinking text and tool-call
+/// argument JSON, not only visible text; its own `usage` is ignored here
+/// because the caller anchors on it separately.
+int estimateTokens(AgentMessage message) {
+  final chars = switch (message) {
+    UserMessage(:final content) => _estimateContentChars(content),
+    ToolResultMessage(:final content) => _estimateContentChars(content),
+    CustomMessage(:final display) => display.length,
+    AssistantMessage(:final content) => content.fold<int>(0, (sum, block) {
+        return sum +
+            switch (block) {
+              TextBlock(:final text) => text.length,
+              ThinkingBlock(:final text) => text.length,
+              ToolCallBlock(:final name, :final arguments) =>
+                name.length + jsonEncode(arguments).length,
+              _ => 0,
+            };
+      }),
+  };
+  return (chars / 4).ceil();
+}
+
+/// The entry an earlier compaction or branch summary keeps as its first entry.
+///
+/// Port of `CutPointResult` in `compaction.ts`: [firstKeptEntryIndex] is the
+/// entry index to start keeping from, and a cut inside a turn also names the
+/// entry that starts that turn so the summary knows the prefix belongs to the
+/// turn it splits.
+class CutPointResult {
+  /// Index of the first entry to keep.
+  final int firstKeptEntryIndex;
+
+  /// Index of the entry that starts the turn being split, or -1.
+  final int turnStartIndex;
+
+  /// Whether this cut splits a turn (the cut point is not a turn start).
+  final bool isSplitTurn;
+
+  /// Creates a cut point result.
+  const CutPointResult({
+    required this.firstKeptEntryIndex,
+    required this.turnStartIndex,
+    required this.isSplitTurn,
+  });
+}
+
+/// The messages [entry] contributes to the LLM context.
+///
+/// Port of `sessionEntryToContextMessages` in `session-manager.ts`. A message
+/// entry contributes its message, a custom message entry contributes the
+/// message it carries, and a branch summary or compaction entry contributes its
+/// summary. Every other entry (model change, thinking level, label, plain
+/// custom) is display/state only and contributes nothing.
+List<AgentMessage> _entryContextMessages(SessionTreeEntry entry) {
+  switch (entry) {
+    case MessageEntry(:final message):
+      return [message];
+    case CustomMessageEntry(:final content):
+      return [content];
+    case BranchSummaryEntry(:final summary):
+      return [
+        CustomMessage(type: 'branchSummary', display: summary, data: const {}),
+      ];
+    case CompactionEntry(:final summary, :final tokensBefore):
+      return [
+        CustomMessage(
+          type: 'compactionSummary',
+          display: summary,
+          data: {'tokensBefore': tokensBefore},
+        ),
+      ];
+    default:
+      return const [];
+  }
+}
+
+/// Whether a message may be cut at: user-like and assistant messages, never a
+/// tool result (it must follow its tool call).
+bool _isCutPointMessage(AgentMessage message) => message is! ToolResultMessage;
+
+/// Whether a message starts a turn: a user-like message, never an assistant or
+/// a tool result.
+bool _isTurnStartMessage(AgentMessage message) => switch (message) {
+      UserMessage() => true,
+      CustomMessage() => true,
+      _ => false,
+    };
+
+/// Whether [entry] starts a turn. A compaction entry never does — its summary
+/// is a checkpoint, not user input.
+bool _isTurnStartEntry(SessionTreeEntry entry) {
+  if (entry is CompactionEntry) return false;
+  return _entryContextMessages(entry).any(_isTurnStartMessage);
+}
+
+/// Finds the valid cut points in `entries[startIndex, endIndex)`.
+List<int> _findValidCutPoints(
+  List<SessionTreeEntry> entries,
+  int startIndex,
+  int endIndex,
+) {
+  final cutPoints = <int>[];
+  for (var i = startIndex; i < endIndex; i++) {
+    final entry = entries[i];
+    if (entry is CompactionEntry) continue;
+    if (_entryContextMessages(entry).any(_isCutPointMessage)) {
+      cutPoints.add(i);
+    }
+  }
+  return cutPoints;
+}
+
+/// Finds the entry that starts the turn containing [entryIndex].
+///
+/// Port of `findTurnStartIndex` in `compaction.ts`. Returns -1 when no turn
+/// start exists in `[startIndex, entryIndex]`.
+int findTurnStartIndex(
+  List<SessionTreeEntry> entries,
+  int entryIndex,
+  int startIndex,
+) {
+  for (var i = entryIndex; i >= startIndex; i--) {
+    if (_isTurnStartEntry(entries[i])) return i;
+  }
+  return -1;
+}
+
+/// Finds the cut point in `entries[startIndex, endIndex)` that keeps
+/// approximately [keepRecentTokens] recent tokens.
+///
+/// Port of `findCutPoint` in `compaction.ts`. It walks backwards from newest,
+/// accumulating each entry's estimated context size, and stops at the first
+/// valid cut point that reaches the budget. Tool results are never cut points,
+/// so an assistant message with tool calls keeps its results. A cut that lands
+/// on a non-turn-start entry reports the turn it splits through
+/// [CutPointResult.turnStartIndex] and [CutPointResult.isSplitTurn].
+CutPointResult findCutPoint(
+  List<SessionTreeEntry> entries,
+  int startIndex,
+  int endIndex,
+  int keepRecentTokens,
+) {
+  final cutPoints = _findValidCutPoints(entries, startIndex, endIndex);
+
+  if (cutPoints.isEmpty) {
+    return CutPointResult(
+      firstKeptEntryIndex: startIndex,
+      turnStartIndex: -1,
+      isSplitTurn: false,
+    );
+  }
+
+  var accumulatedTokens = 0;
+  var cutIndex = cutPoints.first;
+
+  for (var i = endIndex - 1; i >= startIndex; i--) {
+    final messageTokens = _entryContextMessages(
+      entries[i],
+    ).fold<int>(0, (sum, message) => sum + estimateTokens(message));
+    if (messageTokens == 0) continue;
+    accumulatedTokens += messageTokens;
+
+    if (accumulatedTokens >= keepRecentTokens) {
+      // Prefer the closest valid cut point at or after this entry. If trailing
+      // tool results exceed the budget by themselves, keep their preceding
+      // assistant tool call instead of falling back to the first message.
+      cutIndex =
+          cutPoints.where((point) => point >= i).firstOrNull ?? cutPoints.last;
+      break;
+    }
+  }
+
+  // Include adjacent metadata entries that do not affect context, so the kept
+  // range starts on a meaningful entry. Stop at a compaction boundary or any
+  // entry that is context-visible.
+  while (cutIndex > startIndex) {
+    final prevEntry = entries[cutIndex - 1];
+    if (prevEntry is CompactionEntry ||
+        _entryContextMessages(prevEntry).isNotEmpty) {
+      break;
+    }
+    cutIndex--;
+  }
+
+  final startsTurn = _isTurnStartEntry(entries[cutIndex]);
+  final turnStartIndex =
+      startsTurn ? -1 : findTurnStartIndex(entries, cutIndex, startIndex);
+
+  return CutPointResult(
+    firstKeptEntryIndex: cutIndex,
+    turnStartIndex: turnStartIndex,
+    isSplitTurn: !startsTurn && turnStartIndex != -1,
+  );
 }
 
 /// Serializes messages to text for summarization.
@@ -85,19 +387,29 @@ String serializeConversation(List<AgentMessage> messages) {
 }
 
 /// Prepares compaction by identifying the cut point and categorizing entries.
+///
+/// [keepTokens] is the recent window to keep. A caller that also knows the
+/// context-visible end of the branch passes it as [endIndex], exactly as
+/// upstream's `prepareCompaction` does.
 CompactionPreparation prepareCompaction(
   List<SessionTreeEntry> entries,
   int keepTokens, {
+  int startIndex = 0,
+  int? endIndex,
   String? previousSummary,
 }) {
-  final cutIndex = findCutPoint(entries, keepTokens) ?? 0;
-  var tokensCut = 0;
-  for (var i = 0; i < cutIndex; i++) {
-    final entry = entries[i];
-    if (entry is MessageEntry) {
-      tokensCut += _estimateMessageTokens(entry.message);
-    }
-  }
+  final cut = findCutPoint(
+    entries,
+    startIndex,
+    endIndex ?? entries.length,
+    keepTokens,
+  );
+  final cutIndex = cut.firstKeptEntryIndex;
+  final tokensCut = cutIndex <= startIndex
+      ? 0
+      : entries
+          .sublist(startIndex, cutIndex)
+          .fold<int>(0, (sum, entry) => sum + _entryTokens(entry));
 
   return CompactionPreparation(
     cutIndex: cutIndex,
@@ -107,6 +419,11 @@ CompactionPreparation prepareCompaction(
     previousSummary: previousSummary,
   );
 }
+
+/// Sums the estimated tokens [entry] contributes to the context.
+int _entryTokens(SessionTreeEntry entry) => _entryContextMessages(
+      entry,
+    ).fold<int>(0, (sum, message) => sum + estimateTokens(message));
 
 /// Runs full compaction: find cut point, generate summary, return result.
 ///
@@ -182,19 +499,6 @@ Future<CompactionResult> compact(
     tokensBefore: preparation.tokensCut,
     usage: summarized.usage,
   );
-}
-
-int _estimateMessageTokens(AgentMessage message) {
-  final text = switch (message) {
-    UserMessage(:final content) =>
-      content.whereType<TextBlock>().map((b) => b.text).join(),
-    AssistantMessage(:final content) =>
-      content.whereType<TextBlock>().map((b) => b.text).join(),
-    ToolResultMessage(:final content) =>
-      content.whereType<TextBlock>().map((b) => b.text).join(),
-    CustomMessage(:final display) => display,
-  };
-  return (text.length / 4).ceil();
 }
 
 /// System prompt for a summarization request ([SUMMARIZATION_SYSTEM_PROMPT]).
