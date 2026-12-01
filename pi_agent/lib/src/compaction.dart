@@ -24,6 +24,12 @@ const int _estimatedImageChars = 4800;
 /// are part of the context a provider bills and are counted when the upstream
 /// summary field is absent — dropping them under-reports a cached conversation
 /// and delays compaction until the context window overflows.
+///
+/// Upstream short-circuits on `usage.totalTokens` when the provider reports a
+/// total. That short-circuit is intentionally omitted here: the Dart [Usage]
+/// type does not model a `totalTokens` field, so the component sum is the only
+/// available count. If a provider ever populates a total that differs from the
+/// component sum, the two implementations would disagree.
 int calculateContextTokens(Usage usage) =>
     usage.inputTokens +
     usage.outputTokens +
@@ -169,6 +175,13 @@ int _estimateContentChars(List<ContentBlock> content) {
 /// window overflows. An assistant message counts thinking text and tool-call
 /// argument JSON, not only visible text; its own `usage` is ignored here
 /// because the caller anchors on it separately.
+///
+/// Upstream also handles `system`, `bashExecution`, `branchSummary`, and
+/// `compactionSummary` variants. The Dart [AgentMessage] union has no
+/// `system`/`bashExecution` variants, so those cases are not applicable.
+/// Branch and compaction summaries are modeled as [CustomMessage] (see
+/// [_entryContextMessages], which builds them with `display` set to the raw
+/// summary text), so `display.length` here matches upstream's `summary.length`.
 int estimateTokens(AgentMessage message) {
   final chars = switch (message) {
     UserMessage(:final content) => _estimateContentChars(content),
