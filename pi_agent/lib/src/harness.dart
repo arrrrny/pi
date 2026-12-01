@@ -173,8 +173,11 @@ class Conversation {
     final model = _agent.state.model;
     final liveMessages = _agent.state.messages;
     if (liveMessages.length < 2 ||
-        !shouldCompact(liveMessages, model.contextWindow,
-            settings: effective)) {
+        !shouldCompact(
+          estimateContextTokens(liveMessages).tokens,
+          model.contextWindow,
+          settings: effective,
+        )) {
       return false;
     }
 

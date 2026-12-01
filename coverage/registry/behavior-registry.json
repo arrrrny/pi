@@ -67491,16 +67491,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_core_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_core_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `calculateContextTokens`: input + output + cache read + cache write."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.calculateContextTokens.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
@@ -67781,16 +67783,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_core_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_core_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `estimateContextTokens`: last valid usage anchors, trailing messages estimated."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.estimateContextTokens.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
@@ -67839,16 +67843,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_core_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_core_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `estimateTokens`: chars/4 over text, thinking, tool-call JSON and the image budget."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.estimateTokens.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
@@ -67868,16 +67874,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `findCutPoint`: valid cut points, split-turn reporting, metadata back-up."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.findCutPoint.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
@@ -67897,16 +67905,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `findTurnStartIndex`: last turn-start entry at or before the index."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.findTurnStartIndex.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
@@ -67984,16 +67994,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_core_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_core_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `getLastAssistantUsage`: skips aborted, error and all-zero usage."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.getLastAssistantUsage.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
@@ -68043,12 +68055,12 @@
       ],
       "adapter_requirements": [],
       "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
       "dart_test": null,
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Partial: the Dart `prepareCompaction` selects the cut point through the ported `findCutPoint` and reports tokensCut, but pre-dates upstream's CompactionPreparation shape (firstKeptEntryId, messagesToSummarize, turnPrefixMessages, fileOps, settings). Tracked in #79.",
         "approved_by": null
       },
       "issue": "arrrrny/pi#79",
@@ -68071,16 +68083,18 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/pi.dart",
+      "dart_impl": "pi_agent/lib/src/compaction.dart",
+      "dart_test": "pi_agent/test/compaction_core_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/compaction_core_test.dart",
+        "normalization_version": 1,
+        "note": "Ports upstream `shouldCompact`: threshold is the context window minus reserved tokens."
       },
-      "issue": "arrrrny/pi#79",
+      "divergence": null,
+      "issue": null,
       "id": "coding-agent.packages-coding-agent-src-core-compaction-compaction.ts.shouldCompact.api",
       "area": "coding-agent",
       "upstream_path": "packages/coding-agent/src/core/compaction/compaction.ts",
