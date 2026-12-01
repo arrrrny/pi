@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 describe("Baseten models", () => {
-	it("keeps the GLM 5.2 endpoint text-only", () => {
+	it("keeps GLM 5.2 text-only", () => {
 		expect(getModel("baseten", "zai-org/GLM-5.2").input).toEqual(["text"]);
 	});
 
