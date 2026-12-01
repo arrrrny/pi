@@ -51,11 +51,12 @@ void main() {
     });
 
     // pi#116: a conforming 2020-12 implementation walks the referencing chain
-    // and rebinds to the OUTERMOST in-scope schema carrying the same
-    // $dynamicAnchor name. This port has no scope chain, so a SHADOWED name
-    // (defined in more than one in-scope schema) is gated to unresolved rather
-    // than bound by a static first-match that could silently mis-validate. An
-    // unresolved $dynamicRef applies no constraint.
+    // and rebinds to the OUTERMOST schema carrying the same $dynamicAnchor
+    // name. This port has no scope chain: `_findAnchors` scans the whole root
+    // document, so a SHADOWED name (two anchors of the same name anywhere in
+    // the document, even in unrelated unreferenced `$defs`) is gated to
+    // unresolved rather than bound by a static first-match that could silently
+    // mis-validate. An unresolved $dynamicRef applies no constraint.
     test('a shadowed dynamicAnchor name applies no constraint', () {
       final root = <String, Object?>{
         '\$defs': {
