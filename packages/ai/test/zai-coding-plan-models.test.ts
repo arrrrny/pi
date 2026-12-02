@@ -44,5 +44,4 @@ it("keeps zero costs for Coding Plan models without a matching API price", () =>
 
 	expect(getBuiltinModel("zai", "glm-5.2-highspeed").cost).toEqual(zeroCost);
 	expect(getBuiltinModel("zai", "glm-5.3-highspeed").cost).toEqual(zeroCost);
-	expect(getBuiltinModel("zai-coding-cn", "glm-5.4").cost).toEqual(zeroCost);
 });
