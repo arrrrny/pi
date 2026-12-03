@@ -137,7 +137,9 @@ own session gets its own contract.
 export const SessionKind = defineWorkspace("sessions.session", { version: 2, leaf: true, makers: "anyone",
 	state: { row: SessionRow, detail: SessionDetail },
 	methods: { archive: method(), restore: method(), setModel: …, moveLocation: … },   // its name: Configure in the parent
-	ticks: { read: { label: messages.message("tickRead") }, send: { …, for: "people" }, stop: { …, for: "people" },
+	// Send and Stop include Read: an editing tick gives the reading one (target §3).
+	ticks: { read: { label: messages.message("tickRead") }, send: { …, for: "people", gives: ["read"] },
+		stop: { …, for: "people", gives: ["read"] },
 		manage: { …, for: "people", gives: ["detail", "archive", "restore", "setModel", "moveLocation"] } },
 	defaultTicks: { agents: [MAKE_ANY], everyone: ["read", "send"], guests: ["read"] },
 	create: { input: obj({ location: opt(Location) }) } });
@@ -332,6 +334,16 @@ are target-api §2 to §6, the kind in `contract.ts`, `thingServer`, `thingHarne
   (Files and Terminals name a machine) checks the caller's answer on that thing.
 - Nothing a person reads is written outside `messages.ts`: no English in a state value, a view or a key.
 
+**The page** (target-api.md §21, "Back, reload, links")
+- **Only the history owner touches navigation.** Page code moves the history only through `navigate`, `redirect`, its
+  view's `route.go` and `route.replace`, and `useSheet`: never `history.pushState`, `replaceState`, `go` or `back`, nor
+  `navigation.navigate` or `traverseTo` of its own, and it never cancels or intercepts a navigation (no `navigate`
+  listener calling `preventDefault()` or `intercept()`). A write the browser refuses (it throws: past its rate limit,
+  past its state's size) is reported, nothing more; one it silently ignores is outside the contract, like a veto.
+- A sheet's owner navigates while the sheet is open (`navigate` or `route.go` from inside it), not from `ended` after
+  it closed: its page then takes the open sheets' history entry. A menu takes `usePopup()` on its root, so it closes
+  when the page goes Back or Forward.
+
 **Code** (the Chord v2 code style of the root `AGENTS.md`, for plugin code too)
 - One concept per file, named after it; the first line says what the file is for; the public entry first, helpers
   below in the order used.
@@ -398,3 +410,6 @@ are target-api §2 to §6, the kind in `contract.ts`, `thingServer`, `thingHarne
 | A helper copied into the next plugin instead of shared (`useAction` and `failureText` word for word in two views; `person`, `holding`, `refused` in each kind's tests) | move it where both can import it in the change that needs the second copy: `apps/p3/plugins/things/test/kind-server.ts` for tests, `useErrorText` of `apps/p3/plugins/things/contract.web.tsx` for a failure's text (p3's) |
 | A plugin's or a kind's name written out as a string where it is compared (`by.plugin === "@earendil-works/p3-prompt"`, `"sessions.session"` written out in two other plugins beside its owner's `SESSION_KIND`) | import the owner's contract constant (`MACHINE_KIND`), or pass the data instead of asking who called (a `create.input`, a registry entry's `plugin`) |
 | A table's definition changed in place (a column added to a version that was already on main): Chord refused to open the stores written by the build before, and a running Pi's update broke | never in place once a Pi runs on it (for p4: from its first lasting deploy, the team's own, not the ephemeral p4.mariozechner.at; before it a version-1 table changes in place): `evolveTable` to a new version with a migration and its test, in the same commit; a contract whose members change bumps its `version` (decision 125) |
+| A component took its phone or desktop form from its own container's width, which needs measuring: until a `ResizeObserver` reported it guessed, so a phone's Settings view opened every section for a moment and their effects held their lists; every fix of the guess (measuring in the commit, a layout box, a hidden host, a reveal into a box of no size) found another edge | the form is the viewport's (`useNarrowViewport()` of `/v1/web`, `matchMedia`, known before the first render), as the chrome's; a narrow pane on a desktop shows the desktop form, and a look that should follow the pane reflows by a CSS container query (the pane's body is the query container; decision 188) |
+| A make read a kind's hooks (its registration) after an earlier part's `making` had awaited, while it had checked the input against the kind's data before: a reload in between passed as unchanged, so the new code's hooks ran on a make checked by the old | read a registration's data and hooks in one synchronous step with the check that uses them, before the first wait, and compare at every later step and in the commit (ERNDL-1249) |
+| A write decided from the cached rows a refusal that must hold for archived rows too (unlinking a fixed thing): an archive takes its rows out of the caches, so the check saw nothing and the write went on | read the fact from the row the write itself reads (the persisted thing beside its link); the caches hold live rows only (ERNDL-1249) |
