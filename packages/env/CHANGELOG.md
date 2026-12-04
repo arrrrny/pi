@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `pi-env agent` reaches Radius with the hybrid post-quantum key exchange X25519MLKEM768 (rustls with aws-lc-rs), so recorded traffic stays safe if X25519 or P-256 is broken; a gateway without it falls back to a classical key exchange.
+
 ### Added
 
 - `RemoteExecutionEnv.flushDir` and the daemon's `fsyncdir` operation (feature `fsyncdir`): a directory's list of names flushed to disk, Durable's new `FileSystem.flushDir`. A daemon released before it reports `not_supported` ([#12683](https://github.com/earendil-works/pi/issues/12683)).
@@ -12,7 +16,6 @@
 ### Fixed
 
 - Fixed shell commands on Windows remotes running only partly, with exit code 0, under Git Bash when longer than about 8 KB or made of newline-separated words without spaces; the daemon now passes them in the `PI_BASH_COMMAND` environment variable, as `NodeExecutionEnv` does ([#12704](https://github.com/earendil-works/pi/issues/12704))
-
 ## [1.7.0] - 2026-11-27
 
 ### Fixed
