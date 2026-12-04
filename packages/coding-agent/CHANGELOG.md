@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-## [1.8.0] - 2026-12-03
-
 ### New Features
 
 - **[MCP 2026-07-28](docs/mcp.md#protocol-versions):** Pi speaks the stateless MCP revision with servers that reject `initialize`, or with any server when `"protocol": "2026-07-28"` is set.
@@ -69,7 +67,6 @@
 - Fixed the TUI rendering without colors under GNU screen when an inherited `COLORTERM` advertised truecolor; pi now uses 256 colors there unless `PI_TRUE_COLOR=1` or `terminal.trueColor` opts in ([#10618](https://github.com/earendil-works/pi/issues/10618))
 - Fixed quoted lists losing the quote color after the bullet, and HTML and LaTeX blocks inside quotes not using the quote color ([#12663](https://github.com/earendil-works/pi/issues/12663))
 - Fixed `@` file autocomplete passing queries that start with `-` to `fd` as options, so `@-test` showed nothing and `@-u` listed ignored files ([#12719](https://github.com/earendil-works/pi/issues/12719), [#12720](https://github.com/earendil-works/pi/pull/12720) by [@acmerfight](https://github.com/acmerfight))
-
 ## [1.7.0] - 2026-11-27
 
 ### New Features
