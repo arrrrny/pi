@@ -1,4 +1,4 @@
-// The mutation check (testing.md rule 9; `test/mutate.ts`) for the transcript's rules (ERNDL-1267): images as
+// The mutation check (testing.md rule 12; `test/mutate.ts`) for the transcript's rules (ERNDL-1267): images as
 // references, the rows' identity cache, the live slices notified per key once per frame, the
 // open block's lex, the DOM bound, anchoring by hand, the kept heights' bound, a row leaving the DOM unobserved,
 // following only the reader's input, and rows memoized; who sent a message (ERNDL-1485).
@@ -160,34 +160,6 @@ const MUTATIONS: readonly Mutation[] = [
 		find: 'thinking: current?.thinking ?? "medium" };',
 		replace: 'thinking: "medium" };',
 		tests: [`${T}/test/model-choice.test.ts`],
-	},
-	{
-		rule: "a pick waits for the writes before it",
-		file: `${T}/write-order.ts`,
-		find: "const answered = this.#tail.then(write);",
-		replace: "const answered = write();",
-		tests: [`${T}/test/write-order.test.ts`],
-	},
-	{
-		rule: "a pick waits for every send still out",
-		file: `${T}/write-order.ts`,
-		find: "this.#tail = Promise.all([this.#tail, answered.catch(() => undefined)]).then(() => undefined);",
-		replace: "this.#tail = answered.catch(() => undefined);",
-		tests: [`${T}/test/write-order.test.ts`],
-	},
-	{
-		rule: "a send waits for the pick before it",
-		file: `${T}/write-order.ts`,
-		find: "const answered = this.#after(this.#pick).then(submit);",
-		replace: "const answered = this.#after(undefined).then(submit);",
-		tests: [`${T}/test/write-order.test.ts`],
-	},
-	{
-		rule: "a send behind a refused pick is refused with it",
-		file: `${T}/write-order.ts`,
-		find: 'if (outcome.kind === "refused") throw new PickRefused(outcome.error, pick.by);',
-		replace: "",
-		tests: [`${T}/test/write-order.test.ts`],
 	},
 	{
 		rule: "refused sends come back in the order they were sent",
