@@ -159,8 +159,8 @@ void main() {
     });
 
     test('stringifies as its name and message', () {
-      expect(invalid('member', 'no method').toString(),
-          'ChordError: no method');
+      expect(
+          invalid('member', 'no method').toString(), 'ChordError: no method');
     });
 
     test('invalid builds an invalid error with its reason and details', () {
@@ -201,8 +201,8 @@ void main() {
     });
 
     test('stringifies as its name and message', () {
-      expect(PluginError('quota', 'too many').toString(),
-          'PluginError: too many');
+      expect(
+          PluginError('quota', 'too many').toString(), 'PluginError: too many');
     });
   });
 

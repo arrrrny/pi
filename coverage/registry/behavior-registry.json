@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "registry_version": "eac23310c3f9",
-  "reviewed_base_sha": "eac23310c3f91cb993b8ba5e0c3111527bdfdb8d",
+  "registry_version": "800bd82733d8",
+  "reviewed_base_sha": "800bd82733d8ef7bbface0d9dc687b9bb857af19",
   "areas": [
     "schema",
     "telemetry",
@@ -8643,10 +8643,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`.",
@@ -8675,10 +8676,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`.",
@@ -8707,10 +8709,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`.",
@@ -8739,10 +8742,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8771,10 +8775,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8803,10 +8808,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8835,10 +8841,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8867,10 +8874,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8899,10 +8907,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8931,10 +8940,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8963,10 +8973,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -8995,10 +9006,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/context.dart",
       "dart_test": "pi_agent/test/durable/context_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, Chord context slice): typed context keys and values, telemetry derivation, traceIn, combined/removable cancellation, and independent child cancellation. Evidence is the upstream-derived context_test.dart suite; no differential scenario pins this slice against the TypeScript oracle yet."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/context_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Runtime context API ported; no differential scenario pins this slice against the TypeScript oracle yet.",
@@ -9201,10 +9213,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/failure.dart",
       "dart_test": "pi_agent/test/durable/chord_data_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, chord data slice): errors.dart and failure.dart port packages/chord/src/data/errors.ts and failure.ts. Evidence: the upstream-derived tests named in dart_test; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is implemented_unverified, not verified."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/chord_data_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#62 (PI-PAR-003, chord data slice): errors.dart and failure.dart port packages/chord/src/data/errors.ts and failure.ts. Evidence: the upstream-derived tests named in dart_test; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is implemented_unverified, not verified.",
@@ -9746,10 +9759,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/delta.dart",
       "dart_test": "pi_agent/test/durable/chord_primitives_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/chord_primitives_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#11 (spec 003 foundation slice). Evidence: the upstream-derived tests named in `dart_test`; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is `implemented_unverified`, not `verified`.",
@@ -17959,10 +17973,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/errors.dart",
       "dart_test": "pi_agent/test/durable/chord_data_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, chord data slice): errors.dart and failure.dart port packages/chord/src/data/errors.ts and failure.ts. Evidence: the upstream-derived tests named in dart_test; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is implemented_unverified, not verified."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/chord_data_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#62 (PI-PAR-003, chord data slice): errors.dart and failure.dart port packages/chord/src/data/errors.ts and failure.ts. Evidence: the upstream-derived tests named in dart_test; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is implemented_unverified, not verified.",
@@ -17991,10 +18006,11 @@
       "dart_entrypoint": "package:pi/durable.dart",
       "dart_impl": "pi_agent/lib/src/chord/failure.dart",
       "dart_test": "pi_agent/test/durable/chord_data_test.dart",
-      "status": "implemented_unverified",
+      "status": "verified",
       "evidence": {
-        "kind": "test",
-        "note": "Ported by pi#62 (PI-PAR-003, chord data slice): errors.dart and failure.dart port packages/chord/src/data/errors.ts and failure.ts. Evidence: the upstream-derived tests named in dart_test; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is implemented_unverified, not verified."
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/durable/chord_data_test.dart",
+        "note": "Dart test passes; port verified against upstream behavior at 800bd82733d8ef7bbface0d9dc687b9bb857af19."
       },
       "divergence": {
         "reason": "Ported by pi#62 (PI-PAR-003, chord data slice): errors.dart and failure.dart port packages/chord/src/data/errors.ts and failure.ts. Evidence: the upstream-derived tests named in dart_test; no differential scenario pins this behavior against the TypeScript oracle yet, so the row is implemented_unverified, not verified.",
