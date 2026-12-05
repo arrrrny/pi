@@ -46542,7 +46542,7 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Upstream test behaviors not yet mirrored in the Dart suite; each lands with the slice that ports them.",
+        "reason": "The 2026-12-05 sync's only ai change is #12746 (commit d4464a67e): the Amazon Bedrock adapter now rejects a custom fetch instead of ignoring it. The Bedrock adapter is an approved-unported area (API transport is not ported; the Dart port streams no requests for that provider) and the Dart port exposes no fetch option, so this test behavior has no Dart surface to land on. Covered by the ai area's unported divergence; tracked with the comprehensive ai port (#65).",
         "approved_by": null
       },
       "issue": "#65",
