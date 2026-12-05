@@ -83,7 +83,10 @@ FailureCause waitingFor(String blocker, ChordError error) {
       (error.code == 'unavailable' && error.reason == 'version');
   final wrapped = version
       ? ChordError(
-          code: 'unavailable', reason: 'version', message: message, cause: error)
+          code: 'unavailable',
+          reason: 'version',
+          message: message,
+          cause: error)
       : ChordError(code: 'unavailable', message: message, cause: error);
   return FailureCause.waiting(wrapped);
 }

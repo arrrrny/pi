@@ -195,14 +195,16 @@ void main() {
 
     test('a root replacement is adopted, not copied', () {
       final replacement = <String, Object?>{'fresh': true};
-      final returned = apply(<String, Object?>{'old': true},
-          <Op>[OpReplace(replacement)]);
+      final returned =
+          apply(<String, Object?>{'old': true}, <Op>[OpReplace(replacement)]);
       expect(returned, same(replacement));
     });
 
     test('an unresolvable path fails with PathError', () {
       expect(
-          () => apply(<String, Object?>{'count': 1}, <Op>[
+          () => apply(<String, Object?>{
+                'count': 1
+              }, <Op>[
                 OpAppend(<Seg>['count'], 'x'),
               ]),
           throwsA(isA<PathError>()));
@@ -220,17 +222,16 @@ void main() {
 
   group('RESERVED_SEGMENTS', () {
     test('names the three prototype-chain segments', () {
-      expect(RESERVED_SEGMENTS, <String>{'__proto__', 'constructor', 'prototype'});
+      expect(
+          RESERVED_SEGMENTS, <String>{'__proto__', 'constructor', 'prototype'});
     });
 
     test('both appliers reject reserved segments with UnsafePathError', () {
       for (final segment in RESERVED_SEGMENTS) {
         final op = OpSet(<Seg>[segment, 'x'], true);
-        expect(
-            () => applyImmutable(<String, Object?>{}, <Op>[op]),
+        expect(() => applyImmutable(<String, Object?>{}, <Op>[op]),
             throwsA(isA<UnsafePathError>()));
-        expect(
-            () => apply(<String, Object?>{}, <Op>[op]),
+        expect(() => apply(<String, Object?>{}, <Op>[op]),
             throwsA(isA<UnsafePathError>()));
       }
     });
