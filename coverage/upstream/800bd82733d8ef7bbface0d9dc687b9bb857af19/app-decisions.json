@@ -16,19 +16,19 @@
     {
       "path": "apps/p4",
       "decision": "not_applicable",
-      "reason": "Product application (the p4 desktop/web app); it exercises the packages but exposes no Dart library surface to port.",
+      "reason": "p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p4-mac",
       "decision": "not_applicable",
-      "reason": "Native macOS shell for p4; platform-specific UI and packaging with no Dart library surface to port.",
+      "reason": "Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p4-windows",
       "decision": "not_applicable",
-      "reason": "Native Windows shell for p4; platform-specific UI and packaging with no Dart library surface to port.",
+      "reason": "Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port.",
       "approved_by": "arrrrny"
     }
   ]
