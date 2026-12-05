@@ -76061,7 +76061,7 @@
       "behavior_kind": "test"
     },
     {
-      "description": "test behavior in packages/coding-agent/test/keybindings.test.ts (scaffolded; needs human review).",
+      "description": "test behavior in packages/coding-agent/test/keybindings.test.ts Ported into pi_agent/lib/src/coding_agent/keybindings.dart.",
       "normative_refs": {
         "readme": "packages/coding-agent/README.md",
         "spec": null,
@@ -76072,15 +76072,16 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/agent.dart",
-      "dart_impl": "pi_agent/lib/src/agent.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/coding_agent.dart",
+      "dart_impl": "pi_agent/lib/src/coding_agent/keybindings.dart",
+      "dart_test": "pi_agent/test/coding_agent/keybindings_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/coding_agent/keybindings_test.dart",
+        "normalization_version": 1
       },
+      "divergence": null,
       "issue": "arrrrny/pi#79",
       "id": "coding-agent.packages-coding-agent-test-keybindings.test.ts.internal.test",
       "area": "coding-agent",
