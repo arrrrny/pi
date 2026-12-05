@@ -17,6 +17,18 @@
 // not yet ported to Dart; this file ports only the config-file loading layer
 // the #12818 change touches, with the resolved-keys lookup the load path
 // needs.
+//
+// Two upstream steps are intentionally omitted in this TUI-subset port, so the
+// divergence is explicit rather than silent:
+//   - `toKeybindingsConfig` (schema validation and the `$schema` skip) is not
+//     ported. A binding value of the wrong type (for example a number) is kept
+//     and normalized to an empty key list by [_normalizeKeys] instead of being
+//     dropped by schema validation.
+//   - The migration table ([_keybindingNameMigrations]) carries only
+//     `exit -> app.exit`, not the full upstream `KEYBINDING_NAME_MIGRATIONS`
+//     tui/app catalog. A config using any other legacy id (for example
+//     `submit` or `interrupt`) is kept as-is and then dropped by [_resolveKeys],
+//     which iterates only the defined [keybindings].
 
 import 'dart:convert';
 import 'dart:io';
