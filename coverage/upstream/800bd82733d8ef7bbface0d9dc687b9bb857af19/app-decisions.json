@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "path": "apps/p2",
+      "decision": "not_applicable",
+      "reason": "Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/p2-mac",
+      "decision": "not_applicable",
+      "reason": "Native macOS shell for p2; platform-specific UI with no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/p4",
+      "decision": "not_applicable",
+      "reason": "Product application (the p4 desktop/web app); it exercises the packages but exposes no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/p4-mac",
+      "decision": "not_applicable",
+      "reason": "Native macOS shell for p4; platform-specific UI and packaging with no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/p4-windows",
+      "decision": "not_applicable",
+      "reason": "Native Windows shell for p4; platform-specific UI and packaging with no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    }
+  ]
+}
