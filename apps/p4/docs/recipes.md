@@ -767,9 +767,9 @@ function asServer<T>(fn: (ctx: Ctx<P4Principal>) => Promise<T>): Promise<T> {
 ```
 ```ts
 // rc-ops/test/ops.test.ts
-/** Runs `fn` as `person`, over a link signed in as them: what their page or a script of theirs does. */
-async function as<T>(person: Person, fn: (ctx: Ctx<P4Principal>) => Promise<T>): Promise<T> {
-  return (await t.client(person, context)).root(fn, context);
+/** Runs `fn` as `who`, over a link signed in as them: what their page or a script of theirs does. */
+async function as<T>(who: PagePerson, fn: (ctx: Ctx<P4Principal>) => Promise<T>): Promise<T> {
+  return (await t.client(who, context)).root(fn, context);
 }
 ```
 ```ts
@@ -848,7 +848,7 @@ describe("people", () => {
   it("invites by a link whose secret is only in its fragment", async () => {
     const { url } = await as(owner, async (ctx) => {
       const manage = withTicks(await ctx.get(Workspace, { workspace: home }), "managePeople")!;
-      return manage.invite({ name: "For Bo", role: "member", uses: "one" }, ctx);
+      return manage.invite({ note: "for Bo", role: "member", uses: "one" }, ctx);
     });
     assert.match(url, /^\/_p4\/sign-in\/invite\/#.+/);
   });
@@ -858,18 +858,20 @@ describe("people", () => {
 - `putIn` takes a party the picker offers the caller (`usePicker`); one no longer offered is refused.
 - Taking out removes this workspace's row; one present from above stays (`hideParty` hides them).
 - Links expire (7 days by default, at most 90: `invite` in `plugins/things/workspace.ts`).
+- `note` is only for the inviter ("for Bo"); the newcomer types their own name on the link's page, which offers it.
 
 See: target [§10](target-api.md#10-people-persons-groups-invites).
 
 ### I want an invite button
 
-On the page, `Workspace.invite({ name, role, uses?, expires?, group? })` answers the link's path (its secret after
+On the page, `Workspace.invite({ note?, role, uses?, expires?, group? })` answers the link's path (its secret after
 `#`) and the page adds its origin. It is given by Manage people, so `withTicks(ws, "managePeople")` decides whether to
 draw anything.
 
 The button, nothing without Manage people: `rc-team/invite-button.tsx`.
 
-- A guest joins the workspace's Guests group, never Everyone here.
+- A guest joins the workspace's Guests group, never Everyone here. Its ticks start from each kind's `guests` defaults;
+  Who may's Guests line gives or withholds more, each capped by what Everyone here has.
 - `Invite { workspace, onClose }` is the built-in dialog.
 
 See: target [§10](target-api.md#10-people-persons-groups-invites).
@@ -1522,7 +1524,7 @@ See: target [§14](target-api.md#14-lists-finding-things) ("Selections"),
 
 A session is a workspace of kind `SessionWorkspace` (`sessions.session`, a leaf); server code makes one like any
 workspace, its input naming what the session defaults don't (`model`, `location`, `shared`, `opensWith`). Its agents
-live in its fixed agent thing; a person with Send there writes to them through `TranscriptFeed` (`/v1`), one
+live in its fixed agent thing; a person with Send there writes to them through `AgentConversation` (`/v1`), one
 conversation of the session on its worker: `submit({ text, requestId })` (Send), `abort()` (Stop). The first hold
 starts the worker.
 
@@ -1552,7 +1554,7 @@ export async function startSession(
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { describe, it } from "node:test";
-import { MAIN_CONVERSATION, TranscriptFeed, until, Workspace, withTicks } from "@earendil-works/p4/v1";
+import { AgentConversation, MAIN_CONVERSATION, until, Workspace, withTicks } from "@earendil-works/p4/v1";
 import type { ConversationView, EntryRecord } from "@earendil-works/p4/v1/web";
 import { within } from "../../../../test/until.ts";
 
@@ -1563,7 +1565,7 @@ describe("a session", () => {
       await manage.putIn({ party: { kind: "person", person: ann.id } }, ctx); // Ann gets Send there by default
     });
     const answer = await as(ann, async (ctx) => {
-      const feed = await ctx.get(TranscriptFeed, { session, conversation: MAIN_CONVERSATION });
+      const feed = await ctx.get(AgentConversation, { session, conversation: MAIN_CONVERSATION });
       // A random id per input: a retry with the same id is taken once.
       await withTicks(feed, "send")!.submit({ text: "Hi!", requestId: randomUUID() }, ctx);
       const read = withTicks(feed, "read")!;
@@ -1591,9 +1593,9 @@ See: target [§9](target-api.md#9-sessions-and-the-agent-thing); [`sessions.md`]
 
 ### I want to read a session's transcript
 
-Read on the agent thing gives `TranscriptFeed`'s `view` (Durable's conversation view: a window over the newest entries,
-live, and the conversation's documents) and `entries({ minEntryId?, maxEntryId?, order?, limit })`, pages of at most
-100 entries before what a view holds. Entries are Durable's `EntryRecord`s: `kind` (`pi.user`, `pi.assistant`, a
+Read on the agent thing gives `AgentConversation`'s `view` (Durable's conversation view: a window over the newest
+entries, live, and the conversation's documents) and `entries({ minEntryId?, maxEntryId?, order?, limit })`, pages of at
+most 100 entries before what a view holds. Entries are Durable's `EntryRecord`s: `kind` (`pi.user`, `pi.assistant`, a
 plugin's own), `model` (the messages they add to the model's context) and `data`; images come as references
 (`image(ref)` gives the bytes).
 
@@ -1668,10 +1670,23 @@ describe("a secret", () => {
 });
 ```
 
-- Never the value in state, a make input, a log or a store row: a credential comes into a make as a one-time sign-in
-  attempt that `making` puts into `Secrets` (the model provider kinds).
-- Workers and pages can't hold `Secrets`: a worker asks its kind's server object, which answers only what the call
-  needs.
+- Never the value in state, a make input, a log or a feature plugin's store row: a credential comes into a make as a
+  one-time sign-in attempt that `making` puts into `Secrets` (the model provider kinds).
+- Every `put` uses Pi's fixed file vault. There is no workspace, vault or backend selector, and another `VaultV1` kind
+  does not become eligible by being installed.
+- Secrets stores authenticated ciphertext in its own Chord table; the file vault stores only the exact 32-byte key
+  version. A Chord backup therefore carries ciphertext and key references, not the key. Keep and restore the key file
+  separately.
+- A successful write promotes pending Things metadata only after its ciphertext exists. At startup Secrets fences old
+  writers, removes abandoned provisional ciphertext and sweeps encrypted rows with no committed `things.secrets`
+  record.
+- Model Providers keep only the token, revision and safe account metadata. Their persisted pending replacement
+  metadata lets startup reconcile a refresh or sign-in when `Secrets.replace` committed but its result was lost.
+- Workers and pages can't hold `Secrets`: Provider server code answers a worker with one request's authorization, never
+  the stored credential, token, ciphertext or key.
+
+Future custodians require the whole-Pi migration and recovery design in
+[ERNDL-1521](https://linear.app/earendil/issue/ERNDL-1521), not workspace routing or a public backend registry.
 
 See: target [§15](target-api.md#15-secrets-the-vault).
 
@@ -2282,27 +2297,29 @@ See: [`testing.md`](testing.md) "The rules"; target
 
 `testServer({ plugins })` (`/v1/testing`) starts p4's real server in the test's process on a fresh data directory,
 the built-in plugins and yours loaded, session workers forked as real processes. `host.root(fn)` runs code as the
-server; `client(principal)` is a link signed in as a person, as their page is. `testModelProvider` makes a model
-provider in a workspace whose models (`faux-1`, `faux-thinking`) answer with a script, no sign-in.
+server; `client(principal)` is a link signed in as a person, as their page is. `person` makes a person (put into the
+workspaces `in` names) and `owner` names the machine's owner: the principals to sign in as. `testModelProvider` makes a
+model provider in a workspace whose models (`faux-1`, `faux-thinking`) answer with a script, no sign-in.
 
 ```ts
 // rc-ops/test/ops.test.ts
 import { afterEach, beforeEach, it } from "node:test";
-import { BACKGROUND_CONTEXT as context, type P4Principal } from "@earendil-works/p4/v1";
+import { BACKGROUND_CONTEXT as context } from "@earendil-works/p4/v1";
 import { callerKey, Things } from "@earendil-works/p4/v1/server";
-import { TEST_MODEL_PROVIDER, type TestServer, testModelProvider, testServer } from "@earendil-works/p4/v1/testing";
-import { ThingsStore } from "../../../../plugins/things/contract.server.ts";
+import {
+  owner as machineOwner,
+  type PagePerson,
+  person,
+  TEST_MODEL_PROVIDER,
+  type TestServer,
+  testModelProvider,
+  testServer,
+} from "@earendil-works/p4/v1/testing";
 import { setUpHome, startSession } from "../setup.ts";
 
-/** A person, as a link signs in. */
-type Person = Extract<P4Principal, { kind: "person" }>;
-
-/** Who the test's own people are made by. */
-const BY = { kind: "plugin", plugin: "test" } as const;
-
 let t: TestServer;
-let owner: Person;
-let ann: Person;
+let owner: PagePerson;
+let ann: PagePerson;
 let home: string;
 let notebook: string;
 let session: string;
@@ -2312,12 +2329,9 @@ let agents: string;
 // Every case gets its own server, and its own place on it.
 beforeEach(async () => {
   t = await testServer({ plugins: [TEST_MODEL_PROVIDER] }, context);
-  // People come from sign-ins. The built-in plugins' tests make them in the things plugin's own store (internal, no
-  // contract); a third-party test has no public way to make a person yet.
-  const store = await t.host.get(ThingsStore, {}, context);
-  const machineOwner = await store.machineOwner({}, context);
-  owner = { kind: "person", id: machineOwner.person, name: machineOwner.name };
-  ann = { kind: "person", id: await store.createPerson({ name: "Ann", madeBy: BY }, context), name: "Ann" };
+  // People come from sign-ins; a test makes them with `person` and names the machine's owner with `owner`.
+  owner = await machineOwner(t, context);
+  ann = await person(t, { name: "Ann" }, context);
   ({ home, notebook } = await asServer(async (ctx) => setUpHome(await ctx.get(Things, {}), owner.id, ctx)));
   const provider = await testModelProvider(t, { workspace: home, by: owner, script: ["Hello, Ann."] }, context);
   const model = { provider, model: "faux-1", thinking: "off" } as const;
@@ -2333,8 +2347,9 @@ afterEach(() => t?.close(context));
 - Load `TEST_MODEL_PROVIDER` among `plugins` for `testModelProvider`; each request takes the script's next answer (the
   last repeats).
 - A server per case, in `beforeEach` ([`testing.md`](testing.md) "The rules").
-- Making people through `ThingsStore` (`createPerson`, `machineOwner`) is the built-in plugins' tests' way: it is the
-  things plugin's internal store, no contract. A third-party test has no public helper to make a person yet.
+- `person(t, { name, in: [workspace] }, context)` puts the person in as the owner would by hand; without `in` they are in
+  nowhere until someone puts them in (`Workspace.putIn`). Both helpers answer a `PagePerson`, what `client`, `token`,
+  `openPage`'s `as` and `testModelProvider`'s `by` take; `openPage({ as: owner, … })` signs a page in as the owner.
 - A plugin's facet alone, with stubs, is `testPlugin(dir, { kind: "server", stubs })`.
 
 See: [`testing.md`](testing.md).

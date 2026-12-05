@@ -46,7 +46,7 @@ export type Metric = {
 	/** The first (cold) run, measured apart from the others. */
 	readonly cold?: number;
 	readonly threshold: Threshold;
-	/** A ceiling no value of the head may pass, whatever the base measured (a worker's 55 MiB, `testing.md`, "Performance"). */
+	/** A ceiling no value of the head may pass, whatever the base measured (a worker's 55 MiB, `performance.md`). */
 	readonly budget?: number;
 };
 
@@ -54,7 +54,7 @@ export type Metric = {
 export type BenchResult = {
 	readonly format: 1;
 	readonly bench: string;
-	/** The bench's own arguments (`--app p3`). */
+	/** The bench's own arguments (`--release <dir>`, `--soak`). */
 	readonly args: readonly string[];
 	readonly node: string;
 	readonly machine: string;

@@ -211,15 +211,8 @@ it opened, once.
 
 ## 6. Versions and migrations
 
-- **Until the first lasting deploy** (the team's own p4, not p4.mariozechner.at) tables and contracts change in place
-  at version 1; stored data may be wiped.
-- **After it,** stored data survives updates. A table's columns, key and indexes are its version: a change is
-  `evolveTable` with what each old row becomes, plus a test opening the old store. A `json` column or a document
-  migrates with `migrate(old, from)`.
-- **A kind's next version** is `Prev.evolve((e) => e.removeTick("export"), data?)`: Chord's member and tick edits, the
-  things data in `data`. Tick rows follow the history. Older holders are served through `accepts`, or `"refuse"`d.
-- A contract's `version` is the wire's: nothing stored migrates with it. A pending make's stored input must still
-  pass the new `input` (new fields optional).
+Every change to stored data (a table, a `json` column, a document, a kind's ticks or input) bumps its version, with a
+migration and a test that opens the old store; nothing is edited in place. How: [data.md](data.md).
 
 ## 7. The shared rules
 
@@ -254,9 +247,24 @@ it opened, once.
 **Reload:** what survives is in tables and documents; writables start over. Reload every facet you touch while in
 use (a list open, a worker running), in a test.
 
-**Values handed to Chord** (state, admissions, params, arguments, results) are never changed afterwards: make a new
-one, as Chord compares by identity. What Chord calls back
-alone is a property (an arrow function), never a method.
+**State is read-only.** Values handed to Chord (state, admissions, params, arguments, results) and values read from
+it are shared and immutable by contract (nothing enforces it): never change one, never copy one to protect it; make a
+new one, as Chord compares by identity. Change things through methods; the accepted change comes back as state. A page
+may show a guess while a call runs ([page.md](page.md), "A thing that goes away, optimistic UI"). What Chord calls
+back alone is a property (an arrow function), never a method.
+
+**References go away** (ERNDL-1536, planned). A thing can go away between any two steps: deleted, unlinked, access
+withdrawn, released, its host closed. Nothing prevents it, so:
+- **sync reads keep the last state**: `ref.member.value`, `ref.granted`, `withTicks(ref, …)`, `at(key).value` answer
+  what arrived last and never throw (every value is a network hop old anyway; a dead one just stops changing);
+- **calls reject**: the outcome for that one thing, never a failure of the whole render, loop or request;
+- **events stop**, with no end marker;
+- **`ref.state` says why** (`failed { denied }`, `ended`); a link down is `loading`: reads work, calls wait.
+
+Your code decides when to let go of the reference: a page through `useLive` (`undefined` once it isn't live;
+`useRefState` says why), the harness by rerunning its parts without the thing, server code where it holds one. Until
+ERNDL-1536 lands, a sync read of a denied or ended reference throws: read through `withTicks` and keep one thing's
+failure from ending the rest.
 
 **Code:** the root `AGENTS.md`'s Chord v2 style holds for plugins (one concept per file, a header line, doc comments,
 no flag parameters, tagged unions, casts with their why). Also:
@@ -273,6 +281,9 @@ no flag parameters, tagged unions, casts with their why). Also:
   arguments keep a query.
 
 ## 9. Footguns
+
+A reference can go away between any two steps: its reads keep the last state, its calls reject (§7, "References go
+away"; [harness.md](harness.md#footguns) shows a part).
 
 ```ts
 // A capped plain list: runs for every holder, hides row 1,001
@@ -324,8 +335,8 @@ Under `apps/p4/plugins/`.
 - **tools**: `contract.ts:14-25` (agents-only flag ticks, `nearest`), `server.ts:9-11` (the minimal `thingServer`).
 - **environments**: `contract.ts:17-39` (an interface, a kind implementing it), `contract.server.ts:28-67` (a
   cross-plugin rule), `machines.ts:24-72` (constant admissions over `givesTo`).
-- **secrets**: `contract.server.ts:25-62` (plaintext zeroed in `finally`),
-  `vault-backends.ts:37-46` (a keyed registry with `keyedEntries`).
+- **secrets**: `contract.server.ts:25-62` (plaintext zeroed in `finally`), `server.ts:133-246` (pending write and
+  startup recovery), `server.ts:255-305` (persisted-value and key-custodian trust boundaries).
 - **sign-in**: `mine.ts:11-41` (a person's own list), `sign-ins.ts:121-143` (a timed job off a live query).
 - **backup**: `store.ts:276-295` (field-by-field comparison), `targets.ts:43-69`, `:81-96` (an extension registry
   with a schema per type).
@@ -334,8 +345,6 @@ Under `apps/p4/plugins/`.
 
 - `environments/worker.ts:91-109`, `environments/hosts.ts:13-17`, `providers/registries.ts:11-29`,
   `backup/targets.ts:71-79`: hand-made keyed compose (footgun above).
-- `secrets/server.ts:225-277`, `secrets/vault-backends.ts:64-78`, `providers/model-provider-store.ts:523-530`: runtime
-  checks and `try/catch` against our own typed modules.
 - `providers/session-models.ts:285-297`: a caller built by hand (use `callerOfPrincipal`) and `now[ws] === undefined`
   (a prototype key passes; use `Object.hasOwn`).
 - History in comments, also in the model files: `notes/messages.ts:1`, `notes/worker.ts:6`,

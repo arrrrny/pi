@@ -8,10 +8,10 @@ server and worker side.
 | Host | Sessions plugin (`plugins/sessions/`) | Transcript plugin (`plugins/transcript/`) |
 | --- | --- | --- |
 | server | `session.ts` the workspace kind; `agent-thing.ts` the agent thing over `store.ts`/`tables.ts`; `session-access.ts` (`SessionAccess`); `own-agent.ts` (the worker's object); `facts.ts` (row facts); `start-pass.ts`, `sweep.ts`; `defaults.ts` | – |
-| worker | `holding.ts` (what the agent holds), `settings.ts` (what it follows), `reporter.ts` (what it reports), `start.ts` | `worker.ts`: `TranscriptFeed`, one follow per conversation |
+| worker | `holding.ts` (what the agent holds), `settings.ts` (what it follows), `reporter.ts` (what it reports), `start.ts`; `agent-conversation.ts`: `AgentConversation`, one follow per conversation | – |
 | page | `web.tsx`, `session-mark.tsx`, `status.ts` (`markOf`) | `Transcript`, `SessionComposer`, `Composer`, `SenderLine`, `toolCard`, `entryRenderer`; the view `transcript.session` |
 
-The shared names come through `/v1`: `SessionWorkspace`, `AgentKind`, `ReadAt`, `SessionSummary`, `TranscriptFeed`,
+The shared names come through `/v1`: `SessionWorkspace`, `AgentKind`, `ReadAt`, `SessionSummary`, `AgentConversation`,
 `MAIN_CONVERSATION`, `conversationKey`; server code gets `SessionIndex` and `SessionStart` from `/v1/server`.
 
 ### The session workspace
@@ -41,8 +41,9 @@ per-session rights over the agents:
 | `stop` | people | stop a run; includes Read |
 | `configure` | all | `setModel`, `moveLocation`, `setCompaction`; includes Read |
 
-Defaults: Everyone here Read and Send, guests Read, the agents Configure (so an agent may switch its own model). The
-maker gets every tick. Archiving the session needs Link on its parent (`archiveWorkspace`), never a tick on A.
+Defaults: Everyone here Read and Send, guests Read, the agents Configure (so an agent may switch its own model). Who
+may's Guests line gives guests more, such as Send, as far as Everyone here has it (target §11). The maker gets every
+tick. Archiving the session needs Link on its parent (`archiveWorkspace`), never a tick on A.
 
 - **A is served on the server** (`thingServer` over the plugin's own store). Reading it never starts a worker: a header
   shows the model and run state of dozens of sessions for free.
@@ -77,14 +78,14 @@ nothing; it waits until the current choices are applied.
   does). Name your contract's ticks like A's.
 
 ```ts
-// transcript/contract.ts
+// sessions/contract.ts
 ticks: {
 	read: { gives: ["view", "entries", "image"] },
 	send: { gives: ["submit"] },
 	stop: { gives: ["abort"] },
 },
-// transcript/worker.ts
-host.serve(TranscriptFeed, factory, { admit: admitBySessionAccess(TranscriptFeed) });
+// sessions/agent-conversation.ts
+host.serve(AgentConversation, factory, { admit: admitBySessionAccess(AgentConversation) });
 ```
 
 ### Reports, the start pass
@@ -99,7 +100,8 @@ row and starts each session whose row reports work or a wake (`SessionStart`). O
 
 ### The transcript
 
-**`TranscriptFeed { session, conversation }`** on the worker: `view` (Durable's conversation view, images as
+**`AgentConversation { session, conversation }`** (`sessions.agent-conversation`) on the worker, served by the
+sessions plugin and drawn by the transcript plugin: `view` (Durable's conversation view, images as
 references), `entries(query)` (earlier pages, at most 100), `image(ref)` (bytes), `submit({ text, requestId })`,
 `abort()`. One local object per conversation follows Durable's view once, however many people read it.
 
@@ -124,7 +126,7 @@ card with `toolCard(self, name, card)`.
 **Sending an input** is a person's, over their own hold of the feed (a page's `useHeld`, a test's person client):
 
 ```ts
-const feed = withTicks(await ctx.get(TranscriptFeed, { session, conversation: MAIN_CONVERSATION }), "send");
+const feed = withTicks(await ctx.get(AgentConversation, { session, conversation: MAIN_CONVERSATION }), "send");
 await feed!.submit({ text, requestId: crypto.randomUUID() }, ctx); // ctx: the person's
 ```
 
@@ -229,8 +231,8 @@ const agent = useLive(useHeld(AgentKind.contract,
 
 Paths under `apps/p4/plugins/`.
 
-- Facet files listing one `serveX(host)` per concept: `sessions/server.ts:21-34`, `sessions/worker.ts:12-18`.
-- Kind, workspace, summary and mark: `sessions/contract.ts:147-277`; worker-server objects `:284-381`.
+- Facet files listing one `serveX(host)` per concept: `sessions/server.ts:21-34`, `sessions/worker.ts:14-21`.
+- Kind, workspace, summary and mark: `sessions/contract.ts:150-280`; worker-server objects `:287-384`.
 - A private store and its tables: `sessions/store.ts:88-511`, `sessions/tables.ts:53-121`; the smallest kind with its
   own data: `sessions/defaults.ts:71-133`.
 - The agent thing: `sessions/agent-thing.ts:16-46`; the session's `making`: `sessions/session.ts:15-42`;
@@ -239,18 +241,19 @@ Paths under `apps/p4/plugins/`.
 - Publishing a projection after your own commit: `sessions/facts.ts:83-161`; the start pass:
   `sessions/start-pass.ts:48-116`; a paged walk: `sessions/pages.ts:15-22`.
 - `markOf` and its component: `sessions/status.ts:22-29`, `sessions/session-mark.tsx:20-70`.
-- `TranscriptFeed` and one follow for many readers: `transcript/contract.ts:77-94`, `transcript/worker.ts:38-113`.
-- The page model and rows: `transcript/conversation-model.ts:44-201`, `transcript/live-store.ts:70-150`,
+- `AgentConversation` and one follow for many readers: `sessions/contract.ts:439-456`,
+  `sessions/agent-conversation.ts:37-113`.
+- The page model and rows: `transcript/conversation-model.ts:43-198`, `transcript/live-store.ts:70-150`,
   `transcript/rows.ts:85-159, 256-313`, `transcript/row-cache.ts:7-29`.
-- Extension points: `transcript/contract.web.ts:164-275`; the smallest card: `transcript/codemode-card.ts:8-12`.
-- Read marks: `transcript/shown.ts:7-63`, `transcript/session-view.tsx:52-75`, `transcript/mark-read.ts:9-20`.
+- Extension points: `transcript/contract.web.ts:157-268`; the smallest card: `transcript/codemode-card.ts:8-12`.
+- Read marks: `transcript/shown.ts:7-63`, `transcript/session-view.tsx:51-74`, `transcript/mark-read.ts:9-20`.
 
 ## Don't copy
 
 - `sessions/reporter.ts:435-441`: `pi.agent` read through a structural cast; use Durable's `AgentDoc`.
 - An inline `subscribe` for `useSyncExternalStore` (`transcript/transcript-context.ts:37-40`,
-  `transcript/session-composer.tsx:43-46`): it resubscribes every render. Keep it stable
-  (`transcript/conversation-model.ts:75-79`).
+  `transcript/session-composer.tsx:42-45`): it resubscribes every render. Keep it stable
+  (`transcript/conversation-model.ts:72-76`).
 - `sessions/holding.ts`, `transcript/list/virtual-list.tsx`: correct but dense; read to
   understand, don't imitate. `transcript/stand-ins/` waits for Elanor components.
 
@@ -271,5 +274,5 @@ Paths under `apps/p4/plugins/`.
   cards), §20 "Sessions in lists" (read marks, the rail).
 - Durable (`packages/durable`): README "Watching a Conversation" (views, `ConversationTranscript`), "Busy
   Conversations" (steer, follow-up, write), "Abort and Subagents"; `docs/spec.md` §9.3 (the conversation view).
-- Source: `plugins/sessions/store.ts` (`fence`), `session-access.ts`, `own-agent.ts`, `start-pass.ts`;
-  `plugins/transcript/worker.ts`, `session-view.tsx`, `conversation-model.ts`, `rows.ts`.
+- Source: `plugins/sessions/store.ts` (`fence`), `session-access.ts`, `own-agent.ts`, `start-pass.ts`,
+  `agent-conversation.ts`; `plugins/transcript/session-view.tsx`, `conversation-model.ts`, `rows.ts`.

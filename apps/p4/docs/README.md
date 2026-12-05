@@ -29,13 +29,22 @@ source's line ranges, its "Don't copy" what not to copy; header history (issue k
 - **Recipes:** "I want a kind with a state and a method", "I want to say who may do what: ticks and default ticks", "I
   want to say who may make one, and what a make hands over", "I want to test my kind's server side"; a setting, one
   thing in Pi, events or a later change only when you need them. Its tests: `testing.md` "A kind's tests".
-- **target-api:** §3, §4, §24; §14 for lists; §23 for stored data.
+- **target-api:** §3, §4, §24; §14 for lists. Changing stored data: the next task.
 - **Source:** notes, the model kind: `plugins/notes/contract.ts:60-97`, `store.ts:34-145`, `server.ts:31-63`, a paged
   list per caller `server.ts:87-108`, a page read now `server.ts:114-142`; tested in `test/server.test.ts`, its plans
   in `plugins/things/test/plans.test.ts:130-132`. The smallest kind with data: `plugins/sessions/defaults.ts`. A kind
   with tools and no view: `plugins/tools/`.
 - **Chord:** plugin-authoring "Values you hand to Chord", "Tables shown live", "Queries other objects read".
 - **Skip:** `testing.md` "UI tests" without a view; `things.md`, `base.md`, `sessions.md`, `apps.md`; Durable.
+
+### Changing a table, a document or a kind's stored data
+- **Docs:** core, `data.md`; about 19k.
+- **Recipes:** "I want to change a kind after it shipped".
+- **target-api:** §4 "Older holders", §23.
+- **Source:** `packages/chord/test/examples/22-migrations.ts` (a table over two deployments); Chord's
+  `src/store/table-evolve.ts`, `table-history.ts`; `src/documents/README.md`.
+- **Chord:** design §10 (the bullets "Table versions", "`json(…)` columns", "Eager `rows` migrations"), §27.
+- **Skip:** `testing.md` "UI tests"; `things.md`, `base.md`, `page.md`, `harness.md`, `sessions.md`, `apps.md`; Durable.
 
 ### An interface, or a kind implementing one
 - **Docs:** as for a kind.
@@ -68,8 +77,8 @@ source's line ranges, its "Don't copy" what not to copy; header history (issue k
 - **Recipes:** "I want to make a session and send it an input", "I want to read a session's transcript", "I want a
   mark that only rises (a read-at)".
 - **target-api:** §9.
-- **Source:** `plugins/sessions/agent-thing.ts`, `store.ts` (the report fence), `start-pass.ts`, `facts.ts`;
-  `plugins/transcript/contract.ts`, `worker.ts`, `rows.ts`, `live-store.ts`; on the page `session-view.tsx`,
+- **Source:** `plugins/sessions/agent-thing.ts`, `store.ts` (the report fence), `start-pass.ts`, `facts.ts`,
+  `agent-conversation.ts`; `plugins/transcript/rows.ts`, `live-store.ts`; on the page `session-view.tsx`,
   `mark-read.ts`, `shown.ts`, `test/session-view.test.ts` (`sessions.md` "Reference code").
 - **Durable:** for worker work: README "Watching a Conversation", "Busy Conversations", "Abort and Subagents"; spec §9.
 - **Skip:** `things.md`, `apps.md`, `base.md`.
@@ -107,7 +116,7 @@ source's line ranges, its "Don't copy" what not to copy; header history (issue k
 - **Skip:** the rest of `plugins.md` and `testing.md`; `things.md`, `base.md`, `page.md`, `apps.md`; Durable.
 
 ### Understanding or debugging the things layer
-- **Docs:** core, `things.md`; `page.md` for the page side; about 21k, 26k with `page.md`.
+- **Docs:** core, `things.md`; `page.md` for the page side; about 22k, 27k with `page.md`.
 - **target-api:** the section of the part in question: §3, §7, §8, §10, §11, §14, §22.
 - **Source:** `things.md` maps each part to its files: start at the write path in `plugins/things/store.ts`, then
   `checks.ts`, `access-rules.ts`, `world.ts`.
@@ -122,6 +131,14 @@ source's line ranges, its "Don't copy" what not to copy; header history (issue k
 - **Chord:** design §3 (hosts, links, routes), §6 "Admission", §16, §17, §21, §23.
 - **Skip:** `things.md`, `page.md`, `apps.md`, `sessions.md`.
 
+### Performance work: measuring, profiling, cutting cost
+- **Docs:** core, `performance.md`; `page.md` for the page's cost, `things.md` for the World's; about 21k.
+- **Source:** `bench/skeleton.ts`, `bench/support/result.ts`, `bench/support/memory.ts`, `bench/compare/`; counted work
+  in `plugins/things/test/admission.test.ts`; the page's waves in `test/open-request-waves.test.ts`
+  (`performance.md` "Reference code").
+- **Chord:** design §29, §30; `src/remote/provider.ts` (the flow window).
+- **Skip:** `apps.md`, `sessions.md`; Durable.
+
 ### Reviewing an item
 The task's path above, `process.md` "Review", the issue, the diff; the area doc's "Don't copy" list.
 
@@ -131,9 +148,11 @@ The task's path above, `process.md` "Review", the issue, the diff; the area doc'
 
 | Doc | Tokens | What it holds |
 | --- | --- | --- |
-| `README.md` (to "Lookup"), `process.md`, `names.md` | 6.2k | the map; the process; one name per thing |
-| `plugins.md` | 5.9k | plugins and kinds; the shared rules |
-| `testing.md` | 6.2k | tests; "Performance and benches" (0.9k of it) for performance work only |
+| `README.md` (to "Lookup"), `process.md`, `names.md` | 6.5k | the map; the process; one name per thing |
+| `plugins.md` | 5.7k | plugins and kinds; the shared rules |
+| `data.md` | 2.8k | changing stored data: versions, migrations, the test that opens the old store |
+| `testing.md` | 5.6k | tests |
+| `performance.md` | 4.7k | benches, profiles, counters, the worker budget, cost rules |
 | `things.md` | 5.7k | the things layer |
 | `base.md` | 4.9k | server, workers, runner, command, apply, the API, the test harness |
 | `harness.md` | 4.9k | the agent's worker side |

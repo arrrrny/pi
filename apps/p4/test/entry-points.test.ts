@@ -41,6 +41,7 @@ describe("the entry points", () => {
 		assert.equal(typeof v1.formatTime, "function");
 		assert.deepEqual(own(v1, chord), [
 			"ATTENTION",
+			"AgentConversation",
 			"AgentKind",
 			"AgentsPage",
 			"AgentsPicker",
@@ -160,7 +161,6 @@ describe("the entry points", () => {
 			"ThinkingLevel",
 			"ThisDevice",
 			"ToolResultEntry",
-			"TranscriptFeed",
 			"UserEntry",
 			"VIEW_ID_PATTERN",
 			"VaultV1",
@@ -516,7 +516,7 @@ describe("the entry points", () => {
 		assert.equal(names.filter((name) => name.endsWith("Icon")).length, 68);
 	});
 
-	it("`/v1/testing`: the plugin tier, the test server, a root's worker scripts and the browser driver", () => {
+	it("`/v1/testing`: the plugin tier, the test server, a root's worker scripts, the browser driver and people", () => {
 		assert.deepEqual(own(testing), [
 			"BROWSER_SKIP",
 			"Browser",
@@ -525,6 +525,8 @@ describe("the entry points", () => {
 			"SHOTS",
 			"TEST_MODEL_PROVIDER",
 			"openPage",
+			"owner",
+			"person",
 			"testModelProvider",
 			"testPlugin",
 			"testServer",

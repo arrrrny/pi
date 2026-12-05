@@ -55,6 +55,9 @@ and `Icon` (`views: []`, `plugins/tools/web.tsx:11`), so Settings and the add di
   Back within that time sends nothing.
 - A refused hold is reported once, never thrown: `useHeldOutcome` answers `refused`, the list hooks `failed`.
 - `useHeldAll(Type, params[])`: a changing list of objects, the same array while the references are the same.
+- **`useLive(useHeld(…))` takes the reference as it is**: a remote contract's reference has `granted`, so it is the
+  `LiveRef` `useLive` reads. Only a generic hook casts, once, where TypeScript can't resolve `Reference<C>` for a type
+  parameter (`useThingHold`, `plugins/things/thing-page.ts`).
 
 ## The first wave
 
@@ -73,6 +76,25 @@ linger 0.
   context; a drawer holding its own lists fetches again on an open after the linger let them go
   ([apps.md](apps.md)).
 - A page hold that walks levels (the anchored apps' reach) adds a wave per level: keep chains out of page holds.
+
+## A thing that goes away, optimistic UI
+
+- A held thing can go away (deleted, unlinked, access withdrawn): `useLive(ref)` turns `undefined` and
+  `useRefState(ref)` says why (`ended`, `failed`); show that, and never read a member to find out
+  ([plugins.md](plugins.md) §7, "References go away"). The page's store drops an ended reference at once; a component
+  keeps its object until it unmounts.
+- **Optimistic UI:** state is read-only and changes come back from the server. To show a guess while a call runs,
+  React's `useOptimistic` over the call (in a transition): Chord applies the answering host's commits before the answer
+  arrives, so the real value replaces the guess, never the old one; a failed call drops the guess.
+
+```tsx
+const [shown, guess] = useOptimistic(list.rows, (rows, row: Note) => [...rows, row]);
+const add = (text: string) =>
+	startTransition(async () => {
+		guess({ id: "pending", text, at: Date.now(), author });
+		await action.run((ctx) => write.add({ text }, ctx));
+	});
+```
 
 ## Lists on the page
 
@@ -234,6 +256,15 @@ const narrow = useNarrowViewport(); // right; the look follows the pane with @co
 <Menu.Root {...usePopup()}> // right
 ```
 
+**A cast around a held reference**: a remote contract's reference is the `LiveRef` already, and on a local one (no
+`granted`) the cast silences the type error that would have caught it, so `useLive` reads an undefined grant and never
+answers.
+
+```tsx
+const mine = useLive(useHeld(MySignIns, {}, LIST) as (Reference<typeof MySignIns> & LiveRef) | undefined); // wrong
+const mine = useLive(useHeld(MySignIns, {}, LIST)); // right
+```
+
 **A focus thief.**
 
 ```tsx
@@ -247,9 +278,9 @@ const narrow = useNarrowViewport(); // right; the look follows the pane with @co
 | What | Where |
 | --- | --- |
 | A kind's page entry and view: `follow`, `withTicks`, memoized rows | `plugins/notes/web.tsx:11-22`, `plugins/notes/notes-view.tsx:24-151` |
-| A page hold: one hook, renders null, gated by params | `plugins/chrome/web.tsx:17-41`, `plugins/chrome/plugins-chip.tsx:25-31` |
-| `useHeld`, `useHeldOutcome` (the API, not `HeldStore`); a follow set as a module constant | `src/api/v1/held.ts:46-96`, `plugins/chrome/me-page.tsx:30` |
-| `useThing`, `useWorkspace` over `useThingHold`; a hook of your own copies this shape | `plugins/things/thing-page.ts:211-295` |
+| A page hold: one hook, renders null, gated by params | `plugins/chrome/web.tsx:17-41`, `plugins/chrome/plugins-chip.tsx:24-30` |
+| `useHeld`, `useHeldOutcome` (the API, not `HeldStore`); a follow set as a module constant | `src/api/v1/held.ts:46-96`, `plugins/chrome/me-page.tsx:29` |
+| `useThing`, `useWorkspace` over `useThingHold`; a hook of your own copies this shape | `plugins/things/thing-page.ts:211-296` |
 | Whole and paged list hooks | `plugins/things/lists-page.ts:84-118, 165-187` |
 | A page hold fed by recursive components into a batched store | `plugins/chrome/app-reach.tsx:28-109`, `plugins/chrome/reach-store.ts:21-70` |
 | A one-shot hold with `until` | `plugins/things/view-host.ts:258-277` |
@@ -257,23 +288,22 @@ const narrow = useNarrowViewport(); // right; the look follows the pane with @co
 | `usePopup` on a menu | `plugins/chrome/account-menu.tsx:25-58`, `plugins/chrome/view-menu.tsx:78-100` |
 | A link: one `useLinkHref()` per list, `followLink` | `plugins/chrome/page-sheets.tsx:254-271`, `plugins/chrome/workspace-switcher.tsx:130-146` |
 | A view's piece: `useHostedRoute`; a host mapping pieces to history | `plugins/things/hosted-route.ts:12-65`, `plugins/things/page-view.tsx:98-139` |
-| `defineComponent`, `componentOf`, `useComponent` | `src/api/v1/web.ts:338-396`, `plugins/chrome/contract.web.ts` |
+| `defineComponent`, `componentOf`, `useComponent` | `src/api/v1/web.ts:337-395`, `plugins/chrome/contract.web.ts` |
 | Ticks decide what is offered | `plugins/things/what-is-here.tsx:37-128` |
 | An action's failure in the plugin's words | `plugins/chrome/sign-out.ts:11-18`, `plugins/chrome/account-menu.tsx:65-84` |
 | The viewport's form; a persisted layout with quota handling | `plugins/layout/pane-layout.tsx:15-24`, `plugins/layout/tree.ts`, `plugins/layout/grid-store.ts` |
 | An app's frame holding its chrome; a sheet closed on widening | `plugins/coding/app-frame.tsx:21-94`, `plugins/coding/rail-tree.tsx:47-135` |
 | A list sorted once per change, the mark taken once per list | `plugins/coding/rail-level.tsx:26-73` |
-| A mark written once the marks are held | `plugins/transcript/session-view.tsx:52-75` |
+| A mark written once the marks are held | `plugins/transcript/session-view.tsx:51-74` |
 | Browser tests: real visibility (a hit test); a sheet's exact moves | `plugins/chrome/test/breadcrumb.test.ts:74-101`, `plugins/chrome/test/history-moves.test.ts:81-118` |
 
 ## Don't copy
 
 | What | Where | Why |
 | --- | --- | --- |
-| `useLive(useHeld(C, p) as (Reference<C> & LiveRef) \| undefined)` | `plugins/chrome/me-page.tsx:36`, `plugins/chrome/switcher.ts:243`, `plugins/admin/plugins-tab.tsx:31` | A cast around an API gap. Use `useThing`/`useWorkspace`, or `useLive(useHeld(…))` as `plugins/coding/session-frame.tsx:35` does |
 | Another plugin's internals imported by path | `plugins/coding/new-project.tsx:11` (`../things/dialog.ts`), `plugins/coding/mark-read.ts:10` | Facets reach other plugins only through `/v1*` |
 | A second copy of `useDialog` in the repo | `plugins/admin/admin-actions.tsx:484-495` | A helper two built-ins need belongs in one exported place |
-| A raw `href` on a Pi-route link | `plugins/chrome/plugins-chip.tsx:64`, `plugins/coding/rail-row.tsx:25-31` | Skips `useLinkHref()`: under a framing host, Copy Link goes to the bare path. Copy `plugins/chrome/workspace-switcher.tsx:130-146` |
+| A raw `href` on a Pi-route link | `plugins/chrome/plugins-chip.tsx:63`, `plugins/coding/rail-row.tsx:25-31` | Skips `useLinkHref()`: under a framing host, Copy Link goes to the bare path. Copy `plugins/chrome/workspace-switcher.tsx:130-146` |
 | A placeholder contract to keep the hook order | `plugins/things/page-view.ts:159-167` | Split the component, or pass `undefined` params with the real contract |
 | A hard-coded bar height | `plugins/admin/admin.module.css:8` | Compute from tokens, as `plugins/coding/coding.module.css:8-13` does |
 
