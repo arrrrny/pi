@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-03
+
 ### Breaking Changes
 
 - `FileSystem` has a required `flushDir(path, context)`: it flushes one directory's list of names to disk, so a file created or renamed in it (the rename of a temporary file into place, a new sidecar) survives a power loss or an OS crash; `flushFile` flushes a file's content only. Migration: implement `flushDir` on every `FileSystem`. On POSIX, open the directory read-only with `O_DIRECTORY` and fsync it; on Windows, open it with write access and flush it (CI showed this succeeds; whether a rename then survives a power loss cannot be tested there). Fail a path that is no directory with `not_directory`. A `JsonlStorage` with `fsync: true` over a pi-env `RemoteExecutionEnv` needs a daemon with `flushDir`: with an older one its open fails with `not_supported` ([#12683](https://github.com/earendil-works/pi/issues/12683)).
@@ -20,6 +22,7 @@
 - Fixed `Harness.observeConversation()` and `Harness.observeTaskGraph()` keeping each observer's first revision for the observer's life: `observe()` held it in a local, and the closures made there (the guard's error report, and the release's scope chain) kept that scope. The first revision is handed back by the attachment, and the release no longer keeps the attachment's context. A reader that reused a conversation mount while its window was read no longer puts the mount back stale after its last observer let it go ([ERNDL-1289 Each re-admission of a hold retains ~3.7 KiB per holder (leak on regrant and rename)](https://linear.app/earendil/issue/ERNDL-1289))
 - Fixed `codemode` silently returning results based on truncated text from schema-less tools. The model now sees a warning without changing the script's return value ([#12594](https://github.com/earendil-works/pi/issues/12594))
 - Fixed `NodeExecutionEnv` shell commands running only partly, with exit code 0, under Git Bash on Windows when longer than about 8 KB or made of newline-separated words without spaces; commands now reach bash in an environment variable ([#12340](https://github.com/earendil-works/pi/issues/12340))
+
 ## [1.7.0] - 2026-11-27
 
 ## [1.6.1] - 2026-11-25
