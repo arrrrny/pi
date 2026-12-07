@@ -1,0 +1,48 @@
+// Regression for arrrrny/pi#148: step outputs must not be interpolated into github-script JavaScript.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const workflowPath = fileURLToPath(new URL("../.github/workflows/sync-upstream.yml", import.meta.url));
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+function stepBlock(source, name) {
+	const start = source.indexOf(`      - name: ${name}\n`);
+	assert.notEqual(start, -1, `missing step ${name}`);
+	const next = source.indexOf("      - name:", start + 1);
+	return source.slice(start, next === -1 ? source.length : next);
+}
+
+function githubScript(block) {
+	const match = block.match(/script: \|\n([\s\S]*)/);
+	assert.ok(match, "missing github-script script block");
+	return match[1].replace(/^ {12}/gm, "").replace(/\n\s*$/, "");
+}
+
+test("sync workflow keeps step output data out of JavaScript source", async () => {
+	const workflow = await readFile(workflowPath, "utf8");
+	const portStep = stepBlock(workflow, "Open Dart port issues");
+	const portScript = githubScript(portStep);
+	assert.doesNotMatch(portScript, /\$\{\{\s*steps\.[^}]+\}\}/, "Dart port script interpolates a step output into JavaScript");
+	assert.match(portStep, /CHANGED_FILES: \$\{\{ steps\.diff\.outputs\.changed \}\}/);
+	assert.match(portStep, /COMMIT_SUBJECTS: \$\{\{ steps\.diff\.outputs\.commit_subjects \}\}/);
+	assert.match(portStep, /PRE_SYNC_SHA: \$\{\{ steps\.check\.outputs\.local \}\}/);
+	assert.match(portStep, /UPSTREAM_SHA: \$\{\{ steps\.check\.outputs\.upstream \}\}/);
+	assert.match(portScript, /process\.env\.CHANGED_FILES/);
+	assert.match(portScript, /process\.env\.COMMIT_SUBJECTS/);
+	assert.doesNotThrow(() => {
+		new AsyncFunction("github", "context", "core", "process", portScript);
+	}, "Dart port script must parse as JavaScript");
+
+	const conflictStep = stepBlock(workflow, "Open sync-conflict issue");
+	const conflictScript = githubScript(conflictStep);
+	assert.doesNotMatch(conflictScript, /\$\{\{\s*steps\.[^}]+\}\}/, "conflict script interpolates a step output into JavaScript");
+	assert.match(conflictStep, /CONFLICT_FILES: \$\{\{ steps\.merge\.outputs\.conflicts \}\}/);
+	assert.match(conflictStep, /PRE_SYNC_SHA: \$\{\{ steps\.check\.outputs\.local \}\}/);
+	assert.match(conflictStep, /UPSTREAM_SHA: \$\{\{ steps\.check\.outputs\.upstream \}\}/);
+	assert.match(conflictScript, /process\.env\.CONFLICT_FILES/);
+	assert.doesNotThrow(() => {
+		new AsyncFunction("github", "context", "core", "process", conflictScript);
+	}, "conflict script must parse as JavaScript");
+});
