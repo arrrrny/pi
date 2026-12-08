@@ -32,6 +32,11 @@ test("sync workflow keeps issue bodies under GitHub's limit", async () => {
 	for (const area of areas) {
 		for (let i = 0; i < 400; i += 1) changed.push(`packages/${area}/src/file-${i}.ts`);
 		changed.push(`packages/${area}/package.json`);
+		changed.push(`packages/${area}/src/index.ts`);
+		changed.push(`packages/${area}/src/extra.test.ts`);
+		changed.push(`packages/${area}/spec/behaviour.spec.md`);
+		changed.push(`packages/${area}/examples/demo/main.ts`);
+		changed.push(`packages/${area}/migrations/0001-init.sql`);
 	}
 	for (let i = 0; i < 300; i += 1) changed.push(`apps/p4/src/file-${i}.ts`);
 	const commits = Array.from(
@@ -81,7 +86,63 @@ test("sync workflow keeps issue bodies under GitHub's limit", async () => {
 	assert.equal(bodies.length, areas.length + 1, "one issue per area plus the apps bucket");
 	for (const body of bodies) {
 		assert.ok(body.length <= 65536, `issue body is ${body.length} characters, over GitHub's 65536 limit`);
+		assert.match(body, /^- `.+`$/m, "capped body lost every file bullet");
 	}
+	assert.ok(bodies.some((b) => b.includes("more file(s) not shown")), "expected an overflow note");
+	assert.ok(bodies.some((b) => b.includes("more commit(s) not shown")), "expected a commit overflow note");
+});
+
+// The conflict step is the same unbounded-list shape one step below the port
+// step: 4000 conflicted files overflowed GitHub's limit and 422'd the step.
+test("sync workflow keeps conflict issue bodies under GitHub's limit", async () => {
+	const workflow = await readFile(workflowPath, "utf8");
+	const conflictStep = stepBlock(workflow, "Open sync-conflict issue");
+	const conflictScript = githubScript(conflictStep);
+
+	const conflicts = Array.from(
+		{ length: 4000 },
+		(_, i) => `packages/shared/generated/deeply/nested/conflicted-file-${i}.ts`,
+	);
+	const bodies = [];
+	const github = {
+		rest: {
+			issues: {
+				listForRepo: async () => ({ data: [] }),
+				create: async ({ body }) => {
+					bodies.push(body);
+					return { data: { number: bodies.length } };
+				},
+				createComment: async ({ body }) => {
+					bodies.push(body);
+					return { data: {} };
+				},
+			},
+		},
+	};
+	const context = { repo: { owner: "arrrrny", repo: "pi" } };
+	const saved = {
+		CONFLICT_FILES: process.env.CONFLICT_FILES,
+		PRE_SYNC_SHA: process.env.PRE_SYNC_SHA,
+		UPSTREAM_SHA: process.env.UPSTREAM_SHA,
+	};
+	process.env.CONFLICT_FILES = conflicts.join("\n");
+	process.env.PRE_SYNC_SHA = "0".repeat(40);
+	process.env.UPSTREAM_SHA = "1".repeat(40);
+	try {
+		const run = new AsyncFunction("github", "context", "core", "process", conflictScript);
+		await run(github, context, { info: () => {} }, process);
+	} finally {
+		for (const [name, value] of Object.entries(saved)) {
+			if (value === undefined) delete process.env[name];
+			else process.env[name] = value;
+		}
+	}
+
+	assert.equal(bodies.length, 1, "one conflict issue");
+	const body = bodies[0];
+	assert.ok(body.length <= 65536, `conflict issue body is ${body.length} characters, over GitHub's 65536 limit`);
+	assert.match(body, /^- `packages\/shared\/.+`$/m, "capped conflict body lost every file bullet");
+	assert.match(body, /more file\(s\) not shown/, "expected a conflict overflow note");
 });
 
 test("sync workflow keeps step output data out of JavaScript source", async () => {

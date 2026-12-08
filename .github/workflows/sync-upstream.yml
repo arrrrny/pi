@@ -197,6 +197,12 @@ jobs:
             // file groups with their class labels, the commit range, the new
             // target_upstream_sha, and the command to regenerate the ledger.
             const reportAreas = AREAS.filter((area) => groups.has(area));
+            // `commits` is invariant across areas, so it is capped once here
+            // rather than re-walked inside the per-area loop below.
+            const commitCap = capLines(commits, COMMIT_LINES_MAX);
+            const cappedCommits = commitCap.dropped
+              ? [...commitCap.kept, overflowNote(commitCap.dropped, 'commit(s)', 'git log ' + local + '..' + upstream)]
+              : commitCap.kept;
             const created = [];
             for (const area of reportAreas) {
               const files = groups.get(area).sort((a, b) => a.file.localeCompare(b.file));
@@ -213,10 +219,6 @@ jobs:
                   : [];
                 return ['### ' + kind, '', ...kept, ...note, ''].join('\n');
               };
-              const commitCap = capLines(commits, COMMIT_LINES_MAX);
-              const cappedCommits = commitCap.dropped
-                ? [...commitCap.kept, overflowNote(commitCap.dropped, 'commit(s)', 'git log ' + local + '..' + upstream)]
-                : commitCap.kept;
               const body = [
                 'The daily upstream sync merged **' + commits.length + '** upstream commit(s) into `master`.',
                 'This fork does not modify the TypeScript packages, so the merge was clean — but the',
@@ -353,6 +355,27 @@ jobs:
             const local = process.env.PRE_SYNC_SHA || '';
             const upstream = process.env.UPSTREAM_SHA || '';
             const date = new Date().toISOString().split('T')[0];
+            // The same 65536-character body limit the port step above caps for
+            // (#150): a wide conflict list would 422 this step and lose the
+            // conflict hand-off. Steps do not share scope, so cap here too.
+            const CONFLICT_LINES_MAX = 20000;
+            function capLines(lines, max) {
+              const kept = [];
+              let used = 0;
+              for (const line of lines) {
+                if (used + line.length + 1 > max) break;
+                kept.push(line);
+                used += line.length + 1;
+              }
+              return { kept, dropped: lines.length - kept.length };
+            }
+            function overflowNote(dropped, noun, command) {
+              return '- ...and ' + dropped + ' more ' + noun + ' not shown; full list: `' + command + '`';
+            }
+            const conflictCap = capLines(conflicts.map((f) => '- `' + f + '`'), CONFLICT_LINES_MAX);
+            const cappedConflicts = conflictCap.dropped
+              ? [...conflictCap.kept, overflowNote(conflictCap.dropped, 'file(s)', 'git diff --name-only --diff-filter=U')]
+              : conflictCap.kept;
             const body = [
               'The daily upstream sync hit **' + conflicts.length + '** merge conflict(s) and aborted.',
               'This fork does not modify TypeScript, so a conflict means a shared file',
@@ -360,7 +383,7 @@ jobs:
               '',
               '## Conflicted files',
               '',
-              ...conflicts.map((f) => '- `' + f + '`'),
+              ...cappedConflicts,
               '',
               '## Resolution',
               '',
