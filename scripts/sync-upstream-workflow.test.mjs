@@ -20,6 +20,70 @@ function githubScript(block) {
 	return match[1].replace(/^ {12}/gm, "").replace(/\n\s*$/, "");
 }
 
+// Regression for arrrrny/pi#150: a large upstream sync overflowed GitHub's
+// 65536-character issue-body limit and the whole port step failed with a 422.
+test("sync workflow keeps issue bodies under GitHub's limit", async () => {
+	const workflow = await readFile(workflowPath, "utf8");
+	const portStep = stepBlock(workflow, "Open Dart port issues");
+	const portScript = githubScript(portStep);
+
+	const areas = ["schema", "telemetry", "chord", "ai", "agent", "durable", "codemode", "env", "mcp", "coding-agent", "tui", "evals"];
+	const changed = [];
+	for (const area of areas) {
+		for (let i = 0; i < 400; i += 1) changed.push(`packages/${area}/src/file-${i}.ts`);
+		changed.push(`packages/${area}/package.json`);
+	}
+	for (let i = 0; i < 300; i += 1) changed.push(`apps/p4/src/file-${i}.ts`);
+	const commits = Array.from(
+		{ length: 310 },
+		(_, i) => `- fix(p4): ${"a very long upstream commit subject ".repeat(12)} (${i.toString(16)})`,
+	);
+
+	const bodies = [];
+	const github = {
+		paginate: async () => [],
+		rest: {
+			issues: {
+				listForRepo: async () => ({ data: [] }),
+				create: async ({ body }) => {
+					bodies.push(body);
+					return { data: { number: bodies.length } };
+				},
+				createComment: async ({ body }) => {
+					bodies.push(body);
+					return { data: {} };
+				},
+			},
+		},
+	};
+	const context = { repo: { owner: "arrrrny", repo: "pi" } };
+	const core = { info: () => {} };
+	const saved = {
+		CHANGED_FILES: process.env.CHANGED_FILES,
+		COMMIT_SUBJECTS: process.env.COMMIT_SUBJECTS,
+		PRE_SYNC_SHA: process.env.PRE_SYNC_SHA,
+		UPSTREAM_SHA: process.env.UPSTREAM_SHA,
+	};
+	process.env.CHANGED_FILES = changed.join("\n");
+	process.env.COMMIT_SUBJECTS = commits.join("\n");
+	process.env.PRE_SYNC_SHA = "0".repeat(40);
+	process.env.UPSTREAM_SHA = "1".repeat(40);
+	try {
+		const run = new AsyncFunction("github", "context", "core", "process", portScript);
+		await run(github, context, core, process);
+	} finally {
+		for (const [name, value] of Object.entries(saved)) {
+			if (value === undefined) delete process.env[name];
+			else process.env[name] = value;
+		}
+	}
+
+	assert.equal(bodies.length, areas.length + 1, "one issue per area plus the apps bucket");
+	for (const body of bodies) {
+		assert.ok(body.length <= 65536, `issue body is ${body.length} characters, over GitHub's 65536 limit`);
+	}
+});
+
 test("sync workflow keeps step output data out of JavaScript source", async () => {
 	const workflow = await readFile(workflowPath, "utf8");
 	const portStep = stepBlock(workflow, "Open Dart port issues");
