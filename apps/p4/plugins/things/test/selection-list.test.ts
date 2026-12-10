@@ -16,14 +16,13 @@ import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
 	defineFacet,
-	defineMark,
-	defineSelection,
 	isChordError,
 	marked,
 	type OrderedValueCall,
 	type P4Principal,
 	PI_WORKSPACE,
 	type PluginFacet,
+	plugin,
 	type Reference,
 	type Selection,
 	SelectionList,
@@ -37,7 +36,7 @@ import { serveMarks, serveSelections } from "@earendil-works/p4/v1/server";
 import { ids } from "@earendil-works/p4/v1/testing";
 import { eventually, within } from "../../../test/until.ts";
 import { ThingsStore } from "../contract.server.ts";
-import type { Party, Source } from "../contract.ts";
+import { asWorkspace, type Party, type Source } from "../contract.ts";
 import { foldName } from "../fold.ts";
 import { NO_PARENT } from "../tables.ts";
 import type { World as Engine } from "../world.ts";
@@ -45,12 +44,14 @@ import type { Ref } from "../world-view.ts";
 import { TestSession } from "./kinds.ts";
 import { type World, worldWithEngine } from "./world.ts";
 
-const BY: Source = { kind: "plugin", plugin: ids.plugin("test") };
+const testNames = plugin("test");
+
+const BY: Source = { kind: "plugin", plugin: ids.plugin("test.maker") };
 const VIEWS_PLUGIN = ids.plugin("p4-test-world-views");
-const Pinned = defineMark("test.pinned", bool(), false);
+const Pinned = testNames.mark("pinned", bool(), false);
 
 /** The sessions right in a workspace, newest first. */
-const Newest = defineSelection("test.newest", {
+const Newest = testNames.selection("newest", {
 	kinds: [TestSession],
 	depth: "here",
 	sort: [{ by: "touchedAt", dir: "desc" }],
@@ -60,7 +61,7 @@ const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
 /** The sessions right in a workspace touched within the last hour, newest first. */
-const Recent = defineSelection("test.recent", {
+const Recent = testNames.selection("recent", {
 	kinds: [TestSession],
 	depth: "here",
 	where: touchedWithin(HOUR),
@@ -68,7 +69,7 @@ const Recent = defineSelection("test.recent", {
 });
 
 /** The sessions anywhere below, grouped by where they are, pinned first, then by name. */
-const ByPlace = defineSelection("test.by-place", {
+const ByPlace = testNames.selection("by-place", {
 	kinds: [TestSession],
 	depth: "everything",
 	group: "where",
@@ -79,10 +80,10 @@ const ByPlace = defineSelection("test.by-place", {
 });
 
 /** Everything below (things too): an owner's. */
-const Everything = defineSelection("test.everything", { kinds: "all", depth: "below", sort: [] });
+const Everything = testNames.selection("everything", { kinds: "all", depth: "below", sort: [] });
 
 /** The sessions right in a workspace the viewer pinned, newest first. */
-const PinnedOnes = defineSelection("test.pinned-ones", {
+const PinnedOnes = testNames.selection("pinned-ones", {
 	kinds: [TestSession],
 	depth: "here",
 	where: marked(Pinned, true),
@@ -90,7 +91,7 @@ const PinnedOnes = defineSelection("test.pinned-ones", {
 });
 
 /** The sessions right in a workspace the viewer did not pin, newest first. */
-const Unpinned = defineSelection("test.unpinned", {
+const Unpinned = testNames.selection("unpinned", {
 	kinds: [TestSession],
 	depth: "here",
 	where: marked(Pinned, false),
@@ -98,7 +99,7 @@ const Unpinned = defineSelection("test.unpinned", {
 });
 
 /** A Selection the views plugin registers only after a reload. */
-const Late = defineSelection("test.late", { kinds: [TestSession], depth: "here", sort: [] });
+const Late = testNames.selection("late", { kinds: [TestSession], depth: "here", sort: [] });
 
 /** What the views plugin registers at the start. */
 const VIEWS = [Newest, Recent, ByPlace, Everything, PinnedOnes, Unpinned];
@@ -129,7 +130,7 @@ beforeEach(async () => {
 afterEach(() => w.close(context));
 
 const plain = (parent: WorkspaceId, name: string) =>
-	store.makeWorkspace({ kind: ids.kind("things.plain"), workspace: parent, name, input: {}, by: BY }, context);
+	store.makeWorkspace({ kind: ids.kind("pi.things.plain"), workspace: parent, name, input: {}, by: BY }, context);
 
 /** A session named `name` in `parent`, touched at `at`. */
 async function session(parent: WorkspaceId, name: string, at: number) {
@@ -145,7 +146,8 @@ async function session(parent: WorkspaceId, name: string, at: number) {
 async function person(name: string, ...workspaces: WorkspaceId[]) {
 	const id = await store.createPerson({ name, madeBy: BY }, context);
 	const party: Party = { kind: "person", person: id };
-	for (const workspace of workspaces) await store.putParty({ workspace, party, source: BY }, context);
+	for (const workspace of workspaces)
+		await store.setRole({ workspace, party, role: "editor", source: BY, by: BY }, context);
 	const principal: P4Principal = { kind: "person", person: id, name };
 	return { id, party, principal };
 }
@@ -381,10 +383,10 @@ describe("the order a row carries", () => {
 				},
 				context,
 			);
-			await store.rename({ thing: idList[3]!, name: "Zz" }, context);
+			await store.renameWorkspace({ workspace: asWorkspace(idList[3]!), name: "Zz" }, context);
 			await until(held.ref.list, (list) => list.rows[0]?.row === idList[70], within("the pin", ctx));
 			// The things plugin reloaded: the list's objects restart and open through the end they kept.
-			await w.reload("@earendil-works/p4-things", ctx);
+			await w.reload("pi.things", ctx);
 			await until(held.ref.state, (state) => state.kind === "live", within("live again", ctx));
 			const all = await held.all();
 			// The pinned one first, then by name: the renamed one last.
@@ -412,7 +414,7 @@ describe("a screen across its objects' restart", () => {
 			// The 60 inside the window, by activity, every page loaded.
 			assert.equal((await held.all()).length, 60);
 			// The things plugin reloaded: its objects start again with their params.
-			await w.reload("@earendil-works/p4-things", ctx);
+			await w.reload("pi.things", ctx);
 			await until(held.ref.state, (state) => state.kind === "live", within("live again", ctx));
 			await until(held.ref.list, (list) => list.rows.length === 60, within("the rows inside the window", ctx));
 			assert.equal(held.ref.list.value.moreAfter, false);
@@ -439,7 +441,7 @@ describe("a registration that changes", () => {
 			hold.value.map((ref) => hold.project(ref).name),
 			["B", "A"],
 		);
-		const oldest = defineSelection(Newest.name, {
+		const oldest = testNames.selection("newest", {
 			kinds: [TestSession],
 			depth: "here",
 			sort: [{ by: "touchedAt", dir: "asc" }],
@@ -472,7 +474,7 @@ describe("a registration that changes", () => {
 		))!;
 		const shown = () => hold.value.map((ref) => hold.project(ref).name).join();
 		assert.equal(shown(), "B,A");
-		const pinnedOnly = defineSelection(Newest.name, {
+		const pinnedOnly = testNames.selection("newest", {
 			kinds: [TestSession],
 			depth: "here",
 			where: marked(Pinned, true),
