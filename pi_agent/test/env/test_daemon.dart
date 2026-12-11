@@ -56,6 +56,36 @@ class _Watcher {
   bool cancelled = false;
 }
 
+/// A terminal kept by the fake daemon: its program outlives the attachment.
+class _KeptTerminal {
+  _KeptTerminal(
+      this.id, this.scope, this.tag, this.process, this.cols, this.rows)
+      : startedAt = DateTime.now().millisecondsSinceEpoch;
+
+  final String id;
+  final String scope;
+  final Object? tag;
+  final Process process;
+  final int cols;
+  final int rows;
+  final int startedAt;
+  final BytesBuilder output = BytesBuilder(copy: true);
+  final List<int> attachments = <int>[];
+  int end = 0;
+
+  /// The absolute offset of [output]'s first byte; trimming drops from the
+  /// front and advances it.
+  int start = 0;
+  int? exitCode;
+}
+
+/// The most output a kept terminal keeps, as the real holder does.
+const int _keptLimit = 4 * 1024 * 1024;
+
+final Map<String, _KeptTerminal> _kept = <String, _KeptTerminal>{};
+final Map<int, _KeptTerminal> _keptByRequest = <int, _KeptTerminal>{};
+int _nextKept = 1;
+
 final Map<int, _Handle> _handles = <int, _Handle>{};
 final Map<int, _FileHandle> _files = <int, _FileHandle>{};
 final Map<int, _DirHandle> _dirs = <int, _DirHandle>{};
@@ -385,6 +415,111 @@ Future<void> _listFiles(int id, Map<String, dynamic> req) async {
       payload.takeBytes());
 }
 
+/// Sends [chunk] of [kept]'s output to every attachment at its absolute
+/// offset, and keeps it.
+void _keptOutput(_KeptTerminal kept, Uint8List chunk) {
+  final offset = kept.end;
+  kept.output.add(chunk);
+  kept.end += chunk.length;
+  final oldest = kept.end - _keptLimit;
+  for (final id in kept.attachments) {
+    _sendEvent(
+        id, <String, dynamic>{'kind': 'output', 'offset': offset}, chunk);
+  }
+  if (oldest > kept.start) {
+    // Drop what no attachment can ask for any more. The buffer starts at
+    // `kept.start`, not at 0, so drop only the bytes past it.
+    final all = kept.output.takeBytes();
+    kept.output.add(Uint8List.sublistView(all, oldest - kept.start));
+    kept.start = oldest;
+  }
+}
+
+/// Attaches request [id] to [kept], replaying its kept output from [from].
+void _keptAttach(int id, _KeptTerminal kept, int from, {bool started = false}) {
+  final oldest = kept.start;
+  final start = from < oldest
+      ? oldest
+      : from > kept.end
+          ? kept.end
+          : from;
+  if (started) {
+    _sendEvent(id, <String, dynamic>{
+      'kind': 'started',
+      'pid': kept.process.pid,
+      'kept': kept.id,
+    });
+  } else {
+    _sendEvent(id, <String, dynamic>{
+      'kind': 'attached',
+      'pid': kept.process.pid,
+      'cols': kept.cols,
+      'rows': kept.rows,
+      'from': start,
+      'skipped': start > from ? start - from : 0,
+      'end': kept.end,
+    });
+  }
+  final keptBytes = kept.output.takeBytes();
+  kept.output.add(keptBytes);
+  final replay = Uint8List.sublistView(keptBytes, start - oldest);
+  if (replay.isNotEmpty) {
+    _sendEvent(
+        id, <String, dynamic>{'kind': 'output', 'offset': start}, replay);
+  }
+  kept.attachments.add(id);
+  _keptByRequest[id] = kept;
+  final handle = _Handle(id, 0);
+  handle.process = kept.process;
+  _handles[id] = handle;
+  if (kept.exitCode != null) {
+    _keptEnd(id, kept, kept.exitCode!);
+  }
+}
+
+/// Finishes attachment [id] of [kept] with [exitCode].
+void _keptEnd(int id, _KeptTerminal kept, int exitCode) {
+  kept.attachments.remove(id);
+  _keptByRequest.remove(id);
+  _handles.remove(id);
+  _sendResult(id, <String, dynamic>{'exitCode': exitCode});
+}
+
+Future<void> _startKept(int id, Map<String, dynamic> req) async {
+  final keep = req['keep'] as Map;
+  final argv = (req['argv'] as List<dynamic>? ?? <dynamic>['/bin/sh'])
+      .map((entry) => entry as String)
+      .toList();
+  final process = await Process.start(
+    argv.first,
+    argv.sublist(1),
+    workingDirectory: req['cwd'] as String?,
+    environment: (req['env'] as Map?)?.cast<String, String>(),
+    includeParentEnvironment: req['inheritEnv'] != false,
+    mode: ProcessStartMode.normal,
+  );
+  final kept = _KeptTerminal(
+    'k${_nextKept++}',
+    keep['scope'] as String,
+    keep['tag'],
+    process,
+    (req['cols'] as num?)?.toInt() ?? 80,
+    (req['rows'] as num?)?.toInt() ?? 24,
+  );
+  _kept[kept.id] = kept;
+  process.stdout.listen((data) => _keptOutput(kept, Uint8List.fromList(data)));
+  process.stderr.listen((data) => _keptOutput(kept, Uint8List.fromList(data)));
+  _keptAttach(id, kept, 0, started: true);
+  unawaited(process.exitCode.then((code) {
+    // A killed program reports a shell-style status (137 for SIGKILL).
+    final status = code < 0 ? 128 - code : code;
+    kept.exitCode = status;
+    for (final attachment in List<int>.of(kept.attachments)) {
+      _keptEnd(attachment, kept, status);
+    }
+  }));
+}
+
 Future<void> _dispatch(
     int type, int id, Map<String, dynamic> json, Uint8List payload) async {
   if (type == ping) return;
@@ -407,7 +542,9 @@ Future<void> _dispatch(
         'cwd': Directory.current.path,
         'driveCwds': <String, dynamic>{},
         'pid': pid,
-        'features': _oldDaemon ? <String>[] : <String>['listFiles', 'process'],
+        'features': _oldDaemon
+            ? <String>[]
+            : <String>['listFiles', 'process', 'keptPty'],
       });
     case 'lstat':
       await _guard(id, () async {
@@ -638,8 +775,52 @@ Future<void> _dispatch(
       final handle = _Handle(id, json['session'] as int? ?? 0);
       await _startProgram(handle, json, false);
     case 'pty':
-      final handle = _Handle(id, json['session'] as int? ?? 0);
-      await _startProgram(handle, json, true);
+      if (json['keep'] != null) {
+        await _startKept(id, json);
+      } else {
+        final handle = _Handle(id, json['session'] as int? ?? 0);
+        await _startProgram(handle, json, true);
+      }
+    case 'ptyAttach':
+      final attached = _kept[json['id'] as String];
+      if (attached == null) {
+        _sendError(id,
+            <String, dynamic>{'code': 'ENOENT', 'message': 'no such terminal'});
+      } else {
+        _keptAttach(id, attached, (json['from'] as num?)?.toInt() ?? 0);
+      }
+    case 'ptyList':
+      final scope = json['scope'] as String?;
+      final terminals = _kept.values
+          .where((entry) => entry.scope == scope)
+          .toList()
+        ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+      _sendResult(id, <String, dynamic>{
+        'terminals': <Map<String, dynamic>>[
+          for (final entry in terminals)
+            <String, dynamic>{
+              'id': entry.id,
+              'pid': entry.process.pid,
+              'tag': entry.tag,
+              'cols': entry.cols,
+              'rows': entry.rows,
+              'startedAt': entry.startedAt,
+              'end': entry.end,
+              'exitCode': entry.exitCode,
+            },
+        ],
+      });
+    case 'ptyClose':
+      final closed = _kept[json['id'] as String];
+      if (closed == null) {
+        _sendError(id,
+            <String, dynamic>{'code': 'ENOENT', 'message': 'no such terminal'});
+      } else {
+        closed.process.kill(ProcessSignal.sigkill);
+        await closed.process.exitCode;
+        _kept.remove(closed.id);
+        _sendResult(id, <String, dynamic>{});
+      }
     case 'processWrite':
       final handle = _handles[json['target'] as int];
       if (handle != null && !handle.closed) handle.process.stdin.add(payload);
@@ -672,6 +853,15 @@ Future<void> _dispatch(
 }
 
 void _cancel(int id, Map<String, dynamic> json) {
+  final kept = _keptByRequest[id];
+  if (kept != null) {
+    // A kept attachment only detaches: the program keeps running.
+    kept.attachments.remove(id);
+    _keptByRequest.remove(id);
+    _handles.remove(id);
+    _sendError(id, <String, dynamic>{'code': 'aborted', 'message': 'aborted'});
+    return;
+  }
   final watcher = _watchers[id];
   if (watcher != null) {
     watcher.cancelled = true;

@@ -304,7 +304,10 @@ class AbortSignal {
 }
 
 /// A command that starts the daemon, or a function computing it at each start.
-typedef DaemonCommand = Object Function();
+///
+/// The function's [AbortSignal] aborts when the connection closes: what it
+/// runs then stops, and it settles once that is gone.
+typedef DaemonCommand = Object Function(AbortSignal signal);
 
 class _Pending {
   _Pending(this.resolve, this.reject, this.onEvent);
@@ -376,6 +379,12 @@ class Connection {
   int _nextId = 1;
   bool _closed = false;
 
+  /// Aborted by [close]: a start in flight stops.
+  final AbortSignal _life = AbortSignal();
+
+  /// The transports closed and not gone yet, as far as they tell.
+  final Set<Future<void>> _closing = <Future<void>>{};
+
   /// Connect if needed and return what the daemon reported about its machine.
   Future<RemoteInfo> info([AbortSignal? signal]) async {
     final ready = await _untilAborted(_connect(), signal);
@@ -403,11 +412,26 @@ class Connection {
     return _send(session, op, json, options);
   }
 
-  /// Stop the daemon; it kills everything it started.
-  void close() {
+  /// Stop the daemon; it kills everything it started. Completes once a start
+  /// in flight stopped and every transport the connection opened is gone.
+  Future<void> close() async {
     _closed = true;
+    _life.abort();
+    final ready = _ready;
     final session = _session;
     if (session != null) _teardown(session, _closedError());
+    if (ready != null) {
+      try {
+        await ready;
+      } catch (_) {
+        // The start failed or was aborted; close still waits for its exit.
+      }
+      // A start racing close sets `_session` only after the await above; tear
+      // down whatever it opened, or its daemon outlives the connection.
+      final started = _session;
+      if (started != null) _teardown(started, _closedError());
+    }
+    await Future.wait(_closing.toList());
   }
 
   /// Kill one running request without aborting it.
@@ -495,7 +519,7 @@ class Connection {
       if (option is List<String>) {
         command = option;
       } else if (option is DaemonCommand) {
-        final resolved = await (option() as FutureOr<Object>);
+        final resolved = await (option(_life) as FutureOr<Object>);
         command = List<String>.from(resolved as List);
       } else if (option is List) {
         command = option.cast<String>();
@@ -609,13 +633,22 @@ class Connection {
       _session = null;
       _ready = null;
     }
-    session.process.stdin.close();
-    session.process.kill();
+    _closeTransport(session);
     final pending = session.pending.values.toList();
     session.pending.clear();
     for (final request in pending) {
       request.reject(error);
     }
+  }
+
+  /// Ends the session's stream and kills its daemon, keeping the wait for its
+  /// exit for [close].
+  void _closeTransport(_Session session) {
+    session.process.stdin.close();
+    session.process.kill();
+    final gone = session.process.exitCode.then((_) {}, onError: (_) {});
+    _closing.add(gone);
+    gone.whenComplete(() => _closing.remove(gone));
   }
 
   void _onData(_Session session, Uint8List chunk) {
