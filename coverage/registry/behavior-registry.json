@@ -62287,6 +62287,35 @@
       "behavior_kind": "api"
     },
     {
+      "description": "Whether every property name of a tool's input schema, at any depth, is one LLM tool APIs accept.",
+      "normative_refs": {
+        "readme": "packages/mcp/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/tools.dart",
+      "dart_impl": "pi_agent/lib/src/tools.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "The MCP client, transports, OAuth and config surface are unported; isMcpInputSchemaDeclarable has no Dart implementation yet.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#83",
+      "id": "mcp.packages-mcp-src-index.ts.isMcpInputSchemaDeclarable.api",
+      "area": "mcp",
+      "upstream_path": "packages/mcp/src/index.ts",
+      "export": "isMcpInputSchemaDeclarable",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
       "description": "api behavior in packages/mcp/src/index.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/mcp/README.md",
