@@ -21063,56 +21063,56 @@
 - Area: `evals`, kind: `internal`
 - Upstream: `packages/evals/src/cli.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Internal dev-only eval runner (packages/evals/src/cli.ts) in the private vitest-evals package: it builds Docker images and drives live provider sessions, and pi_agent has no evals runtime, so there is no Dart counterpart to verify. The 2026-12-11 sync changed only packages/evals/package.json (version and dev-dependency bumps), no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-acme-server.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/acme-server.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/acme-server.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-comparison.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/comparison.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/comparison.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-configured-runtime.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/configured-runtime.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/configured-runtime.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-harness.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/harness.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/harness.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-plan.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/plan.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/plan.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-report.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/report.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/report.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ## Approved exclusions
 
