@@ -20,6 +20,10 @@
 #      and a human must reconcile it on a `sync/fork-sync-resolution` branch.
 #   3. If nothing changed upstream, the run is a no-op (no issue, no push).
 #
+# .github/workflows/ is fork-owned: upstream edits to it are not applied by the
+# sync (the default token has no `workflows` permission to push them) and are
+# listed in the run summary for manual application.
+#
 # Issues are filed by github-actions[bot], which .github/workflows/issue-gate.yml
 # skips, so they are never auto-closed. Setting a SYNC_PAT secret makes the
 # checkout/push run as the maintainer and lets the push trigger downstream CI;
@@ -86,12 +90,36 @@ jobs:
         id: merge
         if: steps.check.outputs.up_to_date == 'false'
         run: |
+          BASE="${{ steps.check.outputs.local }}"
           set +e
-          git merge upstream/main --no-edit \
-            -m "chore: sync upstream $(date +%Y-%m-%d)"
+          # --no-commit keeps the merged tree uncommitted so the fork-owned
+          # workflow files can be restored before the merge commit is made: the
+          # default GITHUB_TOKEN is a GitHub App token without the `workflows`
+          # permission, so a commit carrying an upstream workflow edit is
+          # refused at push (#167).
+          git merge --no-commit --no-ff upstream/main
           rc=$?
           set -e
           if [ $rc -eq 0 ]; then
+            # .github/workflows/ is fork-owned (master is not upstream's main and
+            # the fork's CI differs on purpose). Keep the fork's tree and report
+            # what upstream changed; a maintainer applies it by hand with a
+            # workflows-capable token.
+            WORKFLOWS=$(git diff --cached --name-only "$BASE" -- .github/workflows/ || true)
+            if [ -n "$WORKFLOWS" ]; then
+              echo "::warning::upstream changed workflow files; keeping the fork's versions:"
+              printf '%s\n' "$WORKFLOWS"
+              {
+                echo "### Upstream workflow changes not applied"
+                echo
+                echo "The fork owns \`.github/workflows/\`; these upstream changes were skipped:"
+                echo
+                printf '%s\n' "$WORKFLOWS" | while IFS= read -r file; do printf -- '- `%s`\n' "$file"; done
+              } >> "$GITHUB_STEP_SUMMARY"
+              git diff --cached --name-only --diff-filter=A "$BASE" -- .github/workflows/ | xargs -r git rm -q -f --
+              git checkout "$BASE" -- .github/workflows/
+            fi
+            git commit -m "chore: sync upstream $(date +%Y-%m-%d)"
             echo "merge_state=clean" >> "$GITHUB_OUTPUT"
           else
             echo "merge_state=conflicts" >> "$GITHUB_OUTPUT"
