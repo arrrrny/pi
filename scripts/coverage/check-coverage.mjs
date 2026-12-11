@@ -40,6 +40,10 @@ function main() {
 	const assetsInventory = readJsonIfExists(join(dir, "assets.json"));
 	const registry = readJsonIfExists(args.registry ? resolve(args.registry) : "coverage/registry/behavior-registry.json");
 
+	if (args.baseline !== undefined && typeof args.baseline !== "string") {
+		console.error("check-coverage: --baseline requires a path");
+		process.exit(2);
+	}
 	const baselinePath = args.baseline ? resolve(args.baseline) : undefined;
 	const writingBaseline = args["write-baseline"] === true;
 	if (writingBaseline && !baselinePath) {
@@ -57,6 +61,17 @@ function main() {
 		if (!Array.isArray(baseline?.entries) || baseline.entries.some((entry) => typeof entry !== "string")) {
 			console.error(`check-coverage: invalid baseline ${baselinePath}: expected { entries: string[] }`);
 			process.exit(2);
+		}
+		if (baseline.schema_version !== 1) {
+			console.error(`check-coverage: invalid baseline ${baselinePath}: unsupported schema_version ${JSON.stringify(baseline.schema_version)}`);
+			process.exit(2);
+		}
+		if (baseline.captured_at_sha !== undefined && baseline.captured_at_sha !== null && typeof baseline.captured_at_sha !== "string") {
+			console.error(`check-coverage: invalid baseline ${baselinePath}: captured_at_sha must be a string or null`);
+			process.exit(2);
+		}
+		if (baseline.captured_at_sha && manifest.upstream?.sha && baseline.captured_at_sha !== manifest.upstream.sha) {
+			console.error(`check-coverage: warning: baseline captured at ${baseline.captured_at_sha}, manifest is ${manifest.upstream.sha}`);
 		}
 	}
 
@@ -127,6 +142,14 @@ function main() {
 			mkdirSync(dirname(baselinePath), { recursive: true });
 			writeFileSync(baselinePath, `${JSON.stringify(payload, null, 2)}\n`);
 			console.log(`check-coverage: wrote ${entries.length} baseline entries to ${baselinePath}`);
+			// Row-level invariant failures recorded above are not masked by the
+			// write: the baseline still lands (the operator asked for it), but the
+			// command reports them and exits 1.
+			if (failures.length > 0) {
+				for (const failure of failures) console.error(failure);
+				console.error(`check-coverage: ${failures.length} failure(s)`);
+				process.exit(1);
+			}
 			process.exit(0);
 		}
 
@@ -147,8 +170,10 @@ function main() {
 				}
 			}
 		} else {
-			for (const coordinate of coordinates) {
-				add(`unmapped:${coordinate}`, `no behavior row and no reviewed rationale`);
+			// Report occurrences, not the deduped Set: the no-baseline output is the
+			// release gate's failure listing and must stay exactly as before.
+			for (const item of unmapped) {
+				add(`unmapped:${item.kind}:${item.coordinate}`, `no behavior row and no reviewed rationale`);
 			}
 		}
 	} else {

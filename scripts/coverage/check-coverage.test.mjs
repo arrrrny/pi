@@ -192,3 +192,66 @@ test("--write-baseline records the current unmapped set for review", async (t) =
 	const rerun = check(root, registryPath, ["--baseline", baselinePath]);
 	assert.equal(rerun.status, 0, rerun.stderr);
 });
+
+test("without a baseline reports every unmapped occurrence, not the deduped set", async (t) => {
+	const root = await mkRoot(t);
+	const asset = { kind: "test", path: "packages/agent/test/dup.test.ts", area: "agent" };
+	writeManifest(root, manifestWith([]), { assets: [asset, asset] });
+	const registryPath = writeRegistry(root);
+	const result = check(root, registryPath);
+	assert.equal(result.status, 1);
+	assert.equal(result.stderr.match(/unmapped:test:packages\/agent\/test\/dup\.test\.ts/g)?.length, 2, result.stderr);
+	assert.match(result.stderr, /check-coverage: 2 failure\(s\)/);
+});
+
+test("--write-baseline still exits 1 when the run recorded failures", async (t) => {
+	const root = await mkRoot(t);
+	const duplicate = row({ id: "agent.dup" });
+	writeManifest(root, manifestWith([duplicate, duplicate]));
+	const registryPath = writeRegistry(root);
+	const baselinePath = join(root, "baseline.json");
+	const written = check(root, registryPath, ["--baseline", baselinePath, "--write-baseline"]);
+	assert.equal(written.status, 1);
+	assert.match(written.stderr, /agent\.dup: duplicate row id/);
+	assert.ok(readFileSync(baselinePath, "utf8").includes("entries"));
+});
+
+test("--baseline without a value is a usage error, not a crash", async (t) => {
+	const root = await mkRoot(t);
+	writeManifest(root, manifestWith([]));
+	const registryPath = writeRegistry(root);
+	const result = check(root, registryPath, ["--baseline"]);
+	assert.equal(result.status, 2);
+	assert.match(result.stderr, /--baseline requires a path/);
+});
+
+test("exits 2 when the baseline cannot be read", async (t) => {
+	const root = await mkRoot(t);
+	writeManifest(root, manifestWith([]));
+	const registryPath = writeRegistry(root);
+	const result = check(root, registryPath, ["--baseline", join(root, "missing-baseline.json")]);
+	assert.equal(result.status, 2);
+	assert.match(result.stderr, /cannot read baseline/);
+});
+
+test("exits 2 when the baseline has an invalid shape", async (t) => {
+	const root = await mkRoot(t);
+	writeManifest(root, manifestWith([]));
+	const registryPath = writeRegistry(root);
+	const baselinePath = join(root, "baseline.json");
+	writeFileSync(baselinePath, JSON.stringify({ schema_version: 1, entries: "not-an-array" }));
+	const result = check(root, registryPath, ["--baseline", baselinePath]);
+	assert.equal(result.status, 2);
+	assert.match(result.stderr, /invalid baseline .* expected \{ entries: string\[\] \}/);
+});
+
+test("exits 2 when the baseline schema_version is unsupported", async (t) => {
+	const root = await mkRoot(t);
+	writeManifest(root, manifestWith([]));
+	const registryPath = writeRegistry(root);
+	const baselinePath = join(root, "baseline.json");
+	writeFileSync(baselinePath, JSON.stringify({ schema_version: 2, entries: [] }));
+	const result = check(root, registryPath, ["--baseline", baselinePath]);
+	assert.equal(result.status, 2);
+	assert.match(result.stderr, /unsupported schema_version 2/);
+});
