@@ -52077,6 +52077,38 @@
       "behavior_kind": "api"
     },
     {
+      "description": "api behavior in packages/durable/src/codemode/index.ts.",
+      "normative_refs": {
+        "readme": "packages/durable/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/codemode/describe.dart",
+      "dart_test": "pi_agent/test/durable/codemode/describe_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "codemode-describe",
+        "test": "pi_agent/test/durable/codemode/describe_test.dart",
+        "oracle": "packages/durable/src/codemode/describe.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f (namespacesOf: tool.namespace over extension.namespace; declaredNamespaces: extensions and their tools)",
+        "normalization_version": 1
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "durable.packages-durable-src-codemode-index.ts.namespacesOf.api",
+      "area": "durable",
+      "upstream_path": "packages/durable/src/codemode/index.ts",
+      "export": "namespacesOf",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
       "description": "api behavior in packages/durable/src/codemode/index.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/durable/README.md",
@@ -52098,10 +52130,10 @@
         "approved_by": null
       },
       "issue": "arrrrny/pi#80",
-      "id": "durable.packages-durable-src-codemode-index.ts.namespacesOf.api",
+      "id": "durable.packages-durable-src-codemode-index.ts.discoveryCatalog.api",
       "area": "durable",
       "upstream_path": "packages/durable/src/codemode/index.ts",
-      "export": "namespacesOf",
+      "export": "discoveryCatalog",
       "internal": false,
       "behavior_kind": "api"
     },
@@ -53263,6 +53295,134 @@
       "behavior_kind": "api"
     },
     {
+      "description": "api behavior in packages/durable/src/env/index.ts.",
+      "normative_refs": {
+        "readme": "packages/durable/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/env/index.dart",
+      "dart_test": "pi_agent/test/durable/env_index_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "env-index",
+        "test": "pi_agent/test/durable/env_index_test.dart",
+        "oracle": "packages/durable/src/env/index.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f (FileSearch/FileSearchOptions/FileSearchMatch/FileSearchResult contracts and the optional FileSystem.openFileSearch)",
+        "normalization_version": 1
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "durable.packages-durable-src-env-index.ts.FileSearch.api",
+      "area": "durable",
+      "upstream_path": "packages/durable/src/env/index.ts",
+      "export": "FileSearch",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "api behavior in packages/durable/src/env/index.ts.",
+      "normative_refs": {
+        "readme": "packages/durable/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/env/index.dart",
+      "dart_test": "pi_agent/test/durable/env_index_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "env-index",
+        "test": "pi_agent/test/durable/env_index_test.dart",
+        "oracle": "packages/durable/src/env/index.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f (FileSearch/FileSearchOptions/FileSearchMatch/FileSearchResult contracts and the optional FileSystem.openFileSearch)",
+        "normalization_version": 1
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "durable.packages-durable-src-env-index.ts.FileSearchOptions.api",
+      "area": "durable",
+      "upstream_path": "packages/durable/src/env/index.ts",
+      "export": "FileSearchOptions",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "api behavior in packages/durable/src/env/index.ts.",
+      "normative_refs": {
+        "readme": "packages/durable/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/env/index.dart",
+      "dart_test": "pi_agent/test/durable/env_index_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "env-index",
+        "test": "pi_agent/test/durable/env_index_test.dart",
+        "oracle": "packages/durable/src/env/index.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f (FileSearch/FileSearchOptions/FileSearchMatch/FileSearchResult contracts and the optional FileSystem.openFileSearch)",
+        "normalization_version": 1
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "durable.packages-durable-src-env-index.ts.FileSearchMatch.api",
+      "area": "durable",
+      "upstream_path": "packages/durable/src/env/index.ts",
+      "export": "FileSearchMatch",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "api behavior in packages/durable/src/env/index.ts.",
+      "normative_refs": {
+        "readme": "packages/durable/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/env/index.dart",
+      "dart_test": "pi_agent/test/durable/env_index_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "env-index",
+        "test": "pi_agent/test/durable/env_index_test.dart",
+        "oracle": "packages/durable/src/env/index.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f (FileSearch/FileSearchOptions/FileSearchMatch/FileSearchResult contracts and the optional FileSystem.openFileSearch)",
+        "normalization_version": 1
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "durable.packages-durable-src-env-index.ts.FileSearchResult.api",
+      "area": "durable",
+      "upstream_path": "packages/durable/src/env/index.ts",
+      "export": "FileSearchResult",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
       "description": "api behavior in packages/durable/src/env/node.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/durable/README.md",
@@ -53669,7 +53829,7 @@
       "behavior_kind": "api"
     },
     {
-      "description": "api behavior in packages/durable/src/index.ts (scaffolded; needs human review).",
+      "description": "api behavior in packages/durable/src/index.ts.",
       "normative_refs": {
         "readme": "packages/durable/README.md",
         "spec": null,
@@ -53680,16 +53840,19 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/session.dart",
-      "dart_impl": "pi_agent/lib/src/session.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/harness/registry.dart",
+      "dart_test": "pi_agent/test/durable/harness/registry_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "harness-registry",
+        "test": "pi_agent/test/durable/harness/registry_test.dart",
+        "oracle": "packages/durable/src/harness/registry.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f (install/replace/uninstall, built-in tasks, classify key rules: untagged keys any non-empty text)",
+        "normalization_version": 1
       },
-      "issue": "arrrrny/pi#80",
+      "divergence": null,
+      "issue": null,
       "id": "durable.packages-durable-src-index.ts.createRegistry.api",
       "area": "durable",
       "upstream_path": "packages/durable/src/index.ts",
@@ -55423,16 +55586,19 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/session.dart",
-      "dart_impl": "pi_agent/lib/src/session.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/codemode/describe.dart",
+      "dart_test": "pi_agent/test/durable/codemode/describe_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "codemode-describe",
+        "test": "pi_agent/test/durable/codemode/describe_test.dart",
+        "oracle": "packages/durable/test/codemode-describe.test.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f",
+        "normalization_version": 1
       },
-      "issue": "arrrrny/pi#80",
+      "divergence": null,
+      "issue": null,
       "id": "durable.packages-durable-test-codemode-describe.test.ts.internal.test",
       "area": "durable",
       "upstream_path": "packages/durable/test/codemode-describe.test.ts",
@@ -58207,16 +58373,19 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/session.dart",
-      "dart_impl": "pi_agent/lib/src/session.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/durable.dart",
+      "dart_impl": "pi_agent/lib/src/durable/harness/registry.dart",
+      "dart_test": "pi_agent/test/durable/harness/registry_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "differential",
+        "scenario": "harness-registry",
+        "test": "pi_agent/test/durable/harness/registry_test.dart",
+        "oracle": "packages/durable/test/harness-registry.test.ts at 7cf495dd7a90b837afe3ca5eaf35180f561e4b8f",
+        "normalization_version": 1
       },
-      "issue": "arrrrny/pi#80",
+      "divergence": null,
+      "issue": null,
       "id": "durable.packages-durable-test-harness-registry.test.ts.internal.test",
       "area": "durable",
       "upstream_path": "packages/durable/test/harness-registry.test.ts",

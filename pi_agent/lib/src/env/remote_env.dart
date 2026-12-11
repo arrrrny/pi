@@ -1014,6 +1014,16 @@ class RemoteExecutionEnv implements ExecutionEnv {
   }
 
   @override
+  Future<Result<FileSearch, FileError>> openFileSearch(
+    String path,
+    FileSearchOptions? options,
+    Context context,
+  ) async =>
+      Err<FileSearch, FileError>(FileError(FileErrorCode.notSupported,
+          'The remote environment does not support file search',
+          path: path));
+
+  @override
   Future<Result<DirReader, FileError>> openDirReader(
     String path,
     Context context,

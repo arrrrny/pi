@@ -143,6 +143,27 @@ enum ToolExecutionMode {
   sequential,
 }
 
+/// A code-mode namespace: a named group of tools the model calls as one API.
+///
+/// Port of upstream `ToolNamespace`.
+class ToolNamespace {
+  /// A namespace named [name] with a one-line [description].
+  const ToolNamespace({
+    required this.name,
+    required this.description,
+    this.instructions,
+  });
+
+  /// The namespace name scripts call tools under.
+  final String name;
+
+  /// One-line description shown in the code-mode section.
+  final String description;
+
+  /// Longer instructions shown with the namespace's tools.
+  final String? instructions;
+}
+
 /// An executable tool registered in a registry.
 ///
 /// Port of upstream `ToolRegistration` (the fields the registry and define
@@ -155,6 +176,7 @@ class ToolRegistration {
     required this.description,
     required this.parameters,
     required this.execute,
+    this.namespace,
     this.replay,
     this.executionMode,
   });
@@ -171,6 +193,11 @@ class ToolRegistration {
   /// Runs the tool.
   final Future<ToolExecutionResult> Function(
       Object? args, Object? api, Object? context) execute;
+
+  /// The tool's own code-mode namespace, over its extension's: an extension
+  /// whose tools fall into several namespaces (one per MCP server) declares
+  /// each with its tools.
+  final ToolNamespace? namespace;
 
   /// Whether an interrupted execution may rerun on recovery.
   final String? replay;
@@ -226,7 +253,9 @@ class PromptSection<Tool extends ToolRegistration> {
     this.tag,
   });
 
-  /// The section key, matching `^[a-z][a-z0-9_-]*$`.
+  /// Names the section, unique in its extension; `instructions` is reserved.
+  /// A tagged section's key matches `^[a-z][a-z0-9_-]*$` (it is the tag); an
+  /// untagged one's is any non-empty text, such as a file's path.
   final String key;
 
   /// Renders the section text for one preparation.
@@ -317,6 +346,7 @@ class Extension<Tool extends ToolRegistration> {
   /// An extension.
   const Extension({
     required this.name,
+    this.namespace,
     this.tools,
     this.sections,
     this.hooks,
@@ -326,6 +356,11 @@ class Extension<Tool extends ToolRegistration> {
 
   /// The extension's unique name.
   final String name;
+
+  /// The code-mode namespace of this extension's tools (a tool named by
+  /// several extensions belongs to the first). A tool may declare its own,
+  /// which wins.
+  final ToolNamespace? namespace;
 
   /// The tools this extension contributes.
   final List<Tool>? tools;
