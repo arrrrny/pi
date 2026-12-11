@@ -57,6 +57,11 @@ Fails (exit 1) on any of:
 - **completeness**: a public export, or an applicable upstream source/test/spec/example asset (from
   `sources.json` / `assets.json`), that maps to no behavior row and carries no entry in the registry's
   reviewed-rationale list (`unmapped_rationales`); the failure names the unmapped item;
+- with `--baseline <path>` (the reviewed baseline, `coverage/registry/unmapped-baseline.json`): an unmapped
+  item whose `kind:coordinate` is not listed in the baseline, and a baseline entry that is no longer
+  unmapped. The second condition is the ratchet: the accepted set may only shrink, so a mapped item must be
+  removed from the baseline in the same change. Without `--baseline` the check reports every unmapped item;
+  `--write-baseline` records the current unmapped set into the baseline file after a review;
 - a behavior row whose `upstream_path` does not resolve to a real file at the pinned SHA.
 
 Each failure is printed as `<item-id>: <reason>` on its own line. Exit 0 prints the counts.

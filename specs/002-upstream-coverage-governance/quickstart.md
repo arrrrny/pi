@@ -44,6 +44,18 @@ node scripts/coverage/check-coverage.mjs --manifest coverage/upstream/<sha>/mani
 Any failure prints `<row-id>: <reason>`. Fix the row (add evidence, add a rationale and issue, or record an
 approved decision) rather than the checker.
 
+Completeness is tracked by a reviewed baseline, so the unmapped set can only shrink:
+
+```bash
+node scripts/coverage/check-coverage.mjs --manifest coverage/upstream/<sha>/manifest.json \
+  --baseline coverage/registry/unmapped-baseline.json
+```
+
+An unmapped item that is not in the baseline fails, and so does a baseline entry that is no longer unmapped
+(the ratchet: delete it when the item is mapped). After reviewing the delta of a new upstream SHA, record the
+current set with `--write-baseline` on the same command; the baseline's `captured_at_sha` names the ledger it
+was reviewed against. The baseline is a reviewed input, never edited blindly.
+
 ## 3. Add or update an app decision
 
 ```bash
@@ -136,6 +148,7 @@ node scripts/coverage/check-release-evidence.mjs
 | See what is not ported | `report.md` → "Not verified" section |
 | Know why a row is excluded | That row's `divergence.reason` + `issue` in `manifest.json` |
 | Add or change a behavior | Edit `coverage/registry/behavior-registry.json`; an unmapped export/asset fails `check-coverage.mjs` |
+| Accept an unmapped export/asset | Review it, then add its `kind:coordinate` to `coverage/registry/unmapped-baseline.json` (or rerun with `--write-baseline`); remove the entry once it is mapped |
 | Add a new upstream package area | Extend the pinned area list in `check-coverage.mjs` (deliberate, with the npm name) |
 | Add a new differential scenario | Drop a JSON in `coverage/differential/scenarios/`, reference the row ids, generate a golden |
 | Prove the harness works | Perturb the Dart behavior; `run-scenario.mjs` must exit 1 |
