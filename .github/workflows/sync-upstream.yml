@@ -116,10 +116,23 @@ jobs:
                 echo
                 printf '%s\n' "$WORKFLOWS" | while IFS= read -r file; do printf -- '- `%s`\n' "$file"; done
               } >> "$GITHUB_STEP_SUMMARY"
-              git diff --cached --name-only --diff-filter=A "$BASE" -- .github/workflows/ | xargs -r git rm -q -f --
+              # --no-renames + -z: rename detection would hide an added-and-
+              # renamed workflow from --diff-filter=A (leaving it staged after
+              # the restore), and NUL delimiting keeps a filename with a space
+              # intact through xargs.
+              git diff -z --cached --name-only --no-renames --diff-filter=A "$BASE" -- .github/workflows/ \
+                | xargs -0 -r git rm -q -f --
               git checkout "$BASE" -- .github/workflows/
             fi
-            git commit -m "chore: sync upstream $(date +%Y-%m-%d)"
+            # `git merge --no-commit --no-ff` exits 0 with "Already up to date."
+            # when upstream/main is already an ancestor of HEAD (the normal
+            # state right after a sync): there is no merge in progress and the
+            # unconditional commit would fail with "nothing to commit".
+            if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+              git commit -m "chore: sync upstream $(date +%Y-%m-%d)"
+            else
+              echo "Nothing to merge; master already contains upstream/main."
+            fi
             echo "merge_state=clean" >> "$GITHUB_OUTPUT"
           else
             echo "merge_state=conflicts" >> "$GITHUB_OUTPUT"
