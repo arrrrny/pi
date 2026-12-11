@@ -84917,7 +84917,7 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "packages/tui/test/fuzzy.test.ts \u2014 upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.",
+        "reason": "packages/tui/test/fuzzy.test.ts \u2014 upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/fuzzy.test.ts (penalty-aware ordering coverage); the change is a scoring option and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.",
         "approved_by": null
       },
       "issue": "arrrrny/pi#164",
@@ -87079,6 +87079,30 @@
       "kind": "test",
       "coordinate": "packages/tui/test/program-resume.test.ts",
       "reason": "Upstream TypeScript component test for the TUI's program-resume path. pi_agent ships no terminal UI; the behavior is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), so there is no Dart test in this repo to map it to. Assessed at upstream 7cf495dd; tracked by arrrrny/pi#164.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "kind": "test",
+      "coordinate": "packages/tui/test/main-screen-render-bench.ts",
+      "reason": "Upstream TypeScript benchmark for main-screen row reuse and per-line SEGMENT_RESET. pi_agent ships no terminal UI; the behavior is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), so there is no Dart test in this repo to map it to. Added upstream between 800bd827 and 7cf495dd; assessed at upstream 7cf495dd; tracked by arrrrny/pi#164.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "kind": "source",
+      "coordinate": "packages/tui/src/fuzzy.ts",
+      "reason": "Upstream TUI source for fuzzy matching, exported through packages/tui/src/index.ts and covered by its export rows. pi_agent ships no terminal UI; the behavior is adapted by zuraffa_tui/zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), so there is no Dart source in this repo to map it to. The 2026-12-11 sync changed packages/tui/src/fuzzy.ts (fuzzyFilter gained an optional match penalty); the change is a scoring option and is adapted in the Zuraffa host packages. Assessed at upstream 7cf495dd; tracked by arrrrny/pi#164.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "kind": "source",
+      "coordinate": "packages/tui/src/tui.ts",
+      "reason": "Upstream TUI source for the base renderer, exported through packages/tui/src/index.ts and covered by its export rows. pi_agent ships no terminal UI; the behavior is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), so there is no Dart source in this repo to map it to. The 2026-12-11 sync changed packages/tui/src/tui.ts (SEGMENT_RESET exported, prepareTextLine and resolveFakeCursor split out); the change is performance-only and is adapted in zuraffa_tui. Assessed at upstream 7cf495dd; tracked by arrrrny/pi#164.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "kind": "source",
+      "coordinate": "packages/tui/src/utils.ts",
+      "reason": "Upstream TUI source for width, wrapping and grapheme helpers, exported through packages/tui/src/index.ts and covered by its export rows. pi_agent ships no terminal UI; the behavior is adapted by zuraffa_tui/zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), so there is no Dart source in this repo to map it to. The 2026-12-11 sync changed packages/tui/src/utils.ts (box-drawing/block-element fast path in visibleWidth, Greek/Cyrillic standalone graphemes, grapheme fast paths in wrap and truncate); the change is performance-only and is adapted in the Zuraffa host packages. Assessed at upstream 7cf495dd; tracked by arrrrny/pi#164.",
       "approved_by": "arrrrny"
     }
   ]

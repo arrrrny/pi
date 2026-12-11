@@ -4,25 +4,25 @@
     "repo": "earendil-works/pi",
     "sha": "7cf495dd7a90b837afe3ca5eaf35180f561e4b8f",
     "packages": {
-      "@earendil-works/pi-schema": "1.8.0",
-      "@earendil-works/pi-telemetry": "1.8.0",
-      "@earendil-works/chord": "1.8.0",
-      "@earendil-works/pi-ai": "1.8.0",
-      "@earendil-works/pi-agent-core": "1.8.0",
-      "@earendil-works/pi-durable": "1.8.0",
-      "@earendil-works/pi-codemode": "1.8.0",
-      "@earendil-works/pi-env": "1.8.0",
-      "@earendil-works/pi-mcp": "1.8.0",
-      "@earendil-works/pi-coding-agent": "1.8.0",
-      "@earendil-works/pi-tui": "1.8.0",
-      "@earendil-works/pi-evals": "1.8.0"
+      "@earendil-works/pi-schema": "1.9.1",
+      "@earendil-works/pi-telemetry": "1.9.1",
+      "@earendil-works/chord": "1.9.1",
+      "@earendil-works/pi-ai": "1.9.1",
+      "@earendil-works/pi-agent-core": "1.9.1",
+      "@earendil-works/pi-durable": "1.9.1",
+      "@earendil-works/pi-codemode": "1.9.1",
+      "@earendil-works/pi-env": "1.9.1",
+      "@earendil-works/pi-mcp": "1.9.1",
+      "@earendil-works/pi-coding-agent": "1.9.1",
+      "@earendil-works/pi-tui": "1.9.1",
+      "@earendil-works/pi-evals": "1.9.1"
     }
   },
   "packages": [
     {
       "area": "agent",
       "npm_name": "@earendil-works/pi-agent-core",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/agent/src/index.ts"
       ],
@@ -578,7 +578,7 @@
     {
       "area": "ai",
       "npm_name": "@earendil-works/pi-ai",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/ai/src/index.ts"
       ],
@@ -947,6 +947,48 @@
           "name": "streamSimple",
           "kind": "const",
           "source": "packages/ai/src/api/google-generative-ai.ts",
+          "entry": false
+        },
+        {
+          "name": "classifyGoogleInteractionsError",
+          "kind": "function",
+          "source": "packages/ai/src/api/google-interactions-errors.ts",
+          "entry": false
+        },
+        {
+          "name": "GoogleInteractionsError",
+          "kind": "interface",
+          "source": "packages/ai/src/api/google-interactions-errors.ts",
+          "entry": false
+        },
+        {
+          "name": "googleInteractionsApi",
+          "kind": "const",
+          "source": "packages/ai/src/api/google-interactions.lazy.ts",
+          "entry": false
+        },
+        {
+          "name": "googleInteractionsApi",
+          "kind": "const",
+          "source": "packages/ai/src/api/google-interactions.lazy.ts",
+          "entry": true
+        },
+        {
+          "name": "GoogleInteractionsOptions",
+          "kind": "interface",
+          "source": "packages/ai/src/api/google-interactions.ts",
+          "entry": false
+        },
+        {
+          "name": "stream",
+          "kind": "const",
+          "source": "packages/ai/src/api/google-interactions.ts",
+          "entry": false
+        },
+        {
+          "name": "streamSimple",
+          "kind": "const",
+          "source": "packages/ai/src/api/google-interactions.ts",
           "entry": false
         },
         {
@@ -1502,12 +1544,6 @@
           "entry": false
         },
         {
-          "name": "sendsTemperature",
-          "kind": "function",
-          "source": "packages/ai/src/api/openai-temperature.ts",
-          "entry": false
-        },
-        {
           "name": "openrouterChatImagesApi",
           "kind": "const",
           "source": "packages/ai/src/api/openrouter-chat-images.lazy.ts",
@@ -1910,6 +1946,18 @@
           "entry": false
         },
         {
+          "name": "createGoogleAiUltraOAuth",
+          "kind": "function",
+          "source": "packages/ai/src/auth/oauth/google-ai-ultra.ts",
+          "entry": false
+        },
+        {
+          "name": "GoogleAiUltraClient",
+          "kind": "interface",
+          "source": "packages/ai/src/auth/oauth/google-ai-ultra.ts",
+          "entry": false
+        },
+        {
           "name": "kimiCodingOAuth",
           "kind": "const",
           "source": "packages/ai/src/auth/oauth/kimi-coding.ts",
@@ -1923,6 +1971,12 @@
         },
         {
           "name": "loadGitHubCopilotOAuth",
+          "kind": "const",
+          "source": "packages/ai/src/auth/oauth/load.ts",
+          "entry": false
+        },
+        {
+          "name": "loadGoogleAiUltraOAuth",
           "kind": "const",
           "source": "packages/ai/src/auth/oauth/load.ts",
           "entry": false
@@ -2996,6 +3050,18 @@
           "entry": true
         },
         {
+          "name": "GoogleInteractionsOptions",
+          "kind": "alias",
+          "source": "packages/ai/src/index.ts",
+          "entry": true
+        },
+        {
+          "name": "GoogleInteractionsOptions",
+          "kind": "alias",
+          "source": "packages/ai/src/index.ts",
+          "entry": true
+        },
+        {
           "name": "GoogleOptions",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
@@ -3944,6 +4010,12 @@
           "entry": false
         },
         {
+          "name": "googleAiUltraProvider",
+          "kind": "alias",
+          "source": "packages/ai/src/providers/all.ts",
+          "entry": false
+        },
+        {
           "name": "radiusProvider",
           "kind": "alias",
           "source": "packages/ai/src/providers/all.ts",
@@ -4583,6 +4655,36 @@
           "name": "githubCopilotProvider",
           "kind": "function",
           "source": "packages/ai/src/providers/github-copilot.ts",
+          "entry": false
+        },
+        {
+          "name": "GOOGLE_AI_ULTRA_CLASSIFIER_MODELS",
+          "kind": "const",
+          "source": "packages/ai/src/providers/google-ai-ultra.models.ts",
+          "entry": false
+        },
+        {
+          "name": "GOOGLE_AI_ULTRA_IMAGE_MODELS",
+          "kind": "const",
+          "source": "packages/ai/src/providers/google-ai-ultra.models.ts",
+          "entry": false
+        },
+        {
+          "name": "GOOGLE_AI_ULTRA_MODELS",
+          "kind": "const",
+          "source": "packages/ai/src/providers/google-ai-ultra.models.ts",
+          "entry": false
+        },
+        {
+          "name": "GoogleAiUltraClient",
+          "kind": "alias",
+          "source": "packages/ai/src/providers/google-ai-ultra.ts",
+          "entry": false
+        },
+        {
+          "name": "googleAiUltraProvider",
+          "kind": "function",
+          "source": "packages/ai/src/providers/google-ai-ultra.ts",
           "entry": false
         },
         {
@@ -7854,7 +7956,7 @@
     {
       "area": "chord",
       "npm_name": "@earendil-works/chord",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/chord/src/context/index.ts",
         "packages/chord/src/delta/index.ts",
@@ -22235,7 +22337,7 @@
     {
       "area": "codemode",
       "npm_name": "@earendil-works/pi-codemode",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/codemode/src/cloudflare.ts",
         "packages/codemode/src/declarations.ts",
@@ -22899,7 +23001,7 @@
     {
       "area": "coding-agent",
       "npm_name": "@earendil-works/pi-coding-agent",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/coding-agent/src/core/compaction/index.ts",
         "packages/coding-agent/src/core/export-html/index.ts",
@@ -23974,6 +24076,12 @@
           "entry": false
         },
         {
+          "name": "PI_GOOGLE_AI_ULTRA_CLIENT",
+          "kind": "const",
+          "source": "packages/coding-agent/src/core/client-identity.ts",
+          "entry": false
+        },
+        {
           "name": "BranchPreparation",
           "kind": "interface",
           "source": "packages/coding-agent/src/core/compaction/branch-summarization.ts",
@@ -24904,12 +25012,6 @@
           "entry": false
         },
         {
-          "name": "BuildSystemPromptOptions",
-          "kind": "alias",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
           "name": "CacheWarmingDecisionEvent",
           "kind": "alias",
           "source": "packages/coding-agent/src/core/extensions/types.ts",
@@ -25474,12 +25576,6 @@
           "entry": false
         },
         {
-          "name": "NormalizedBuildSystemPromptOptions",
-          "kind": "alias",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
           "name": "PowerShellToolCallEvent",
           "kind": "interface",
           "source": "packages/coding-agent/src/core/extensions/types.ts",
@@ -25522,32 +25618,8 @@
           "entry": false
         },
         {
-          "name": "ProviderChatModelConfig",
-          "kind": "interface",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "ProviderClassifierModelConfig",
-          "kind": "interface",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
           "name": "ProviderConfig",
           "kind": "interface",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "ProviderImageModelConfig",
-          "kind": "interface",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "ProviderModelConfig",
-          "kind": "type",
           "source": "packages/coding-agent/src/core/extensions/types.ts",
           "entry": false
         },
@@ -27910,6 +27982,12 @@
           "entry": false
         },
         {
+          "name": "SystemPromptModel",
+          "kind": "interface",
+          "source": "packages/coding-agent/src/core/system-prompt.ts",
+          "entry": false
+        },
+        {
           "name": "SystemPromptSections",
           "kind": "type",
           "source": "packages/coding-agent/src/core/system-prompt.ts",
@@ -30172,6 +30250,12 @@
           "entry": false
         },
         {
+          "name": "playRadius3d",
+          "kind": "function",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-3d.lazy.ts",
+          "entry": false
+        },
+        {
           "name": "EasterEgg3d",
           "kind": "type",
           "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-3d.ts",
@@ -30187,6 +30271,66 @@
           "name": "playEasterEgg3d",
           "kind": "function",
           "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-3d.ts",
+          "entry": false
+        },
+        {
+          "name": "Prism",
+          "kind": "interface",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-3d.ts",
+          "entry": false
+        },
+        {
+          "name": "Rgb",
+          "kind": "type",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-3d.ts",
+          "entry": false
+        },
+        {
+          "name": "RADIUS_DURATION",
+          "kind": "const",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "RADIUS_FEATURES",
+          "kind": "const",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "RADIUS_RAINBOW",
+          "kind": "const",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "RadiusCaption",
+          "kind": "type",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "radiusCaptions",
+          "kind": "function",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "RadiusColors",
+          "kind": "interface",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "radiusFrame",
+          "kind": "function",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+          "entry": false
+        },
+        {
+          "name": "RadiusFrame",
+          "kind": "interface",
+          "source": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
           "entry": false
         },
         {
@@ -32312,7 +32456,7 @@
     {
       "area": "durable",
       "npm_name": "@earendil-works/pi-durable",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/durable/src/codemode/index.ts",
         "packages/durable/src/env/index.ts",
@@ -32802,6 +32946,30 @@
         },
         {
           "name": "FileListing",
+          "kind": "interface",
+          "source": "packages/durable/src/env/index.ts",
+          "entry": true
+        },
+        {
+          "name": "FileSearch",
+          "kind": "interface",
+          "source": "packages/durable/src/env/index.ts",
+          "entry": true
+        },
+        {
+          "name": "FileSearchMatch",
+          "kind": "interface",
+          "source": "packages/durable/src/env/index.ts",
+          "entry": true
+        },
+        {
+          "name": "FileSearchOptions",
+          "kind": "interface",
+          "source": "packages/durable/src/env/index.ts",
+          "entry": true
+        },
+        {
+          "name": "FileSearchResult",
           "kind": "interface",
           "source": "packages/durable/src/env/index.ts",
           "entry": true
@@ -36891,7 +37059,7 @@
     {
       "area": "env",
       "npm_name": "@earendil-works/pi-env",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/env/src/index.ts"
       ],
@@ -36975,6 +37143,18 @@
           "entry": false
         },
         {
+          "name": "openFileSearchOver",
+          "kind": "function",
+          "source": "packages/env/src/file-search.ts",
+          "entry": false
+        },
+        {
+          "name": "envPathsOn",
+          "kind": "alias",
+          "source": "packages/env/src/index.ts",
+          "entry": true
+        },
+        {
           "name": "LocalExecutionEnv",
           "kind": "alias",
           "source": "packages/env/src/index.ts",
@@ -36987,7 +37167,7 @@
           "entry": true
         },
         {
-          "name": "openTerminal",
+          "name": "piFoldersOn",
           "kind": "alias",
           "source": "packages/env/src/index.ts",
           "entry": true
@@ -37005,7 +37185,7 @@
           "entry": true
         },
         {
-          "name": "RemoteTerminal",
+          "name": "remoteToolsDir",
           "kind": "alias",
           "source": "packages/env/src/index.ts",
           "entry": true
@@ -37032,6 +37212,36 @@
           "name": "LocalExecutionEnvOptions",
           "kind": "type",
           "source": "packages/env/src/list-files.ts",
+          "entry": false
+        },
+        {
+          "name": "EnvPaths",
+          "kind": "type",
+          "source": "packages/env/src/paths.ts",
+          "entry": false
+        },
+        {
+          "name": "envPathsOn",
+          "kind": "function",
+          "source": "packages/env/src/paths.ts",
+          "entry": false
+        },
+        {
+          "name": "PiFolders",
+          "kind": "type",
+          "source": "packages/env/src/paths.ts",
+          "entry": false
+        },
+        {
+          "name": "piFoldersOn",
+          "kind": "function",
+          "source": "packages/env/src/paths.ts",
+          "entry": false
+        },
+        {
+          "name": "remoteToolsDir",
+          "kind": "function",
+          "source": "packages/env/src/paths.ts",
           "entry": false
         },
         {
@@ -37179,6 +37389,36 @@
           "entry": false
         },
         {
+          "name": "attachTerminal",
+          "kind": "function",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
+          "name": "AttachTerminalOptions",
+          "kind": "interface",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
+          "name": "closeTerminal",
+          "kind": "function",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
+          "name": "KeptTerminal",
+          "kind": "interface",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
+          "name": "listTerminals",
+          "kind": "function",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
           "name": "openTerminal",
           "kind": "function",
           "source": "packages/env/src/terminal.ts",
@@ -37191,7 +37431,19 @@
           "entry": false
         },
         {
+          "name": "TerminalAttached",
+          "kind": "interface",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
           "name": "TerminalForeground",
+          "kind": "interface",
+          "source": "packages/env/src/terminal.ts",
+          "entry": false
+        },
+        {
+          "name": "TerminalKeep",
           "kind": "interface",
           "source": "packages/env/src/terminal.ts",
           "entry": false
@@ -37219,7 +37471,7 @@
     {
       "area": "evals",
       "npm_name": "@earendil-works/pi-evals",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [],
       "exports": [
         {
@@ -37479,7 +37731,7 @@
     {
       "area": "mcp",
       "npm_name": "@earendil-works/pi-mcp",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/mcp/src/config-schema.ts",
         "packages/mcp/src/index.ts",
@@ -38860,7 +39112,7 @@
     {
       "area": "schema",
       "npm_name": "@earendil-works/pi-schema",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/schema/src/formats/index.ts",
         "packages/schema/src/index.ts"
@@ -40041,7 +40293,7 @@
     {
       "area": "telemetry",
       "npm_name": "@earendil-works/pi-telemetry",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/telemetry/src/index.ts",
         "packages/telemetry/src/render.ts",
@@ -40485,7 +40737,7 @@
     {
       "area": "tui",
       "npm_name": "@earendil-works/pi-tui",
-      "version": "1.8.0",
+      "version": "1.9.1",
       "entrypoints": [
         "packages/tui/src/index.ts"
       ],
@@ -42107,6 +42359,12 @@
         {
           "name": "retargetMouseEvent",
           "kind": "function",
+          "source": "packages/tui/src/tui.ts",
+          "entry": false
+        },
+        {
+          "name": "SEGMENT_RESET",
+          "kind": "const",
           "source": "packages/tui/src/tui.ts",
           "entry": false
         },

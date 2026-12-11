@@ -9,18 +9,18 @@
 
 | Area | Package | Version | Exports | Behaviors | Verified | Unverified | Not applicable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| schema | `@earendil-works/pi-schema` | 1.8.0 | 195 | 224 | 49 | 175 | 0 |
-| telemetry | `@earendil-works/pi-telemetry` | 1.8.0 | 72 | 55 | 55 | 0 | 0 |
-| chord | `@earendil-works/chord` | 1.8.0 | 2391 | 928 | 29 | 899 | 0 |
-| ai | `@earendil-works/pi-ai` | 1.8.0 | 1211 | 509 | 51 | 458 | 0 |
-| agent | `@earendil-works/pi-agent-core` | 1.8.0 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.8.0 | 758 | 306 | 36 | 267 | 3 |
-| codemode | `@earendil-works/pi-codemode` | 1.8.0 | 108 | 40 | 17 | 23 | 0 |
-| env | `@earendil-works/pi-env` | 1.8.0 | 53 | 19 | 6 | 13 | 0 |
-| mcp | `@earendil-works/pi-mcp` | 1.8.0 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.8.0 | 1565 | 705 | 23 | 682 | 0 |
-| tui | `@earendil-works/pi-tui` | 1.8.0 | 316 | 88 | 0 | 88 | 0 |
-| evals | `@earendil-works/pi-evals` | 1.8.0 | 42 | 7 | 0 | 7 | 0 |
+| schema | `@earendil-works/pi-schema` | 1.9.1 | 195 | 224 | 49 | 175 | 0 |
+| telemetry | `@earendil-works/pi-telemetry` | 1.9.1 | 72 | 55 | 55 | 0 | 0 |
+| chord | `@earendil-works/chord` | 1.9.1 | 2391 | 928 | 29 | 899 | 0 |
+| ai | `@earendil-works/pi-ai` | 1.9.1 | 1228 | 509 | 51 | 458 | 0 |
+| agent | `@earendil-works/pi-agent-core` | 1.9.1 | 91 | 54 | 29 | 0 | 25 |
+| durable | `@earendil-works/pi-durable` | 1.9.1 | 762 | 306 | 36 | 267 | 3 |
+| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 108 | 40 | 17 | 23 | 0 |
+| env | `@earendil-works/pi-env` | 1.9.1 | 67 | 19 | 6 | 13 | 0 |
+| mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1572 | 705 | 23 | 682 | 0 |
+| tui | `@earendil-works/pi-tui` | 1.9.1 | 317 | 88 | 0 | 88 | 0 |
+| evals | `@earendil-works/pi-evals` | 1.9.1 | 42 | 7 | 0 | 7 | 0 |
 
 ## Apps
 
@@ -20687,7 +20687,7 @@
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fuzzy.test.ts`
 - Dart: _(none)_
-- Divergence: packages/tui/test/fuzzy.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Divergence: packages/tui/test/fuzzy.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/fuzzy.test.ts (penalty-aware ordering coverage); the change is a scoring option and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.
 - Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-image-test.ts.internal.test`
