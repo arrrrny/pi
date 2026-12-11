@@ -25,7 +25,7 @@ function render(manifest) {
 	lines.push(`# Upstream coverage report`);
 	lines.push("");
 	lines.push(`- Upstream: \`${manifest.upstream.repo}\` at \`${manifest.upstream.sha}\``);
-	lines.push(`- Generator: \`${manifest.generator.name}\` v${manifest.generator.version} (node ${manifest.generator.typescript})`);
+	lines.push(`- Generator: \`${manifest.generator.name}\` v${manifest.generator.version} (node ${manifest.generator.node})`);
 	lines.push(`- Registry version: \`${manifest.generator.registry_version}\``);
 	lines.push(
 		`- Rows: ${manifest.rows.length} total — ` +

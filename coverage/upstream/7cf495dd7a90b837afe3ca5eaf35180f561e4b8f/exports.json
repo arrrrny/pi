@@ -2771,30 +2771,6 @@
           "name": "findEnvKeys",
           "kind": "function",
           "source": "packages/ai/src/env-api-keys.ts",
-          "entry": true
-        },
-        {
-          "name": "findEnvKeys",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": true
-        },
-        {
-          "name": "findEnvKeys",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": false
-        },
-        {
-          "name": "findEnvKeys",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": false
-        },
-        {
-          "name": "findEnvKeys",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
           "entry": false
         },
         {
@@ -2802,30 +2778,6 @@
           "kind": "function",
           "source": "packages/ai/src/env-api-keys.ts",
           "entry": true
-        },
-        {
-          "name": "getEnvApiKey",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": true
-        },
-        {
-          "name": "getEnvApiKey",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": true
-        },
-        {
-          "name": "getEnvApiKey",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": false
-        },
-        {
-          "name": "getEnvApiKey",
-          "kind": "function",
-          "source": "packages/ai/src/env-api-keys.ts",
-          "entry": false
         },
         {
           "name": "getEnvApiKey",
@@ -2948,25 +2900,7 @@
           "entry": true
         },
         {
-          "name": "AnthropicEffort",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "AnthropicOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "AnthropicOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "AnthropicThinkingDisplay",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -2984,25 +2918,7 @@
           "entry": true
         },
         {
-          "name": "AzureOpenAIResponsesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "BedrockOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "BedrockOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "BedrockThinkingDisplay",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3020,25 +2936,7 @@
           "entry": true
         },
         {
-          "name": "contentText",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "getSystemMessageText",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "getSystemMessageText",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "GoogleApiThinkingLevel",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3056,25 +2954,7 @@
           "entry": true
         },
         {
-          "name": "GoogleInteractionsOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "GoogleOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "GoogleOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "GoogleVertexOptions",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3092,25 +2972,7 @@
           "entry": true
         },
         {
-          "name": "MistralOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "OpenAICodexResponsesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "OpenAICodexResponsesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "OpenAICodexWebSocketDebugStats",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3128,25 +2990,7 @@
           "entry": true
         },
         {
-          "name": "OpenAICompletionsOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "OpenAIResponsesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "OpenAIResponsesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PI_AI_VERSION",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3164,25 +3008,7 @@
           "entry": true
         },
         {
-          "name": "PiDecisionOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "PiDecisionRequest",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PiDecisionRequest",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PiDecisionResponse",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3200,25 +3026,7 @@
           "entry": true
         },
         {
-          "name": "PiImageOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "PiImageRequest",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PiImageRequest",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PiImageResponse",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3236,25 +3044,7 @@
           "entry": true
         },
         {
-          "name": "PiMessagesEvent",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "PiMessagesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PiMessagesOptions",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "PiMessagesRewriteImpact",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -3272,25 +3062,7 @@
           "entry": true
         },
         {
-          "name": "renderSystemMessageUpdate",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
           "name": "ResolvedGoogleThinkingLevel",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "ResolvedGoogleThinkingLevel",
-          "kind": "alias",
-          "source": "packages/ai/src/index.ts",
-          "entry": true
-        },
-        {
-          "name": "uuidv7",
           "kind": "alias",
           "source": "packages/ai/src/index.ts",
           "entry": true
@@ -7241,30 +7013,6 @@
           "name": "withClientIdentity",
           "kind": "function",
           "source": "packages/ai/src/utils/identity.ts",
-          "entry": true
-        },
-        {
-          "name": "withClientIdentity",
-          "kind": "function",
-          "source": "packages/ai/src/utils/identity.ts",
-          "entry": true
-        },
-        {
-          "name": "withClientIdentity",
-          "kind": "function",
-          "source": "packages/ai/src/utils/identity.ts",
-          "entry": false
-        },
-        {
-          "name": "withClientIdentity",
-          "kind": "function",
-          "source": "packages/ai/src/utils/identity.ts",
-          "entry": false
-        },
-        {
-          "name": "withClientIdentity",
-          "kind": "function",
-          "source": "packages/ai/src/utils/identity.ts",
           "entry": false
         },
         {
@@ -8086,18 +7834,6 @@
           "name": "checkAccepts",
           "kind": "function",
           "source": "packages/chord/src/contracts/accepts.ts",
-          "entry": false
-        },
-        {
-          "name": "byEq",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/cache-forms.ts",
-          "entry": false
-        },
-        {
-          "name": "byEq",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/cache-forms.ts",
           "entry": false
         },
         {
@@ -9349,18 +9085,6 @@
           "entry": false
         },
         {
-          "name": "bool",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "bool",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
           "name": "BooleanSchema",
           "kind": "interface",
           "source": "packages/chord/src/contracts/schema.ts",
@@ -9415,30 +9139,6 @@
           "entry": false
         },
         {
-          "name": "int",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "int",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "int",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "int",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
           "name": "IntegerSchema",
           "kind": "interface",
           "source": "packages/chord/src/contracts/schema.ts",
@@ -9446,18 +9146,6 @@
         },
         {
           "name": "isOptional",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "keyed",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "keyed",
           "kind": "function",
           "source": "packages/chord/src/contracts/schema.ts",
           "entry": false
@@ -9517,30 +9205,6 @@
           "entry": false
         },
         {
-          "name": "method",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "method",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "method",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "method",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
           "name": "Method",
           "kind": "class",
           "source": "packages/chord/src/contracts/schema.ts",
@@ -9555,30 +9219,6 @@
         {
           "name": "NullSchema",
           "kind": "interface",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "num",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "num",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "num",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "num",
-          "kind": "function",
           "source": "packages/chord/src/contracts/schema.ts",
           "entry": false
         },
@@ -9639,30 +9279,6 @@
         {
           "name": "StateSchemaOf",
           "kind": "type",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "str",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "str",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "str",
-          "kind": "function",
-          "source": "packages/chord/src/contracts/schema.ts",
-          "entry": false
-        },
-        {
-          "name": "str",
-          "kind": "function",
           "source": "packages/chord/src/contracts/schema.ts",
           "entry": false
         },
@@ -10419,18 +10035,6 @@
         {
           "name": "CommitPersistence",
           "kind": "type",
-          "source": "packages/chord/src/documents/definition.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDocument",
-          "kind": "function",
-          "source": "packages/chord/src/documents/definition.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDocument",
-          "kind": "function",
           "source": "packages/chord/src/documents/definition.ts",
           "entry": false
         },
@@ -16639,18 +16243,6 @@
           "entry": true
         },
         {
-          "name": "processLock",
-          "kind": "alias",
-          "source": "packages/chord/src/node/workers/child.ts",
-          "entry": true
-        },
-        {
-          "name": "processLockState",
-          "kind": "alias",
-          "source": "packages/chord/src/node/workers/child.ts",
-          "entry": true
-        },
-        {
           "name": "processLockState",
           "kind": "alias",
           "source": "packages/chord/src/node/workers/child.ts",
@@ -16663,25 +16255,7 @@
           "entry": true
         },
         {
-          "name": "runsAll",
-          "kind": "alias",
-          "source": "packages/chord/src/node/workers/child.ts",
-          "entry": true
-        },
-        {
           "name": "sameStart",
-          "kind": "alias",
-          "source": "packages/chord/src/node/workers/child.ts",
-          "entry": true
-        },
-        {
-          "name": "sameStart",
-          "kind": "alias",
-          "source": "packages/chord/src/node/workers/child.ts",
-          "entry": true
-        },
-        {
-          "name": "startSetOf",
           "kind": "alias",
           "source": "packages/chord/src/node/workers/child.ts",
           "entry": true
@@ -22529,25 +22103,7 @@
           "entry": true
         },
         {
-          "name": "CodemodeSandboxBase",
-          "kind": "alias",
-          "source": "packages/codemode/src/portable.ts",
-          "entry": true
-        },
-        {
           "name": "CodemodeWasmModule",
-          "kind": "alias",
-          "source": "packages/codemode/src/portable.ts",
-          "entry": true
-        },
-        {
-          "name": "CodemodeWasmModule",
-          "kind": "alias",
-          "source": "packages/codemode/src/portable.ts",
-          "entry": true
-        },
-        {
-          "name": "HostToWorkerMessage",
           "kind": "alias",
           "source": "packages/codemode/src/portable.ts",
           "entry": true
@@ -22565,25 +22121,7 @@
           "entry": true
         },
         {
-          "name": "toCodemodeIdentifier",
-          "kind": "alias",
-          "source": "packages/codemode/src/portable.ts",
-          "entry": true
-        },
-        {
           "name": "VmStartData",
-          "kind": "alias",
-          "source": "packages/codemode/src/portable.ts",
-          "entry": true
-        },
-        {
-          "name": "VmStartData",
-          "kind": "alias",
-          "source": "packages/codemode/src/portable.ts",
-          "entry": true
-        },
-        {
-          "name": "WorkerToHostMessage",
           "kind": "alias",
           "source": "packages/codemode/src/portable.ts",
           "entry": true
@@ -25391,60 +24929,6 @@
         },
         {
           "name": "isReadToolResult",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
-          "kind": "function",
-          "source": "packages/coding-agent/src/core/extensions/types.ts",
-          "entry": false
-        },
-        {
-          "name": "isToolCallEventType",
           "kind": "function",
           "source": "packages/coding-agent/src/core/extensions/types.ts",
           "entry": false
@@ -31546,24 +31030,6 @@
           "entry": false
         },
         {
-          "name": "createInteractiveTui",
-          "kind": "function",
-          "source": "packages/coding-agent/src/modes/interactive/tui-renderer.ts",
-          "entry": false
-        },
-        {
-          "name": "createInteractiveTui",
-          "kind": "function",
-          "source": "packages/coding-agent/src/modes/interactive/tui-renderer.ts",
-          "entry": false
-        },
-        {
-          "name": "createInteractiveTui",
-          "kind": "function",
-          "source": "packages/coding-agent/src/modes/interactive/tui-renderer.ts",
-          "entry": false
-        },
-        {
           "name": "createInteractiveTuiReference",
           "kind": "function",
           "source": "packages/coding-agent/src/modes/interactive/tui-renderer.ts",
@@ -31578,18 +31044,6 @@
         {
           "name": "JsonAgentSessionEvent",
           "kind": "type",
-          "source": "packages/coding-agent/src/modes/json-event.ts",
-          "entry": false
-        },
-        {
-          "name": "toJsonEvent",
-          "kind": "function",
-          "source": "packages/coding-agent/src/modes/json-event.ts",
-          "entry": false
-        },
-        {
-          "name": "toJsonEvent",
-          "kind": "function",
           "source": "packages/coding-agent/src/modes/json-event.ts",
           "entry": false
         },
@@ -31783,18 +31237,6 @@
           "name": "parseChangelog",
           "kind": "function",
           "source": "packages/coding-agent/src/utils/changelog.ts",
-          "entry": false
-        },
-        {
-          "name": "spawnProcess",
-          "kind": "function",
-          "source": "packages/coding-agent/src/utils/child-process.ts",
-          "entry": false
-        },
-        {
-          "name": "spawnProcess",
-          "kind": "function",
-          "source": "packages/coding-agent/src/utils/child-process.ts",
           "entry": false
         },
         {
@@ -32724,54 +32166,6 @@
         },
         {
           "name": "defineDoc",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDoc",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDoc",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDoc",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDoc",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDocFamily",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDocFamily",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDocFamily",
-          "kind": "function",
-          "source": "packages/durable/src/documents.ts",
-          "entry": false
-        },
-        {
-          "name": "defineDocFamily",
           "kind": "function",
           "source": "packages/durable/src/documents.ts",
           "entry": false
@@ -37523,30 +36917,6 @@
           "entry": false
         },
         {
-          "name": "createPiCodingAgentHarness",
-          "kind": "function",
-          "source": "packages/evals/src/harness.ts",
-          "entry": false
-        },
-        {
-          "name": "createPiCodingAgentHarness",
-          "kind": "function",
-          "source": "packages/evals/src/harness.ts",
-          "entry": false
-        },
-        {
-          "name": "createPiDocumentationEvalHarness",
-          "kind": "function",
-          "source": "packages/evals/src/harness.ts",
-          "entry": false
-        },
-        {
-          "name": "createPiDocumentationEvalHarness",
-          "kind": "function",
-          "source": "packages/evals/src/harness.ts",
-          "entry": false
-        },
-        {
           "name": "createPiDocumentationEvalHarness",
           "kind": "function",
           "source": "packages/evals/src/harness.ts",
@@ -40261,18 +39631,6 @@
         {
           "name": "CoercingValidator",
           "kind": "class",
-          "source": "packages/schema/src/validator.ts",
-          "entry": false
-        },
-        {
-          "name": "compile",
-          "kind": "function",
-          "source": "packages/schema/src/validator.ts",
-          "entry": false
-        },
-        {
-          "name": "compile",
-          "kind": "function",
           "source": "packages/schema/src/validator.ts",
           "entry": false
         },

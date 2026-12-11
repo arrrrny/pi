@@ -69,9 +69,9 @@ function sortRows(rows) {
  * @param {object[]} inputs.exportInventory per-package export inventories
  * @param {object} inputs.sourceInventory { sources, assets }
  * @param {object[]} inputs.appDecisions apps/* decisions
- * @param {string} inputs.typescriptVersion the scanner version string
+ * @param {string} inputs.nodeVersion the Node.js version the scanner runs on
  */
-export function buildManifest({ sha, registry, exportInventory, sourceInventory, appDecisions, typescriptVersion }) {
+export function buildManifest({ sha, registry, exportInventory, sourceInventory, appDecisions, nodeVersion }) {
 	const packagesByName = new Map(exportInventory.map((pkg) => [pkg.area, pkg]));
 	const rows = sortRows(registry.behaviors.map(buildRow));
 	const areaCounts = new Map();
@@ -102,7 +102,7 @@ export function buildManifest({ sha, registry, exportInventory, sourceInventory,
 		generator: {
 			name: GENERATOR_NAME,
 			version: GENERATOR_VERSION,
-			typescript: typescriptVersion,
+			node: nodeVersion,
 			registry_version: registry.registry_version,
 		},
 		upstream: {
@@ -119,7 +119,7 @@ export function buildManifest({ sha, registry, exportInventory, sourceInventory,
 
 /**
  * Stable content hash of the manifest body (everything except the header's
- * `typescript` string, which may change with the scanner version). Two runs on
+ * `node` string, which may change with the runtime the scanner runs on). Two runs on
  * the same checkout and the same registry must produce the same hash (SC-002).
  */
 export function manifestHash(manifest) {

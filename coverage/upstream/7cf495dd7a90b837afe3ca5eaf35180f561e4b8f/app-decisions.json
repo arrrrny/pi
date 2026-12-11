@@ -28,7 +28,7 @@
     {
       "path": "apps/p4-windows",
       "decision": "not_applicable",
-      "reason": "Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): no p4-windows files changed.",
+      "reason": "Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are the WinUI 3 shell (PiWindow.xaml/.cs, Updater.cs), Pi.Core C# libraries, Pi.Core.Tests/Pi.UITests C# tests, packaging assets and scripts, and README/tools with no Dart library surface.",
       "approved_by": "arrrrny"
     }
   ]
