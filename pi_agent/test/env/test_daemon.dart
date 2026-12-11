@@ -72,6 +72,10 @@ class _KeptTerminal {
   final BytesBuilder output = BytesBuilder(copy: true);
   final List<int> attachments = <int>[];
   int end = 0;
+
+  /// The absolute offset of [output]'s first byte; trimming drops from the
+  /// front and advances it.
+  int start = 0;
   int? exitCode;
 }
 
@@ -422,16 +426,18 @@ void _keptOutput(_KeptTerminal kept, Uint8List chunk) {
     _sendEvent(
         id, <String, dynamic>{'kind': 'output', 'offset': offset}, chunk);
   }
-  if (oldest > 0) {
-    // Drop what no attachment can ask for any more.
+  if (oldest > kept.start) {
+    // Drop what no attachment can ask for any more. The buffer starts at
+    // `kept.start`, not at 0, so drop only the bytes past it.
     final all = kept.output.takeBytes();
-    kept.output.add(Uint8List.sublistView(all, oldest));
+    kept.output.add(Uint8List.sublistView(all, oldest - kept.start));
+    kept.start = oldest;
   }
 }
 
 /// Attaches request [id] to [kept], replaying its kept output from [from].
 void _keptAttach(int id, _KeptTerminal kept, int from, {bool started = false}) {
-  final oldest = kept.end > _keptLimit ? kept.end - _keptLimit : 0;
+  final oldest = kept.start;
   final start = from < oldest
       ? oldest
       : from > kept.end
@@ -450,7 +456,7 @@ void _keptAttach(int id, _KeptTerminal kept, int from, {bool started = false}) {
       'cols': kept.cols,
       'rows': kept.rows,
       'from': start,
-      'skipped': start - from,
+      'skipped': start > from ? start - from : 0,
       'end': kept.end,
     });
   }

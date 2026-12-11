@@ -11,6 +11,8 @@ library;
 
 import 'package:path/path.dart' as p;
 
+import 'connection.dart';
+
 /// The family folder of Pi's tools for each kind of file, in the platform's
 /// own spelling.
 class PiFolders {
@@ -119,7 +121,7 @@ EnvPaths envPathsOn(String platform, Map<String, String> env, String home) {
 /// reported.
 String remoteToolsDir(
     {required String platform, required String home, String? dataHome}) {
-  final node = platform == 'windows' ? 'win32' : platform;
+  final node = nodePlatform(platform, '')['platform']!;
   final env = dataHome == null
       ? <String, String>{}
       : <String, String>{'LOCALAPPDATA': dataHome};

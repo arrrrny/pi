@@ -426,6 +426,10 @@ class Connection {
       } catch (_) {
         // The start failed or was aborted; close still waits for its exit.
       }
+      // A start racing close sets `_session` only after the await above; tear
+      // down whatever it opened, or its daemon outlives the connection.
+      final started = _session;
+      if (started != null) _teardown(started, _closedError());
     }
     await Future.wait(_closing.toList());
   }
