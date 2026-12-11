@@ -86280,10 +86280,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Internal dev-only eval runner (packages/evals/src/cli.ts) in the private vitest-evals package: it builds Docker images and drives live provider sessions, and pi_agent has no evals runtime, so there is no Dart counterpart to verify. The 2026-12-11 sync changed only packages/evals/package.json (version and dev-dependency bumps), no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-src-cli.ts.internal.internal",
       "area": "evals",
       "upstream_path": "packages/evals/src/cli.ts",
@@ -86309,10 +86309,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Upstream eval test (packages/evals/test/acme-server.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-test-acme-server.test.ts.internal.test",
       "area": "evals",
       "upstream_path": "packages/evals/test/acme-server.test.ts",
@@ -86338,10 +86338,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Upstream eval test (packages/evals/test/comparison.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-test-comparison.test.ts.internal.test",
       "area": "evals",
       "upstream_path": "packages/evals/test/comparison.test.ts",
@@ -86367,10 +86367,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Upstream eval test (packages/evals/test/configured-runtime.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-test-configured-runtime.test.ts.internal.test",
       "area": "evals",
       "upstream_path": "packages/evals/test/configured-runtime.test.ts",
@@ -86396,10 +86396,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Upstream eval test (packages/evals/test/harness.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-test-harness.test.ts.internal.test",
       "area": "evals",
       "upstream_path": "packages/evals/test/harness.test.ts",
@@ -86425,10 +86425,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Upstream eval test (packages/evals/test/plan.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-test-plan.test.ts.internal.test",
       "area": "evals",
       "upstream_path": "packages/evals/test/plan.test.ts",
@@ -86454,10 +86454,10 @@
       "status": "unported",
       "evidence": null,
       "divergence": {
-        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "reason": "Upstream eval test (packages/evals/test/report.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.",
         "approved_by": null
       },
-      "issue": "arrrrny/pi#86",
+      "issue": "arrrrny/pi#165",
       "id": "evals.packages-evals-test-report.test.ts.internal.test",
       "area": "evals",
       "upstream_path": "packages/evals/test/report.test.ts",
