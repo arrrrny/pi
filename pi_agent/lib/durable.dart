@@ -20,6 +20,7 @@ export 'src/chord/errors.dart';
 export 'src/chord/failure.dart';
 export 'src/chord/ids.dart';
 export 'src/chord/json.dart';
+export 'src/durable/codemode/describe.dart';
 export 'src/durable/entries.dart';
 export 'src/durable/env/decode.dart';
 export 'src/durable/env/index.dart';

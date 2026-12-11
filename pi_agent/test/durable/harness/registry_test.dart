@@ -103,6 +103,12 @@ void main() {
         (
           extension: defineExtension(
               name: 'x',
+              sections: [section('', (input, ctx) => '', tag: false)]),
+          message: 'empty key',
+        ),
+        (
+          extension: defineExtension(
+              name: 'x',
               sections: [section('instructions', (input, ctx) => '')]),
           message: 'reserved',
         ),
@@ -126,6 +132,21 @@ void main() {
       registry.install(defineExtension(
           name: 'tasks', tasks: [_task('app.index', version: 2)]));
       expect(registry.snapshot().task('app.index')?.definition.version, 2);
+    });
+
+    test('takes any non-empty key for an untagged section', () {
+      final registry = createRegistry<ToolRegistration>();
+      final files = defineExtension<ToolRegistration>(
+        name: 'files',
+        sections: [
+          section('/repo/AGENTS.md', (input, ctx) => '<file>…</file>',
+              tag: false),
+        ],
+      );
+      registry.install(files);
+      expect(registry.snapshot().installed(), <Extension<ToolRegistration>>[
+        files,
+      ]);
     });
 
     test('always holds the built-in tasks, which are not an extension', () {

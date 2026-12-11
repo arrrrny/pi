@@ -20,7 +20,8 @@ const List<String> builtinTaskNames = <String>[
   'pi.compaction',
 ];
 
-final RegExp _sectionKey = RegExp(r'^[a-z][a-z0-9_-]*$');
+/// A tagged section's key: its text goes between `<key>` and `</key>`.
+final RegExp _tagKey = RegExp(r'^[a-z][a-z0-9_-]*$');
 
 /// Immutable published registry state.
 ///
@@ -133,8 +134,8 @@ class _RegistryImpl<Tool extends ToolRegistration> implements Registry<Tool> {
   }
 }
 
-/// Unique tool names and section keys within one extension; valid, unreserved
-/// section keys.
+/// Unique tool names and section keys within one extension; section keys
+/// non-empty and unreserved, a tagged section's key a valid tag name.
 ///
 /// Port of upstream `validateExtension`.
 void _validateExtension(Extension<ToolRegistration> extension) {
@@ -149,8 +150,15 @@ void _validateExtension(Extension<ToolRegistration> extension) {
   for (final section
       in extension.sections ?? const <PromptSection<ToolRegistration>>[]) {
     final key = section.key;
-    if (!_sectionKey.hasMatch(key)) {
-      throw ArgumentError('Section key $key must match ${_sectionKey.pattern}');
+    if (key.isEmpty) {
+      throw ArgumentError(
+          'Extension ${extension.name} has a section with an empty key');
+    }
+    // The key of a tagged section is its text's tag; an untagged section's key
+    // only names it.
+    if (section.tag != false && !_tagKey.hasMatch(key)) {
+      throw ArgumentError(
+          'Tagged section key $key must match ${_tagKey.pattern}');
     }
     if (key == instructionsKey) {
       throw StateError(
