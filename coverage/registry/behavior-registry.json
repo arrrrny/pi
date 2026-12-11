@@ -87072,6 +87072,36 @@
       },
       "issue": "arrrrny/pi#80",
       "description": "The shared storage conformance suite, registered once per backend and passed unchanged by all three."
+    },
+    {
+      "id": "coding-agent.packages-coding-agent-src-core-system-prompt.ts.internal.internal",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/src/core/system-prompt.ts",
+      "export": null,
+      "internal": true,
+      "behavior_kind": "internal",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/coding_agent/system_prompt_test.dart",
+        "normalization_version": 1
+      },
+      "dart_entrypoint": "package:pi/coding_agent.dart",
+      "dart_impl": "pi_agent/lib/src/coding_agent/system_prompt.dart",
+      "dart_test": "pi_agent/test/coding_agent/system_prompt_test.dart",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/system-prompt.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "divergence": null,
+      "issue": "arrrrny/pi#163",
+      "description": "The model section of the system prompt: the prompt names the model the request goes to (id omitted when it equals the name), so a model switch is reflected on the next request. Ported into pi_agent/lib/src/coding_agent/system_prompt.dart; upstream's full section builder is not ported yet."
     }
   ],
   "unmapped_rationales": []
