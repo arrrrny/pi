@@ -5,10 +5,10 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BROWSER_SKIP, DESKTOP, PHONE } from "@earendil-works/p4/v1/testing";
-import { partyKey } from "../contract.ts";
-import { pageWorld } from "./page-world.ts";
-import { choose, holder, openParty, person, press, reads, rowOf, rows, sheetOf } from "./share-page.ts";
+import { BACKGROUND_CONTEXT as context, partyKey } from "@earendil-works/p4/v1";
+import { BROWSER_SKIP, DESKTOP, owner as machineOwner, PHONE, pageWorld } from "@earendil-works/p4/v1/testing";
+import { press, THINGS_PROBE } from "../../../test/page-tools.ts";
+import { choose, holder, openParty, person, reads, rowOf, rows, sheetOf } from "./share-page.ts";
 
 for (const [form, viewport] of [
 	["desktop", DESKTOP],
@@ -16,7 +16,7 @@ for (const [form, viewport] of [
 ] as const) {
 	describe(`a party's Role in Share (${form})`, { skip: BROWSER_SKIP }, () => {
 		it("changes a rung here, changes a row from above by writing one here, uses the inherited one again, removes from here", async () => {
-			const w = await pageWorld({ as: "admin", viewport });
+			const w = await pageWorld({ plugins: [THINGS_PROBE], as: "admin", viewport });
 			try {
 				const kim = await w.person("Kim");
 				const leo = await w.person("Leo", w.pi);
@@ -24,7 +24,7 @@ for (const [form, viewport] of [
 				await holder(w);
 				const kimKey = partyKey(person(kim));
 				const leoKey = partyKey(person(leo));
-				await reads(w, leoKey, "Editor · from Pi");
+				await reads(w, leoKey, "Editor · from Global");
 				// A rung here.
 				await choose(w, kimKey, "viewer");
 				await reads(w, kimKey, "Viewer");
@@ -35,7 +35,7 @@ for (const [form, viewport] of [
 				assert.equal(await rows(w, person(leo)), "pi editor, team participant");
 				// Use inherited: the row here goes, Editor from Pi again.
 				await choose(w, leoKey, "inherit");
-				await reads(w, leoKey, "Editor · from Pi");
+				await reads(w, leoKey, "Editor · from Global");
 				assert.equal(await rows(w, person(leo)), "pi editor");
 				// Remove from here: a None row; Kim leaves the list.
 				await choose(w, kimKey, "remove");
@@ -48,14 +48,14 @@ for (const [form, viewport] of [
 		});
 
 		it("locks the owner's row (Owner, no Role pick or removal) and offers no Use inherited without a row here", async () => {
-			const w = await pageWorld({ as: "admin", viewport });
+			const w = await pageWorld({ plugins: [THINGS_PROBE], as: "admin", viewport });
 			try {
-				const owner = (await w.store((store, ctx) => store.machineOwner({}, ctx))).person;
+				const owner = (await machineOwner(w.page.server, context)).person;
 				const leo = await w.person("Leo", w.pi);
 				await w.probe("share");
 				await holder(w);
 				const ownerKey = partyKey(person(owner));
-				await reads(w, ownerKey, "Owner · from Pi");
+				await reads(w, ownerKey, "Owner · from Global");
 				await openParty(w, ownerKey);
 				assert.ok(await w.gone(`[data-things-party-role="${ownerKey}"]`), "the owner's sheet has no Role pick");
 				assert.ok(await w.gone(`[data-things-party-remove="${ownerKey}"]`), "nor a removal");
