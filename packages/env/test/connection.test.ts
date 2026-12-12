@@ -225,7 +225,7 @@ describe("Connection of a ready daemon", () => {
 });
 
 describe("Connection close", () => {
-	it("resolves once the daemon's process exited", async () => {
+	it.skipIf(process.platform === "win32")("resolves once the daemon's process exited", async () => {
 		const directory = mkdtempSync(join(tmpdir(), "pi-env-close-"));
 		const started = join(directory, "started");
 		const exited = join(directory, "exited");

@@ -53,22 +53,30 @@ jobs:
         run: npm run check
 
       # The checkout has no tags; the released changelog sections are compared with the newest release tag.
-      # Releases are cut upstream (earendil-works/pi) and this fork pushes no tags of its own, so an
-      # origin-only lookup resolves an empty tag name, fetches `refs/tags/:refs/tags/`, and fails before
-      # the changelog check can run. Try this repository first (it is authoritative once it tags) and
-      # fall back to the upstream release tags.
+      # Releases are cut upstream (earendil-works/pi), but this fork carries mirrored tags that can lag
+      # behind, so a first-remote-with-a-tag lookup can compare against a stale release. Take the newest
+      # tag across both remotes and fetch it from the remote that has it.
       - name: Fetch the newest release tag
         run: |
           set -eu
-          for remote in origin https://github.com/earendil-works/pi.git; do
-            tag=$(git ls-remote --tags --sort=-v:refname "$remote" 'v*.*.*' | grep -v '\^{}' | head -1 | sed 's#.*refs/tags/##' || true)
-            if [ -n "$tag" ]; then
-              echo "Newest release tag: $tag (from $remote)"
-              git fetch --depth=1 "$remote" "refs/tags/$tag:refs/tags/$tag"
+          upstream=https://github.com/earendil-works/pi.git
+          tag=$(
+            for remote in origin "$upstream"; do
+              git ls-remote --tags --sort=-v:refname "$remote" 'v*.*.*' | grep -v '\^{}' | sed 's#.*refs/tags/##' || true
+            done | sort -V | tail -1
+          )
+          if [ -z "$tag" ]; then
+            echo "::error::No v*.*.* release tag on origin or upstream; the released changelog sections cannot be verified."
+            exit 1
+          fi
+          echo "Newest release tag: $tag"
+          for remote in origin "$upstream"; do
+            if git fetch --depth=1 "$remote" "refs/tags/$tag:refs/tags/$tag"; then
+              echo "Fetched $tag from $remote"
               exit 0
             fi
           done
-          echo "::error::No v*.*.* release tag on origin or upstream; the released changelog sections cannot be verified."
+          echo "::error::Could not fetch $tag from origin or upstream."
           exit 1
 
       - name: Check released changelog sections
