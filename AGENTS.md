@@ -412,6 +412,12 @@ upstream syncs are expected to merge cleanly.
    `.specify/`) and taking upstream TypeScript as-is.
 3. If nothing changed upstream, it is a no-op.
 
+`.github/workflows/` is fork-owned. The sync keeps the fork's workflow files
+even when upstream edits them: the default `GITHUB_TOKEN` is a GitHub App token
+without the `workflows` permission, so a push carrying a workflow edit is
+refused (#167). The skipped upstream workflow files are listed in the run
+summary; apply them by hand with a workflows-capable token if wanted.
+
 The sync advances `target_upstream_sha` in `coverage/state.json` and commits it
 with the artifacts-only rule (`git add coverage/state.json` — never `git add -A`).
 
