@@ -10,26 +10,28 @@ import { Button, EmptyState, Text } from "@earendil-works/elanor-react";
 import type { PathRow, ViewId } from "@earendil-works/p4/v1";
 import {
 	Apps,
-	AppTiles,
 	redirect,
 	type Target,
 	targetPath,
 	useMessages,
 	useMessageText,
+	useNames,
 	useNarrowViewport,
 	usePageView,
 	usePathRows,
 	useRegistry,
 	useViewOrder,
+	type ViewPick,
 } from "@earendil-works/p4/v1/web";
+import { AppTiles } from "@earendil-works/p4/v1/web/chrome";
 import { page } from "./page-messages.ts";
 import styles from "./page-parts.module.css";
-import type { ViewPick } from "./use-view-order.ts";
 
 /** "<App> can't show <place>." for `target`, app `app` drawing the page, with the ways on (see the file's head). */
 export function AppCannotShowView({ target, app }: { readonly target: Target; readonly app: ViewId }) {
 	const { t } = useMessages(page);
 	const text = useMessageText();
+	const names = useNames();
 	const touch = useNarrowViewport() ? styles.touch : undefined;
 	const rows = usePathRows(target);
 	const title = useRegistry(Apps)?.byId.get(app)?.value.title;
@@ -37,7 +39,8 @@ export function AppCannotShowView({ target, app }: { readonly target: Target; re
 	const shown = usePageView();
 	if (rows.kind !== "ready") return null;
 	// A ready path holds Pi's row at least.
-	const place = rows.end ?? rows.rows.at(-1)!.name;
+	const last = rows.rows.at(-1)!;
+	const place = rows.end ?? names.place(last.kind, last.name);
 	const fallback = defaultPath(rows.rows, target, pick);
 	return (
 		<EmptyState.Root data-things-app-cannot-show={app}>

@@ -8,7 +8,9 @@
 // state of the sheet, not a history step: its Back returns to the choosing state, the page's Back closes the sheet.
 
 import { Button, Stack, Text } from "@earendil-works/elanor-react";
-import { type FolderPath, type Location, type MachineId, ThisDevice, type WorkspaceId } from "@earendil-works/p4/v1";
+import type { FolderPath, WorkspaceId } from "@earendil-works/p4/v1";
+import { type MachineId, ThisDevice } from "@earendil-works/p4/v1/environments";
+import type { Location } from "@earendil-works/p4/v1/harness";
 import {
 	CheckIcon,
 	ChevronLeftIcon,
@@ -17,23 +19,23 @@ import {
 	ChoiceRow,
 	ComputerIcon,
 	FolderOpenIcon,
-	FolderPicker,
 	HistoryIcon,
 	HomeIcon,
 	RowHeading,
 	useComponent,
 	useHeld,
 	useLive,
-	useMachines,
 	useMessages,
 	useThings,
 	useWatch,
 } from "@earendil-works/p4/v1/web";
+import { useMachines } from "@earendil-works/p4/v1/web/environments";
+import { FolderPicker } from "@earendil-works/p4/v1/web/files";
 import { useState } from "react";
-import { RecentFolders } from "./contract.ts";
 import styles from "./location-picker.module.css";
 import { shortened, useHome } from "./location-words.tsx";
 import { messages } from "./messages.ts";
+import { RecentFolders } from "./own.ts";
 
 /**
  * The choices (see the file's head): `onPick` gets the folder picked; `nullIsHome`, whether a `null` value is This
@@ -117,7 +119,7 @@ function Choose({
 	// Browse… is the files plugin's folder picker: none without it.
 	const browsable = useComponent(FolderPicker) !== undefined;
 	return (
-		<Stack data-sessions-location-choose="" gap="xxSmall">
+		<Stack className={styles.choices} data-sessions-location-choose="" gap="xxSmall">
 			<RowHeading>{t("machineHeading")}</RowHeading>
 			<ChoiceList>
 				{rows.map((row) => {
@@ -194,7 +196,7 @@ function Browse({
 	const name = machines?.find((row) => row.machine === machine)?.name ?? t("thisDevice");
 	if (Picker === undefined) return null;
 	return (
-		<Stack align="stretch" data-sessions-location-browsing="" gap="xxSmall">
+		<Stack align="stretch" className={styles.choices} data-sessions-location-browsing="" gap="xxSmall">
 			<div className={styles.bar}>
 				<Button
 					data-sessions-location-back=""

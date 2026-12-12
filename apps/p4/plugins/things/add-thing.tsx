@@ -15,43 +15,54 @@
 // `onAdded` gets it. The maker is Admin of what they made.
 
 import { Button, Heading, Stack, Text } from "@earendil-works/elanor-react";
-import { type KindName, type StarterThing, type ThingId, type WorkspaceId, withTicks } from "@earendil-works/p4/v1";
+import {
+	type KindName,
+	NAME_MAX,
+	type ThingId,
+	ThingKindsView,
+	type WorkspaceId,
+	withTicks,
+} from "@earendil-works/p4/v1";
 import {
 	type Action,
+	type Added,
 	ArrowBackIcon,
 	ChevronRightIcon,
+	headingOf,
+	InterfaceHeadings,
 	KindMake,
 	type ListKind,
+	type MakeElsewhereEntry,
 	type MakeState,
+	PluginTitles,
+	Recommended,
+	recommendedAt,
 	SearchField,
 	SheetFrame,
+	ThingPages,
 	useAction,
+	useDialog,
 	useDrawingApp,
 	useHeld,
+	useKindIcon,
 	useMessages,
 	useMessageText,
+	useNames,
 	useNarrowViewport,
 	useRegistry,
 	useViewHost,
 	useWatch,
 	useWorkspace,
+	WorkspacePages,
 } from "@earendil-works/p4/v1/web";
 import { type ComponentType, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { type Offer, offersOf, type ThingChoice } from "./add-offers.ts";
-import type { Added } from "./contract.web.ts";
-import { useDialog } from "./dialog.ts";
 import { ErrorLine } from "./error-line.tsx";
-import { ThingKindsView } from "./kinds-view.ts";
-import { MakeElsewhere, type MakeElsewhereEntry } from "./make-elsewhere.ts";
 import makeStyles from "./make-step.module.css";
-import { useKindIcon } from "./names.ts";
 import { OffersHold } from "./offers-hold.tsx";
 import { page } from "./page-messages.ts";
 import styles from "./page-parts.module.css";
-import { Recommended, recommendedAt } from "./recommended.ts";
 import { ChoiceList, ChoiceRow } from "./rows.tsx";
-import { headingOf, InterfaceHeadings, PluginTitles, ThingPages, WorkspacePages } from "./thing-page.ts";
-import { NAME_MAX } from "./workspace.ts";
 
 /** What the sheet starts on: one kind's make form, and the thing it overrides (Override here). */
 export type AddStart = { readonly kind: KindName; readonly overrides?: ThingId };
@@ -81,6 +92,7 @@ export function AddThing({
 	readonly onClose: () => void;
 }) {
 	const { t } = useMessages(page);
+	const names = useNames();
 	// What was made, once the sheet ended: the sheet ends with `onAdded` then, else (Back, its close) `onClose`.
 	const made = useRef<Added | undefined>(undefined);
 	// Whether the sheet is still open: a make answered after Back opens nothing.
@@ -91,8 +103,6 @@ export function AddThing({
 		else onAdded(made.current);
 	});
 	const host = useViewHost();
-	// Read with the sheet, its offers loading until it is known: a pick never reaches a make step meant to go elsewhere.
-	const elsewhere = useRegistry(MakeElsewhere);
 	const held = useWorkspace(workspace);
 	const info = useWatch(held.kind === "ready" ? held.ref.info : undefined);
 	if (!open) return null;
@@ -109,9 +119,9 @@ export function AddThing({
 		);
 	};
 	return (
-		<SheetFrame onClose={sheet.close} title={t("newIn", info?.name ?? "")}>
+		<SheetFrame onClose={sheet.close} title={t("newIn", info === undefined ? "" : names.place(info.kind, info.name))}>
 			<OffersHold kind={kind} workspace={workspace}>
-				{(offers) => (
+				{(offers, elsewhere) => (
 					<div
 						className={styles.fields}
 						data-things-add-thing={workspace}
@@ -123,7 +133,7 @@ export function AddThing({
 							elsewhere={elsewhere}
 							instead={instead}
 							kind={kind}
-							offers={elsewhere === undefined ? undefined : offers}
+							offers={offers}
 							onAdded={added}
 							start={start}
 							workspace={workspace}
@@ -428,8 +438,7 @@ function OfferRow({
 
 /**
  * Making `offer`, the thing's Settings face before it exists: its back control; the head (the kind's icon, the name as
- * the title, prefilled with the kind's title and renamed in place, or the kind's title alone for a workspace kind whose
- * make names it later (`namedLater`), where it will live); the kind's make form, its rows
+ * the title, prefilled with the kind's title and renamed in place, where it will live); the kind's make form, its rows
  * (`MakeProps`); then one Make with one muted line saying what is missing (a blank name, or the form's line), a
  * refusal's text above it, the form keeping what was set. A kind with no make form asks nothing but its name: it is
  * made at once, named by its kind, and opens (Make stays for another try after a refusal).
@@ -454,6 +463,7 @@ function MakeStep({
 	readonly onAdded: (added: Added) => void;
 }) {
 	const { t } = useMessages(page);
+	const names = useNames();
 	const narrow = useNarrowViewport();
 	const Icon = useKindIcon()(offer.kind);
 	const held = useWorkspace(workspace);
@@ -466,8 +476,6 @@ function MakeStep({
 		things === undefined || workspaces === undefined
 			? undefined
 			: (things.get(offer.kind)?.value.Make ?? workspaces.get(offer.kind)?.value.Make) !== undefined;
-	// A workspace kind whose make names it later (a session's first message): no name asked, the kind's title sent.
-	const namedLater = workspaces?.get(offer.kind)?.value.namedLater === true;
 	const [name, setName] = useState(offer.title);
 	// Once the person edits the name, a form's proposals no longer replace it.
 	const [named, setNamed] = useState(false);
@@ -479,17 +487,12 @@ function MakeStep({
 	);
 	const [state, setState] = useState<MakeState<unknown>>(WAITING);
 	const blocked = make === undefined || action.pending || madeAlready;
-	const run = (input: unknown, starters: readonly StarterThing[] | undefined) =>
+	const run = (input: unknown) =>
 		action.run(async (ctx) => {
 			if (make === undefined) return;
 			const args = { kind: offer.kind, name: name.trim(), input };
 			if (offer.makes === "workspace")
-				onAdded({
-					kind: "workspace",
-					workspace: (
-						await make.makeWorkspace(starters === undefined ? args : { ...args, things: [...starters] }, ctx)
-					).workspace,
-				});
+				onAdded({ kind: "workspace", workspace: (await make.makeWorkspace(args, ctx)).workspace });
 			else onAdded({ kind: "thing", thing: (await make.makeThing(args, ctx)).thing });
 		});
 	// A kind without a make form: made once, as soon as the make tick is in.
@@ -497,17 +500,17 @@ function MakeStep({
 	useEffect(() => {
 		if (form !== false || make === undefined || atOnce.current) return;
 		atOnce.current = true;
-		run({}, undefined);
+		run({});
 	});
 	const missing =
 		name.trim() === "" ? t("nameMissing") : form === true && state.kind === "missing" ? state.line : undefined;
 	const ready = !blocked && name.trim() !== "" && (form === false || state.kind === "ready");
 	const go = () => {
 		if (!ready) return;
-		if (state.kind === "ready") run(state.input, state.things);
-		else run({}, undefined);
+		if (state.kind === "ready") run(state.input);
+		else run({});
 	};
-	const place = info?.name ?? "";
+	const place = info === undefined ? "" : names.place(info.kind, info.name);
 	return (
 		<div className={makeStyles.step} data-things-make-step={offer.kind}>
 			<div>
@@ -520,19 +523,13 @@ function MakeStep({
 					<Icon />
 				</span>
 				<div className={makeStyles.headText}>
-					{namedLater ? (
-						<Heading className={makeStyles.title} data-things-make-named-later="" level={2}>
-							{offer.title}
-						</Heading>
-					) : (
-						<NameInPlace
-							onChange={(edited) => {
-								setNamed(true);
-								setName(edited);
-							}}
-							value={name}
-						/>
-					)}
+					<NameInPlace
+						onChange={(edited) => {
+							setNamed(true);
+							setName(edited);
+						}}
+						value={name}
+					/>
 					<Text className={makeStyles.line}>
 						{name.trim() === offer.title ? t("inPlace", place) : t("kindIn", offer.title, place)}
 					</Text>

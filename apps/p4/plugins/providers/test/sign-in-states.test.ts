@@ -5,8 +5,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BROWSER_SKIP, DESKTOP } from "@earendil-works/p4/v1/testing";
-import { pageWorld } from "../../things/test/page-world.ts";
+import { BROWSER_SKIP, DESKTOP, pageWorld } from "@earendil-works/p4/v1/testing";
 
 const KIND = "pi.providers.github-copilot";
 
@@ -21,8 +20,9 @@ describe("a sign-in's states", { skip: BROWSER_SKIP }, () => {
 			const b = w.page.browser;
 			const pick = async (method: string) => {
 				await w.probe("add");
-				await w.shows("[data-things-add-thing]");
-				// The dialog still opening moves its rows: the field is typed into once it is still.
+				// The dialog still opening, or growing as its list comes, moves the field: typed into once the list shows and
+				// the field is still.
+				await w.shows("[data-things-make-choices]");
 				await b.settled("[data-things-add-query]");
 				await b.type("[data-things-add-query]", "copilot");
 				// The list narrowed to the one kind before its row is pressed (rows move as it narrows).
