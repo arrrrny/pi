@@ -43660,7 +43660,7 @@
       "behavior_kind": "api"
     },
     {
-      "description": "Transient/non-retryable classification ported verbatim (quota exhaustion, throttles, transport failures).",
+      "description": "Transient/non-retryable classification ported verbatim (quota exhaustion, throttles, transport failures; Google AI Ultra plan allowance and out-of-plan models are non-retryable).",
       "normative_refs": {
         "readme": "packages/ai/README.md",
         "spec": null,

@@ -240,9 +240,41 @@ void main() {
         isFalse,
       );
     });
+
+    test('Google AI Ultra plan limits are not retryable', () {
+      bool retryable(String message) =>
+          isRetryableAssistantError(RetryAssistantOutcome('error', message));
+      // Google's own allowance text, then the hints the interactions error
+      // mapper adds: the plan's monthly allowance is shared by all its
+      // models, and a 429 with a limit of zero means the model is not in the
+      // plan. Each message carries a token the retry classifier would
+      // otherwise retry on; none of them resets in seconds.
+      expect(
+        retryable('429 rate limit exceeded: You reached your monthly limit'),
+        isFalse,
+      );
+      expect(
+        retryable("429 rate limit exceeded: reached today's allowance"),
+        isFalse,
+      );
+      expect(
+        retryable('429: Monthly Google AI Ultra allowance reached'),
+        isFalse,
+      );
+      expect(
+        retryable(
+            '429 rate limit exceeded: gemini-3-pro is not available on the Google AI Ultra plan'),
+        isFalse,
+      );
+    });
   });
 
   group('client identity', () {
+    test('pi-ai version follows the upstream sync', () {
+      // version.ts at target upstream 7cf495dd.
+      expect(piAiVersion, '1.9.1');
+    });
+
     test('detailed user agent renders version, platform, runtime, arch', () {
       expect(
         formatUserAgent(
