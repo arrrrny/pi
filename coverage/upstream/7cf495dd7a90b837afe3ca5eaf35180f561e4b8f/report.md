@@ -3,7 +3,7 @@
 - Upstream: `earendil-works/pi` at `7cf495dd7a90b837afe3ca5eaf35180f561e4b8f`
 - Generator: `pi-coverage` v0.1.0 (node 22.22.3)
 - Registry version: `7cf495dd7a90`
-- Rows: 2977 total — 314 verified, 20 implemented_unverified, 0 in_progress, 2615 unported, 28 not_applicable
+- Rows: 2982 total — 322 verified, 20 implemented_unverified, 0 in_progress, 2612 unported, 28 not_applicable
 
 ## Per-package status
 
@@ -14,7 +14,7 @@
 | chord | `@earendil-works/chord` | 1.9.1 | 2362 | 928 | 29 | 899 | 0 |
 | ai | `@earendil-works/pi-ai` | 1.9.1 | 1186 | 509 | 51 | 458 | 0 |
 | agent | `@earendil-works/pi-agent-core` | 1.9.1 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.9.1 | 754 | 306 | 36 | 267 | 3 |
+| durable | `@earendil-works/pi-durable` | 1.9.1 | 754 | 311 | 44 | 264 | 3 |
 | codemode | `@earendil-works/pi-codemode` | 1.9.1 | 102 | 40 | 17 | 23 | 0 |
 | env | `@earendil-works/pi-env` | 1.9.1 | 67 | 26 | 13 | 13 | 0 |
 | mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
@@ -12298,10 +12298,10 @@
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
 
-### `durable.packages-durable-src-codemode-index.ts.namespacesOf.api`
+### `durable.packages-durable-src-codemode-index.ts.discoveryCatalog.api`
 
 - Area: `durable`, kind: `api`
-- Upstream: `packages/durable/src/codemode/index.ts` → `namespacesOf`
+- Upstream: `packages/durable/src/codemode/index.ts` → `discoveryCatalog`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
@@ -12518,14 +12518,6 @@
 
 - Area: `durable`, kind: `api`
 - Upstream: `packages/durable/src/index.ts` → `ConversationWindow`
-- Dart: `pi_agent/lib/src/session.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#80`
-
-### `durable.packages-durable-src-index.ts.createRegistry.api`
-
-- Area: `durable`, kind: `api`
-- Upstream: `packages/durable/src/index.ts` → `createRegistry`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
@@ -13030,14 +13022,6 @@
 
 - Area: `durable`, kind: `test`
 - Upstream: `packages/durable/test/codemode-checkpoints.test.ts`
-- Dart: `pi_agent/lib/src/session.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#80`
-
-### `durable.packages-durable-test-codemode-describe.test.ts.internal.test`
-
-- Area: `durable`, kind: `test`
-- Upstream: `packages/durable/test/codemode-describe.test.ts`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
@@ -13790,14 +13774,6 @@
 
 - Area: `durable`, kind: `test`
 - Upstream: `packages/durable/test/harness-registry-reader.test.ts`
-- Dart: `pi_agent/lib/src/session.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#80`
-
-### `durable.packages-durable-test-harness-registry.test.ts.internal.test`
-
-- Area: `durable`, kind: `test`
-- Upstream: `packages/durable/test/harness-registry.test.ts`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
