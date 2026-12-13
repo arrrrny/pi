@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:typed_data';
@@ -151,6 +152,7 @@ void main() {
 
     test('openTerminal runs a program and streams raw output', () async {
       final data = <int>[];
+      final offsets = <int>[];
       final terminal = await openTerminal(
         connection,
         TerminalOptions(
@@ -158,11 +160,16 @@ void main() {
           argv: <String>['sh', '-c', 'printf hi; exit 0'],
           cols: 80,
           rows: 24,
-          onData: data.addAll,
+          onData: (bytes, offset) {
+            data.addAll(bytes);
+            offsets.add(offset);
+          },
         ),
       );
       expect(await terminal.exited, 0);
       expect(utf8.decode(data), contains('hi'));
+      // An unkept terminal's offsets are counted by the client.
+      expect(offsets.first, 0);
     });
 
     test('resize and write do not throw', () async {
@@ -173,13 +180,157 @@ void main() {
           argv: <String>['cat'],
           cols: 80,
           rows: 24,
-          onData: (_) {},
+          onData: (_, __) {},
         ),
       );
       terminal.write('x');
       terminal.resize(120, 40);
       terminal.close();
       await expectLater(terminal.exited, throwsA(isA<RemoteError>()));
+    });
+
+    test('a kept terminal outlives its attachment', () async {
+      final first = BytesBuilder();
+      final offsets = <int>[];
+      final terminal = await openTerminal(
+        connection,
+        TerminalOptions(
+          cwd: io.Directory.systemTemp.path,
+          argv: <String>['sh', '-c', 'printf ab; sleep 0.2; printf cd; exit 0'],
+          cols: 80,
+          rows: 24,
+          keep: const TerminalKeep('tests', <String, dynamic>{'name': 'kept'}),
+          onData: (bytes, offset) {
+            first.add(bytes);
+            offsets.add(offset);
+          },
+        ),
+      );
+      expect(terminal.kept, isNotNull);
+
+      // The program keeps running while the first attachment is up, and the
+      // terminal is listed with its tag.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      final listed = await listTerminals(connection, 'tests');
+      expect(listed, hasLength(1));
+      expect(listed.single.id, terminal.kept);
+      expect(listed.single.tag, <String, dynamic>{'name': 'kept'});
+      expect(listed.single.end, greaterThan(0));
+
+      // A second attachment replays the kept output from its offset.
+      final replay = BytesBuilder();
+      final attach = await attachTerminal(
+        connection,
+        AttachTerminalOptions(
+          scope: 'tests',
+          id: terminal.kept!,
+          onData: (bytes, offset) => replay.add(bytes),
+        ),
+      );
+      expect(attach.attached, isNotNull);
+      expect(attach.attached!.from, 0);
+      expect(await attach.exited, 0);
+      expect(utf8.decode(replay.takeBytes()), 'abcd');
+      expect(await terminal.exited, 0);
+      // Offsets of a kept terminal come from the daemon.
+      expect(offsets.first, 0);
+      expect(utf8.decode(first.takeBytes()), 'abcd');
+
+      // Closing the kept terminal kills it and forgets it.
+      await closeTerminal(connection, 'tests', terminal.kept!);
+      expect(await listTerminals(connection, 'tests'), isEmpty);
+    });
+
+    test('an attachment from a later offset skips what it asked past',
+        () async {
+      final terminal = await openTerminal(
+        connection,
+        TerminalOptions(
+          cwd: io.Directory.systemTemp.path,
+          argv: <String>['sh', '-c', 'printf abcdef; exit 0'],
+          cols: 80,
+          rows: 24,
+          keep: const TerminalKeep('tests'),
+          onData: (_, __) {},
+        ),
+      );
+      expect(await terminal.exited, 0);
+      final replay = BytesBuilder();
+      final attach = await attachTerminal(
+        connection,
+        AttachTerminalOptions(
+          scope: 'tests',
+          id: terminal.kept!,
+          from: 2,
+          onData: (bytes, offset) => replay.add(bytes),
+        ),
+      );
+      expect(attach.attached!.from, 2);
+      expect(attach.attached!.skipped, 0);
+      expect(await attach.exited, 0);
+      expect(utf8.decode(replay.takeBytes()), 'cdef');
+      await closeTerminal(connection, 'tests', terminal.kept!);
+    });
+
+    test('detach leaves a kept program running', () async {
+      final terminal = await openTerminal(
+        connection,
+        TerminalOptions(
+          cwd: io.Directory.systemTemp.path,
+          argv: <String>['sh', '-c', 'sleep 0.5; exit 0'],
+          cols: 80,
+          rows: 24,
+          keep: const TerminalKeep('tests'),
+          onData: (_, __) {},
+        ),
+      );
+      terminal.detach();
+      await expectLater(terminal.exited, throwsA(isA<RemoteError>()));
+      // Still listed after the attachment ended.
+      expect(await listTerminals(connection, 'tests'), hasLength(1));
+      await closeTerminal(connection, 'tests', terminal.kept!);
+    });
+
+    test('keep fails with not_supported on a daemon without keptPty', () async {
+      final old = Connection(command: <String>[..._daemonCommand(), '--old']);
+      addTearDown(old.close);
+      await expectLater(
+        openTerminal(
+          old,
+          TerminalOptions(
+            cwd: io.Directory.systemTemp.path,
+            cols: 80,
+            rows: 24,
+            keep: const TerminalKeep('tests'),
+            onData: (_, __) {},
+          ),
+        ),
+        throwsA(isA<RemoteError>()
+            .having((error) => error.code, 'code', 'not_supported')),
+      );
+    });
+  });
+
+  group('Connection close', () {
+    test('close aborts a start in flight and completes', () async {
+      final connection = Connection(command: (signal) {
+        final command = Completer<Object>();
+        signal.onAbort(() => command.complete(_daemonCommand()));
+        return command.future;
+      });
+      final started =
+          connection.info().catchError((_) => RemoteInfo(<String, dynamic>{}));
+      await Future<void>.delayed(Duration.zero);
+      await connection.close().timeout(const Duration(seconds: 5));
+      expect(await started, isA<RemoteInfo>());
+    });
+
+    test('close waits for the daemon to exit and a later request fails',
+        () async {
+      final connection = Connection(command: _daemonCommand());
+      await connection.info();
+      await connection.close().timeout(const Duration(seconds: 5));
+      await expectLater(connection.info(), throwsA(isA<RemoteError>()));
     });
   });
 

@@ -79,7 +79,7 @@ test("fails parity when a TUI row has no evidence-backed decision", async (t) =>
 	}));
 	writeManifest(root, {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "x", registry_version: "r" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "x", registry_version: "r" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [],
 		app_decisions: [],
@@ -110,7 +110,7 @@ test("fails parity when a manifest TUI row has no recorded decision", async (t) 
 	}));
 	writeManifest(root, {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "x", registry_version: "r" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "x", registry_version: "r" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [],
 		app_decisions: [],
@@ -143,7 +143,7 @@ test("fails parity when a TUI decision has no matching manifest row", async (t) 
 	}));
 	writeManifest(root, {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "x", registry_version: "r" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "x", registry_version: "r" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [],
 		app_decisions: [],
@@ -176,7 +176,7 @@ test("fails parity when an apps/* target has no approved decision", async (t) =>
 	}));
 	writeManifest(root, {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "x", registry_version: "r" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "x", registry_version: "r" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [],
 		app_decisions: [
@@ -200,7 +200,7 @@ test("passes the adaptation-decision gate when every TUI row and app is decided 
 	}));
 	writeManifest(root, {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "x", registry_version: "r" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "x", registry_version: "r" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [],
 		app_decisions: [

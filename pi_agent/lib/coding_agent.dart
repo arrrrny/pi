@@ -10,6 +10,7 @@ export 'src/coding_agent/compaction.dart';
 export 'src/coding_agent/jsonl.dart';
 export 'src/coding_agent/keybindings.dart';
 export 'src/coding_agent/shell.dart';
+export 'src/coding_agent/system_prompt.dart';
 export 'src/types.dart'
     show
         AgentMessage,

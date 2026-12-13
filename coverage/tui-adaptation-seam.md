@@ -1,6 +1,6 @@
 # TUI and Application Adaptation Seam (PI-PAR-009)
 
-Issue: arrrrny/pi#47. Pinned upstream SHA: `c11a73bfba1310dc4075ad836254ea87003f409b`.
+Issue: arrrrny/pi#47. Pinned upstream SHA: `7cf495dd7a90b837afe3ca5eaf35180f561e4b8f` (the decision record was first written at `c11a73bfba1310dc4075ad836254ea87003f409b`).
 
 This document records the evidence-backed decision for every `packages/tui`
 behavior row and every upstream `apps/*` target, and the seam through which the
@@ -56,9 +56,9 @@ reason in `coverage/adaptation-decisions.json`:
 
 ## Application exclusions (reconfirmed at the pinned SHA)
 
-The upstream `apps/*` directories at `c11a73b` are `apps/p2`, `apps/p2-mac`,
-and `apps/p3` — exactly the three the manifest decides. All three are
-`not_applicable` with an approved reason: each is a product application with
-its own deploy pipeline and no Dart library surface to port. The set is
-reconfirmed against the pinned SHA by the generator (a missing or extra `apps/*`
-entry fails generation) and re-verified by the release gate.
+The upstream `apps/*` directories at `7cf495dd` are `apps/p2`, `apps/p2-mac`,
+`apps/p4`, `apps/p4-mac`, and `apps/p4-windows` — exactly the five the manifest
+decides. All five are `not_applicable` with an approved reason: each is a
+product application with its own deploy pipeline and no Dart library surface to
+port. The set is reconfirmed against the pinned SHA by the generator (a missing
+or extra `apps/*` entry fails generation) and re-verified by the release gate.

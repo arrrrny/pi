@@ -9,7 +9,7 @@
 
 /// pi-ai version reported in the detailed `User-Agent`
 /// (`PI_AI_VERSION` in version.ts).
-const String piAiVersion = '1.6.0';
+const String piAiVersion = '1.9.1';
 
 /// pi's attribution, used by pi-agent-core, pi-durable, and the coding agent.
 const ClientAttribution piAttribution = ClientAttribution(
