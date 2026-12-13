@@ -4,18 +4,18 @@
     "repo": "earendil-works/pi",
     "sha": "7cf495dd7a90b837afe3ca5eaf35180f561e4b8f",
     "packages": {
-      "@earendil-works/pi-schema": "1.8.0",
-      "@earendil-works/pi-telemetry": "1.8.0",
-      "@earendil-works/chord": "1.8.0",
-      "@earendil-works/pi-ai": "1.8.0",
-      "@earendil-works/pi-agent-core": "1.8.0",
-      "@earendil-works/pi-durable": "1.8.0",
-      "@earendil-works/pi-codemode": "1.8.0",
-      "@earendil-works/pi-env": "1.8.0",
-      "@earendil-works/pi-mcp": "1.8.0",
-      "@earendil-works/pi-coding-agent": "1.8.0",
-      "@earendil-works/pi-tui": "1.8.0",
-      "@earendil-works/pi-evals": "1.8.0"
+      "@earendil-works/pi-schema": "1.9.1",
+      "@earendil-works/pi-telemetry": "1.9.1",
+      "@earendil-works/chord": "1.9.1",
+      "@earendil-works/pi-ai": "1.9.1",
+      "@earendil-works/pi-agent-core": "1.9.1",
+      "@earendil-works/pi-durable": "1.9.1",
+      "@earendil-works/pi-codemode": "1.9.1",
+      "@earendil-works/pi-env": "1.9.1",
+      "@earendil-works/pi-mcp": "1.9.1",
+      "@earendil-works/pi-coding-agent": "1.9.1",
+      "@earendil-works/pi-tui": "1.9.1",
+      "@earendil-works/pi-evals": "1.9.1"
     }
   },
   "sources": [
@@ -131,6 +131,21 @@
     },
     {
       "area": "ai",
+      "path": "packages/ai/src/api/google-interactions-errors.ts",
+      "exported": true
+    },
+    {
+      "area": "ai",
+      "path": "packages/ai/src/api/google-interactions.lazy.ts",
+      "exported": true
+    },
+    {
+      "area": "ai",
+      "path": "packages/ai/src/api/google-interactions.ts",
+      "exported": true
+    },
+    {
+      "area": "ai",
       "path": "packages/ai/src/api/google-shared.ts",
       "exported": true
     },
@@ -227,11 +242,6 @@
     {
       "area": "ai",
       "path": "packages/ai/src/api/openai-responses.ts",
-      "exported": true
-    },
-    {
-      "area": "ai",
-      "path": "packages/ai/src/api/openai-temperature.ts",
       "exported": true
     },
     {
@@ -352,6 +362,11 @@
     {
       "area": "ai",
       "path": "packages/ai/src/auth/oauth/github-copilot.ts",
+      "exported": true
+    },
+    {
+      "area": "ai",
+      "path": "packages/ai/src/auth/oauth/google-ai-ultra.ts",
       "exported": true
     },
     {
@@ -637,6 +652,16 @@
     {
       "area": "ai",
       "path": "packages/ai/src/providers/github-copilot.ts",
+      "exported": true
+    },
+    {
+      "area": "ai",
+      "path": "packages/ai/src/providers/google-ai-ultra.models.ts",
+      "exported": true
+    },
+    {
+      "area": "ai",
+      "path": "packages/ai/src/providers/google-ai-ultra.ts",
       "exported": true
     },
     {
@@ -3991,6 +4016,11 @@
     },
     {
       "area": "coding-agent",
+      "path": "packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts",
+      "exported": true
+    },
+    {
+      "area": "coding-agent",
       "path": "packages/coding-agent/src/modes/interactive/components/extension-editor.ts",
       "exported": true
     },
@@ -5006,12 +5036,22 @@
     },
     {
       "area": "env",
+      "path": "packages/env/src/file-search.ts",
+      "exported": true
+    },
+    {
+      "area": "env",
       "path": "packages/env/src/index.ts",
       "exported": true
     },
     {
       "area": "env",
       "path": "packages/env/src/list-files.ts",
+      "exported": true
+    },
+    {
+      "area": "env",
+      "path": "packages/env/src/paths.ts",
       "exported": true
     },
     {

@@ -18,6 +18,7 @@ export 'src/execution_env.dart'
 export 'src/env/connection.dart';
 export 'src/env/errors.dart';
 export 'src/env/list_files.dart';
+export 'src/env/paths.dart';
 export 'src/env/process.dart';
 export 'src/env/remote_env.dart';
 export 'src/env/terminal.dart';
