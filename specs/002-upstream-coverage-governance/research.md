@@ -24,7 +24,7 @@ rather than remembered.
 - *Line/file counting* — explicitly forbidden by the architecture plan as parity evidence.
 
 **Implementation notes**: The generator takes `--upstream <path>` (default: a checkout resolved from the
-pinned SHA) and `--out coverage/upstream/<sha>`. It records its own version and the `typescript` version in
+pinned SHA) and `--out coverage/upstream/<sha>`. It records its own version and the `node` version in
 a header so a manifest can be traced to the tool that produced it.
 
 ## Decision 2: A human-reviewed behavior registry is the input; exports are one inventory

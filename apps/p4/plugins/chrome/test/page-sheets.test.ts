@@ -10,10 +10,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { BROWSER_SKIP, PHONE } from "@earendil-works/p4/v1/testing";
+import { recordFrames, sentHolds } from "../../../test/page-tools.ts";
+import { setTitlebarArea, titlebarAreas } from "../../../test/titlebar-area.ts";
 import { eventually } from "../../../test/until.ts";
-import { recordFrames, sentHolds } from "../../things/test/page-world.ts";
 import { at, chromePage, clickElsewhere, openPages, ownerPage, pathTo } from "./chrome-page.ts";
-import { setTitlebarArea, titlebarAreas } from "./titlebar-area.ts";
 
 describe("the phone's sheets", { skip: BROWSER_SKIP }, () => {
 	it("the account sheet: a pick pops it before it goes; Back closes it first", async () => {
@@ -162,7 +162,7 @@ describe("the phone's sheets", { skip: BROWSER_SKIP }, () => {
 		await ownerPage([], { viewport: PHONE }, async (page) => {
 			await recordFrames(page);
 			await page.open("/");
-			// Pi held as `useWorkspace()` does (`""`): by the frame, with no app to reach, before the sheet opens.
+			// Pi held as `useWorkspace(PI_WORKSPACE)` does (`""`): by the frame, with no app to reach, before the sheet opens.
 			const piHolds = async () =>
 				(await sentHolds(page)).filter(
 					({ contract, params }) => contract === "pi.things.workspace" && JSON.parse(params).workspace === "",

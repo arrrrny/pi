@@ -6,18 +6,18 @@
 // opening the same sheet with who came through it and Revoke. Each a row of "This Pi", its list in a sheet (Back
 // closes it).
 
-import type {
-	GroupId,
-	PersonId,
-	PersonSignIns,
-	PiGroupRow,
-	PiLinkRow,
-	PiPersonRow,
-	WorkspaceId,
-} from "@earendil-works/p4/v1";
-import { withTicks } from "@earendil-works/p4/v1";
 import {
 	compareNames,
+	type GroupId,
+	type PersonId,
+	type PiGroupRow,
+	type PiLinkRow,
+	type PiPersonRow,
+	type WorkspaceId,
+	withTicks,
+} from "@earendil-works/p4/v1";
+import type { PersonSignIns } from "@earendil-works/p4/v1/sign-in";
+import {
 	GroupIcon,
 	LinkIcon,
 	PersonIcon,
@@ -29,19 +29,20 @@ import {
 	useAllGroups,
 	useAllInviteLinks,
 	useAllPeople,
+	useDialog,
 	useMessages,
+	usePlaceAt,
 	useViewHost,
+	useWorkspaceIf,
 	ValueRow,
 } from "@earendil-works/p4/v1/web";
 import { useMemo, useState } from "react";
-import { useDialog } from "./dialog.ts";
 import { ErrorLine } from "./error-line.tsx";
 import styles from "./link-rows.module.css";
 import { GoneCloses, LinkRowView, LinkSheet } from "./link-rows.tsx";
 import { page, RUNG_WORD } from "./page-messages.ts";
 import { usePartyMark } from "./party-label.ts";
 import { PersonManageRows, useSignInsByPerson } from "./person-manage.tsx";
-import { useWorkspaceIf } from "./thing-page.ts";
 
 /** "All people ›": everyone in the Pi, in a sheet. */
 export function AllPeopleRow() {
@@ -108,13 +109,18 @@ function PersonRowView({
 	readonly onOpen: () => void;
 }) {
 	const { t } = useMessages(page);
+	const placeAt = usePlaceAt();
 	const [first] = row.roles;
 	const roles =
 		first === undefined
 			? t("noRoles")
 			: t(
 					"rolesCount",
-					t("roleIn", first.role === "none" ? t("roleNone") : t(RUNG_WORD[first.role]), first.place),
+					t(
+						"roleIn",
+						first.role === "none" ? t("roleNone") : t(RUNG_WORD[first.role]),
+						placeAt(first.workspace, first.place),
+					),
 					row.roles.length,
 				);
 	const used = signIns === undefined ? t("noSignIns") : t("signInsCount", signIns.count);
@@ -218,12 +224,14 @@ function AllGroupsSheet({ pi, onClose }: { readonly pi: WorkspaceId; readonly on
 	const host = useViewHost();
 	const { sheet, open } = useDialog(onClose);
 	const listed = useAllGroups();
+	const placeAt = usePlaceAt();
 	const rows = useMemo(
 		() => (listed.kind === "ready" ? [...listed.rows].sort((a, b) => a.name.localeCompare(b.name)) : undefined),
 		[listed],
 	);
 	if (!open) return null;
-	const manager = (row: PiGroupRow) => (row.managedBy.kind === "workspace" ? row.place : t("managedByOwnersShort"));
+	const manager = (row: PiGroupRow) =>
+		row.managedBy.kind === "workspace" ? placeAt(row.managedBy.workspace, row.place) : t("managedByOwnersShort");
 	const at = (row: PiGroupRow): WorkspaceId => (row.managedBy.kind === "workspace" ? row.managedBy.workspace : pi);
 	return (
 		<SheetFrame onClose={sheet.close} title={t("allGroups")}>
@@ -269,7 +277,8 @@ function AllLinksSheet({ onClose }: { readonly onClose: () => void }) {
 	const { sheet, open } = useDialog(onClose);
 	const listed = useAllInviteLinks();
 	const rows = listed.kind === "ready" ? listed.rows : undefined;
-	const places = useMemo(() => byPlace(rows ?? []), [rows]);
+	const placeAt = usePlaceAt();
+	const places = useMemo(() => byPlace(rows ?? [], placeAt), [rows, placeAt]);
 	// The link whose sheet is open, by its id (its row read live from the list).
 	const [shown, setShown] = useState<PiLinkRow["invite"] | undefined>(undefined);
 	if (!open) return null;
@@ -314,13 +323,14 @@ function PlacedLinkSheet({
 	return <LinkSheet link={row?.link} onClose={onClose} share={share} workspace={at} />;
 }
 
-/** The links by place: places by name, each place's links soonest to expire first. */
+/** The links by place: places by name as `placeAt` names them, each place's links soonest to expire first. */
 function byPlace(
 	rows: readonly PiLinkRow[],
+	placeAt: (workspace: WorkspaceId, name: string) => string,
 ): readonly { place: string; workspace: WorkspaceId; links: readonly PiLinkRow[] }[] {
 	const places = new Map<WorkspaceId, { place: string; links: PiLinkRow[] }>();
 	for (const row of rows) {
-		const at = places.get(row.workspace) ?? { place: row.place, links: [] };
+		const at = places.get(row.workspace) ?? { place: placeAt(row.workspace, row.place), links: [] };
 		at.links.push(row);
 		places.set(row.workspace, at);
 	}

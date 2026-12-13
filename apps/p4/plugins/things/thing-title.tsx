@@ -5,7 +5,7 @@
 // name, Escape cancels, a refusal shows under it with the text kept.
 
 import { type ManagedRow, type ThingId, type WorkspaceId, withTicks } from "@earendil-works/p4/v1";
-import { useLocate, useNames, useWatch, useWorkspace } from "@earendil-works/p4/v1/web";
+import { locatedThing, useLocate, useNames, useWatch, useWorkspace } from "@earendil-works/p4/v1/web";
 import { TitleInPlace } from "./title-in-place.tsx";
 
 /**
@@ -14,8 +14,8 @@ import { TitleInPlace } from "./title-in-place.tsx";
  */
 export function ThingTitle({ workspace, thing }: { readonly workspace: WorkspaceId; readonly thing: ThingId }) {
 	const located = useLocate({ workspace, thing });
-	if (located.kind !== "ready" || located.placement === "people" || located.placement === "workspace") return null;
-	return <Name inline row={located.row} workspace={workspace} />;
+	const row = locatedThing(located);
+	return row === undefined ? null : <Name inline row={row} workspace={workspace} />;
 }
 
 /**
@@ -26,7 +26,7 @@ export function WorkspaceTitle({ workspace }: { readonly workspace: WorkspaceId 
 	return <PlaceName inline workspace={workspace} />;
 }
 
-/** The place's name as the title; with its Rename, renamed in place. */
+/** The place's name as the title (the root's word for the root); with its Rename, renamed in place, never the root. */
 export function PlaceName({
 	workspace,
 	inline = false,
@@ -38,12 +38,14 @@ export function PlaceName({
 	const held = useWorkspace(workspace);
 	const ref = held.kind === "ready" ? held.ref : undefined;
 	const info = useWatch(ref?.info);
-	const rename = withTicks(ref, "rename");
+	const names = useNames();
+	// The root's stored name is no one's to read, so no one renames it here.
+	const rename = info?.parent === null ? undefined : withTicks(ref, "rename");
 	if (info === undefined) return null;
 	return (
 		<TitleInPlace
 			inline={inline}
-			name={info.name}
+			name={names.place(info.kind, info.name)}
 			onRename={rename === undefined ? undefined : (name, ctx) => rename.setName({ name }, ctx)}
 		/>
 	);

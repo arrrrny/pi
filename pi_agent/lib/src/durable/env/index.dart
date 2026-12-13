@@ -419,6 +419,103 @@ class FileListing {
   final bool truncated;
 }
 
+/// What `FileSystem.openFileSearch` searches.
+///
+/// Port of upstream `FileSearchOptions`.
+class FileSearchOptions {
+  /// Search bounds: [gitignore], [exclude], [defer] and [maxEntries].
+  const FileSearchOptions({
+    this.gitignore,
+    this.exclude,
+    this.defer,
+    this.maxEntries,
+  });
+
+  /// Skip what git ignores inside a work tree; default true. Hidden entries
+  /// are always searched.
+  final bool? gitignore;
+
+  /// Names of entries to skip with everything below them.
+  final List<String>? exclude;
+
+  /// Names of directories that are listed but read only once a query names
+  /// them (`node_modules/`), such as dependencies and caches; `*.ext` matches
+  /// a suffix (`*.app`). Directories the system hides by a flag are deferred
+  /// too.
+  final List<String>? defer;
+
+  /// Most entries the search holds; default 500 000. The walk reads shallow
+  /// and visible directories first.
+  final int? maxEntries;
+}
+
+/// One match of a [FileSearch] query.
+///
+/// Port of upstream `FileSearchMatch`.
+class FileSearchMatch {
+  /// A match at [path] with whether it is a directory and its [marks].
+  const FileSearchMatch({
+    required this.path,
+    required this.dir,
+    this.marks,
+  });
+
+  /// Relative to the searched directory, with `/` separators on every system.
+  final String path;
+
+  /// A symbolic link is not followed and counts as a file.
+  final bool dir;
+
+  /// UTF-16 offsets into [path] of the characters the query matched,
+  /// ascending, for highlighting; absent for none.
+  final List<int>? marks;
+}
+
+/// The matches of one [FileSearch] query.
+///
+/// Port of upstream `FileSearchResult`.
+class FileSearchResult {
+  /// A search result with [matches] and its walk state.
+  const FileSearchResult({
+    required this.matches,
+    required this.scanned,
+    required this.complete,
+    required this.truncated,
+  });
+
+  /// Best first.
+  final List<FileSearchMatch> matches;
+
+  /// Entries the search holds so far.
+  final int scanned;
+
+  /// The walk is over: later queries see no more entries.
+  final bool complete;
+
+  /// `maxEntries` ended the walk.
+  final bool truncated;
+}
+
+/// A fuzzy search below a directory (see [FileSystem.openFileSearch]): its
+/// walk runs in the background until it completes or the search is closed;
+/// each query ranks what it found so far.
+///
+/// Port of upstream `FileSearch`.
+abstract class FileSearch {
+  /// The best [limit] (default 20) entries for [text]: fzf-like matching of the
+  /// path, files whose name matches first, then the best directory named
+  /// exactly [text] above them. A [text] naming a directory before its last
+  /// `/` (`src/ma`) is matched below that directory, whose part of the tree
+  /// the walk then reads first; an empty rest lists the directory's own
+  /// entries, directories first. Space-separated words and fzf's `'`, `^`, `$`
+  /// and `!` apply.
+  Future<Result<FileSearchResult, FileError>> query(
+      String text, Map<String, int>? options, Context context);
+
+  /// Ends the walk and releases the search. Idempotent.
+  Future<void> close(Context context);
+}
+
 /// Portable filesystem capability. Operations return failures rather than
 /// throwing.
 abstract class FileSystem {
@@ -487,6 +584,18 @@ abstract class FileSystem {
   /// The files, directories and links below [path], at any depth.
   Future<Result<FileListing, FileError>> listFiles(
       String path, ListFilesOptions? options, Context context);
+
+  /// Optional: a fuzzy search for files and directories below [path], for
+  /// completion. Fails with `notSupported` when the environment cannot search
+  /// right now (an older remote daemon).
+  ///
+  /// The default answers `notSupported`; an environment that can search
+  /// overrides it.
+  Future<Result<FileSearch, FileError>> openFileSearch(
+          String path, FileSearchOptions? options, Context context) async =>
+      err<FileSearch, FileError>(FileError(FileErrorCode.notSupported,
+          'This file system does not support file search',
+          path: path));
 
   /// Opens [path] for paged directory reading.
   Future<Result<DirReader, FileError>> openDirReader(
