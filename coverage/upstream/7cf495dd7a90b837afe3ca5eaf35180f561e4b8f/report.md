@@ -2,25 +2,25 @@
 
 - Upstream: `earendil-works/pi` at `7cf495dd7a90b837afe3ca5eaf35180f561e4b8f`
 - Generator: `pi-coverage` v0.1.0 (node 22.22.3)
-- Registry version: `800bd82733d8`
-- Rows: 2970 total — 307 verified, 20 implemented_unverified, 0 in_progress, 2615 unported, 28 not_applicable
+- Registry version: `7cf495dd7a90`
+- Rows: 2982 total — 322 verified, 20 implemented_unverified, 0 in_progress, 2612 unported, 28 not_applicable
 
 ## Per-package status
 
 | Area | Package | Version | Exports | Behaviors | Verified | Unverified | Not applicable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| schema | `@earendil-works/pi-schema` | 1.8.0 | 195 | 224 | 49 | 175 | 0 |
-| telemetry | `@earendil-works/pi-telemetry` | 1.8.0 | 72 | 55 | 55 | 0 | 0 |
-| chord | `@earendil-works/chord` | 1.8.0 | 2391 | 928 | 29 | 899 | 0 |
-| ai | `@earendil-works/pi-ai` | 1.8.0 | 1211 | 509 | 51 | 458 | 0 |
-| agent | `@earendil-works/pi-agent-core` | 1.8.0 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.8.0 | 758 | 306 | 36 | 267 | 3 |
-| codemode | `@earendil-works/pi-codemode` | 1.8.0 | 108 | 40 | 17 | 23 | 0 |
-| env | `@earendil-works/pi-env` | 1.8.0 | 53 | 19 | 6 | 13 | 0 |
-| mcp | `@earendil-works/pi-mcp` | 1.8.0 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.8.0 | 1565 | 705 | 23 | 682 | 0 |
-| tui | `@earendil-works/pi-tui` | 1.8.0 | 316 | 88 | 0 | 88 | 0 |
-| evals | `@earendil-works/pi-evals` | 1.8.0 | 42 | 7 | 0 | 7 | 0 |
+| schema | `@earendil-works/pi-schema` | 1.9.1 | 193 | 224 | 49 | 175 | 0 |
+| telemetry | `@earendil-works/pi-telemetry` | 1.9.1 | 72 | 55 | 55 | 0 | 0 |
+| chord | `@earendil-works/chord` | 1.9.1 | 2362 | 928 | 29 | 899 | 0 |
+| ai | `@earendil-works/pi-ai` | 1.9.1 | 1186 | 509 | 51 | 458 | 0 |
+| agent | `@earendil-works/pi-agent-core` | 1.9.1 | 91 | 54 | 29 | 0 | 25 |
+| durable | `@earendil-works/pi-durable` | 1.9.1 | 754 | 311 | 44 | 264 | 3 |
+| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 102 | 40 | 17 | 23 | 0 |
+| env | `@earendil-works/pi-env` | 1.9.1 | 67 | 26 | 13 | 13 | 0 |
+| mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1556 | 705 | 23 | 682 | 0 |
+| tui | `@earendil-works/pi-tui` | 1.9.1 | 317 | 88 | 0 | 88 | 0 |
+| evals | `@earendil-works/pi-evals` | 1.9.1 | 38 | 7 | 0 | 7 | 0 |
 
 ## Apps
 
@@ -12298,10 +12298,10 @@
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
 
-### `durable.packages-durable-src-codemode-index.ts.namespacesOf.api`
+### `durable.packages-durable-src-codemode-index.ts.discoveryCatalog.api`
 
 - Area: `durable`, kind: `api`
-- Upstream: `packages/durable/src/codemode/index.ts` → `namespacesOf`
+- Upstream: `packages/durable/src/codemode/index.ts` → `discoveryCatalog`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
@@ -12518,14 +12518,6 @@
 
 - Area: `durable`, kind: `api`
 - Upstream: `packages/durable/src/index.ts` → `ConversationWindow`
-- Dart: `pi_agent/lib/src/session.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#80`
-
-### `durable.packages-durable-src-index.ts.createRegistry.api`
-
-- Area: `durable`, kind: `api`
-- Upstream: `packages/durable/src/index.ts` → `createRegistry`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
@@ -13030,14 +13022,6 @@
 
 - Area: `durable`, kind: `test`
 - Upstream: `packages/durable/test/codemode-checkpoints.test.ts`
-- Dart: `pi_agent/lib/src/session.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#80`
-
-### `durable.packages-durable-test-codemode-describe.test.ts.internal.test`
-
-- Area: `durable`, kind: `test`
-- Upstream: `packages/durable/test/codemode-describe.test.ts`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`
@@ -13790,14 +13774,6 @@
 
 - Area: `durable`, kind: `test`
 - Upstream: `packages/durable/test/harness-registry-reader.test.ts`
-- Dart: `pi_agent/lib/src/session.dart`
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#80`
-
-### `durable.packages-durable-test-harness-registry.test.ts.internal.test`
-
-- Area: `durable`, kind: `test`
-- Upstream: `packages/durable/test/harness-registry.test.ts`
 - Dart: `pi_agent/lib/src/session.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#80`

@@ -117,6 +117,31 @@ void main() {
       expect(listing.truncated, isTrue);
     });
 
+    test('file search types hold their fields', () {
+      const options = FileSearchOptions(
+          gitignore: false,
+          exclude: <String>['.git'],
+          defer: <String>['node_modules/'],
+          maxEntries: 10);
+      expect(options.gitignore, isFalse);
+      expect(options.exclude, <String>['.git']);
+      expect(options.defer, <String>['node_modules/']);
+      expect(options.maxEntries, 10);
+      const match =
+          FileSearchMatch(path: 'a/b.dart', dir: false, marks: <int>[0, 2]);
+      expect(match.dir, isFalse);
+      expect(match.marks, <int>[0, 2]);
+      const result = FileSearchResult(
+          matches: <FileSearchMatch>[match],
+          scanned: 1,
+          complete: true,
+          truncated: false);
+      expect(result.matches.single.path, 'a/b.dart');
+      expect(result.scanned, 1);
+      expect(result.complete, isTrue);
+      expect(result.truncated, isFalse);
+    });
+
     test('FileChange variants are a tagged union', () {
       final changes = <FileChange>[
         FileChangePaths(<String>['/a']),
@@ -158,6 +183,59 @@ void main() {
       expect(getOrThrow(exec).exitCode, 0);
     });
   });
+
+  group('FileSearch', () {
+    test('a file system without search answers notSupported', () async {
+      final env = _FakeEnv();
+      final result = await env.openFileSearch('/repo', null, backgroundContext);
+      expect(result, isA<Err<FileSearch, FileError>>());
+      final error = (result as Err<FileSearch, FileError>).error;
+      expect(error.code, FileErrorCode.notSupported);
+      expect(error.path, '/repo');
+    });
+
+    test('a searching environment answers matches and closes', () async {
+      final env = _SearchEnv();
+      final search = getOrThrow(await env.openFileSearch(
+          '/repo', const FileSearchOptions(maxEntries: 10), backgroundContext));
+      final result = getOrThrow(await search.query(
+          'src/', <String, int>{'limit': 5}, backgroundContext));
+      expect(result.matches.single.path, 'src/main.dart');
+      expect(result.matches.single.dir, isFalse);
+      expect(result.matches.single.marks, <int>[0]);
+      expect(result.scanned, 1);
+      expect(result.complete, isTrue);
+      await search.close(backgroundContext);
+      expect((search as _FakeSearch).closed, isTrue);
+    });
+  });
+}
+
+/// A search that answers one match and records its close.
+class _FakeSearch implements FileSearch {
+  /// Whether [close] ran.
+  bool closed = false;
+
+  @override
+  Future<Result<FileSearchResult, FileError>> query(
+          String text, Map<String, int>? options, Context context) async =>
+      ok<FileSearchResult, FileError>(
+          const FileSearchResult(matches: <FileSearchMatch>[
+        FileSearchMatch(path: 'src/main.dart', dir: false, marks: <int>[0]),
+      ], scanned: 1, complete: true, truncated: false));
+
+  @override
+  Future<void> close(Context context) async {
+    closed = true;
+  }
+}
+
+/// A fake environment that can search.
+class _SearchEnv extends _FakeEnv {
+  @override
+  Future<Result<FileSearch, FileError>> openFileSearch(
+          String path, FileSearchOptions? options, Context context) async =>
+      ok<FileSearch, FileError>(_FakeSearch());
 }
 
 /// A value whose JSON encoding throws, to exercise `toError`'s fallback.
@@ -256,6 +334,13 @@ class _FakeEnv implements ExecutionEnv {
   Future<Result<FileListing, FileError>> listFiles(
           String path, ListFilesOptions? options, Context context) async =>
       _ok(const FileListing(entries: <FileListEntry>[], truncated: false));
+
+  @override
+  Future<Result<FileSearch, FileError>> openFileSearch(
+          String path, FileSearchOptions? options, Context context) async =>
+      err<FileSearch, FileError>(FileError(FileErrorCode.notSupported,
+          'This file system does not support file search',
+          path: path));
 
   @override
   Future<Result<DirReader, FileError>> openDirReader(

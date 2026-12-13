@@ -25,7 +25,7 @@ node scripts/coverage/generate-coverage-manifest.mjs \
   cannot be parsed, when the registry does not validate against its schema, or when an `apps/*` target has no
   decision entry. The message names the offending path.
 - **Determinism**: two runs over the same checkout and the same registry produce byte-identical files. The
-  header records `generator.version` and the resolved `typescript` version; no timestamps or absolute paths
+  header records `generator.version` and the `node` version the scanner ran on; no timestamps or absolute paths
   appear in the body.
 
 ## 2. Reporter

@@ -64,7 +64,7 @@ function check(root, registryPath, extra = []) {
 function manifestWith(rows) {
 	return {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "x", registry_version: "r" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "x", registry_version: "r" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [],
 		app_decisions: [],
