@@ -26,11 +26,11 @@
 
 | Path | Decision | Reason | Approved by |
 | --- | --- | --- | --- |
-| `apps/p2` | not_applicable | Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are p2 UI, runtime, file-index, and test files with no Dart library surface. | arrrrny |
-| `apps/p2-mac` | not_applicable | Native macOS shell for p2; platform-specific UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): no p2-mac files changed. | arrrrny |
-| `apps/p4` | not_applicable | p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are p4 plugins, UI, and tests with no Dart library surface. | arrrrny |
-| `apps/p4-mac` | not_applicable | Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are the Swift app shell, PiKit, and packaging scripts with no Dart library surface. | arrrrny |
-| `apps/p4-windows` | not_applicable | Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are the WinUI 3 shell (PiWindow.xaml/.cs, Updater.cs), Pi.Core C# libraries, Pi.Core.Tests/Pi.UITests C# tests, packaging assets and scripts, and README/tools with no Dart library surface. | arrrrny |
+| `apps/p2` | not_applicable | Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port. | arrrrny |
+| `apps/p2-mac` | not_applicable | Native macOS shell for p2; platform-specific UI with no Dart library surface to port. | arrrrny |
+| `apps/p4` | not_applicable | p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port. | arrrrny |
+| `apps/p4-mac` | not_applicable | Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port. | arrrrny |
+| `apps/p4-windows` | not_applicable | Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. | arrrrny |
 
 ## Not verified
 
@@ -21063,56 +21063,56 @@
 - Area: `evals`, kind: `internal`
 - Upstream: `packages/evals/src/cli.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Internal dev-only eval runner (packages/evals/src/cli.ts) in the private vitest-evals package: it builds Docker images and drives live provider sessions, and pi_agent has no evals runtime, so there is no Dart counterpart to verify. The 2026-12-11 sync changed only packages/evals/package.json (version and dev-dependency bumps), no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-acme-server.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/acme-server.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/acme-server.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-comparison.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/comparison.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/comparison.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-configured-runtime.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/configured-runtime.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/configured-runtime.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-harness.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/harness.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/harness.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-plan.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/plan.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/plan.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-report.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/report.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/report.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ## Approved exclusions
 
