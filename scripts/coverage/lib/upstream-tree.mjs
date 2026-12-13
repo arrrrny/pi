@@ -222,6 +222,16 @@ export function buildExportInventory(upstreamRoot) {
 			/\.(ts|tsx|mts|js|mjs)$/.test(p) && !/\.d\.(ts|mts)$/.test(p),
 		);
 		const exports = [];
+		// One record per (name, kind, source, entry): the same symbol is reached
+		// through several entry files (star chains, re-exports) and would
+		// otherwise be counted once per path that reaches it.
+		const seen = new Set();
+		const record = (entry) => {
+			const key = `${entry.name}\u0000${entry.kind}\u0000${entry.source}\u0000${entry.entry}`;
+			if (seen.has(key)) return;
+			seen.add(key);
+			exports.push(entry);
+		};
 		for (const file of sourceFiles) {
 			const source = readFileSync(join(upstreamRoot, file), "utf8");
 			for (const declaration of scanExports(source)) {
@@ -234,7 +244,7 @@ export function buildExportInventory(upstreamRoot) {
 					const target = readFileSync(resolved, "utf8");
 					for (const targetExport of scanExports(target)) {
 						if (targetExport.kind === "star") continue;
-						exports.push({
+						record({
 							name: targetExport.name,
 							kind: targetExport.kind,
 							type_only: targetExport.typeOnly,
@@ -248,7 +258,7 @@ export function buildExportInventory(upstreamRoot) {
 				// point; a named re-export is `entry` only in the entry file that
 				// performs it.
 				const entry = entrySet.has(file);
-				exports.push({
+				record({
 					name: declaration.name,
 					kind: declaration.kind,
 					type_only: declaration.typeOnly,

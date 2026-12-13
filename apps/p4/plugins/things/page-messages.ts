@@ -1,10 +1,9 @@
 // The texts of the things plugin's page components (Settings, Share, Add, Invite, Move): the
-// plugin's own catalog, apart from the base's `messages.ts` (which `/v1` re-exports), so a live apply of the things
+// plugin's own catalog, apart from the base's `messages.ts` (which `/v1` exports), so a live apply of the things
 // plugin changes them with the components.
 
-import { formatTime } from "@earendil-works/p4/v1";
+import { formatTime, type Rung } from "@earendil-works/p4/v1";
 import { thingsPlugin } from "./plugin.ts";
-import type { Rung } from "./rungs.ts";
 
 /** How `linkUntil` shows a link's expiry: one options object, so Chord keeps one formatter per reader's language. */
 const UNTIL: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
@@ -22,23 +21,27 @@ export const page = thingsPlugin.messages(
 			opensWith: "Opens with",
 			opensWithDefault: "Its default view",
 			// Opens with's default where an Opens with above names an app (it holds below), and its two groups.
-			opensWithAbove: (app: string) => `As above: ${app}`,
+			opensWithAbove: (app: string) => `Inherited: ${app}`,
 			settings: "Settings",
 			settingsOf: (name: string) => `Settings of ${name}`,
+			// The Settings face's way up: the Settings of the place it is seen from, or of a place's parent.
+			settingsUp: (place: string) => `${place} Settings`,
 			archive: "Archive",
 			setHere: "set here",
 			fromNamed: (name: string) => `from ${name}`,
-			fromAbove: "from above",
-			showsThings: "Show things from above",
-			showsThingsLine: (place: string) => `Off: nothing from ${place} shows here.`,
+			fromAbove: "inherited",
+			showsThings: "Inherit things",
+			showsThingsLine: (place: string) => `Off: nothing from ${place} is inherited here.`,
 			// A workspace's Settings face (`workspace-settings.tsx`).
 			hereHeading: "Here",
-			sharePeople: "People and agents",
 			searchPeople: "Search people and agents",
+			/** A party's row in Share: the reader's own, and the mark of someone who has the place open now. */
+			partyYou: (name: string) => `${name} (you)`,
+			hereNow: "Here now",
 			fromHeading: (place: string) => `From ${place}`,
 			newHere: "New here",
-			hiddenHere: (count: number) => `Hidden here (${count})`,
-			showHere: "Show",
+			hiddenHere: (count: number) => `Disabled here (${count})`,
+			showHere: "Enable",
 			thisPi: "This Pi",
 			ownersOnly: "owners only",
 			startApp: "Start app",
@@ -46,7 +49,7 @@ export const page = thingsPlugin.messages(
 			searchKind: (kind: string) => `Search ${kind}`,
 			noneFoundHere: "Nothing matches.",
 			topFixed: "The top of this Pi: it can't be moved or archived.",
-			hidden: "Hidden",
+			hidden: "Disabled",
 			// A fixed thing's lock (target §8, "Things a workspace is made with"), and its Settings' line when its
 			// workspace kind words none.
 			fixed: "Part of its workspace",
@@ -69,13 +72,12 @@ export const page = thingsPlugin.messages(
 			// The make step's back control to the list of kinds, and a kind this reader may not make here.
 			allKinds: "All kinds",
 			notOffered: "You may not make this here.",
-			// A make form's Private choice (`private-choice.tsx`) and a plain workspace's starter things (`plain-make.tsx`).
+			// A make form's Private choice (`private-choice.tsx`).
 			privateChoice: "Private",
 			privateChoiceHint: "Only you and people you add see it.",
-			startWith: "Start with",
 			search: "Search",
 			// A place's things from above and an override's words.
-			fromAboveTitle: "From above",
+			fromAboveTitle: "Inherited",
 			removeThing: "Remove",
 			noneApplies: "None applies here.",
 			overrideHere: "Override here",
@@ -122,7 +124,7 @@ export const page = thingsPlugin.messages(
 			addPeopleMissing: "Pick someone first.",
 			addPeopleGo: "Add",
 			addAgentPrivate: (name: string) =>
-				`${name} becomes Private: people who reach it from above, but Admins, no longer see it.`,
+				`${name} becomes Private: people with inherited roles, but Admins, no longer see it.`,
 			inviteLinkOpen: "Invite link",
 			roleOf: (name: string) => `Role of ${name}`,
 			useInherited: (role: string, from: string) => `Use inherited (${role} ${from})`,
@@ -136,14 +138,14 @@ export const page = thingsPlugin.messages(
 			byRemoved: "someone removed",
 			bySystemOwner: "the system, as the owner",
 			bySystemMaker: "the system, as its maker",
-			bySystemOwnAgents: "the system, as this session's own agents",
+			bySystemOwnAgents: "the system, as this place's own agents",
 			byPlugin: (name: string) => `the plugin ${name}`,
 			privateLabel: "Private",
-			privateHint: "Roles from above stop here; Admins from above still come in.",
+			privateHint: "Inherited roles stop here; inherited Admins still come in.",
 			privateTitle: "Make this place private?",
 			privateLeaving: "These stop coming in:",
 			privateNobody: "Nobody stops coming in.",
-			privateAdmins: "Admins from above still come in.",
+			privateAdmins: "Inherited Admins still come in.",
 			privateGo: "Make private",
 			// Share's open invite links and a link's sheet (`link-rows.tsx`).
 			openLinks: "Open invite links",
@@ -178,18 +180,18 @@ export const page = thingsPlugin.messages(
 				`${names} came in only through this link and ${count === 1 ? "is" : "are"} removed from this Pi, ${count === 1 ? "their" : "with their"} sign-ins ended.`,
 			// A row's sheet on a place's Settings face (`thing-row-sheet.tsx`, `share-rows.tsx`).
 			open: "Open",
-			hideHere: "Hide here",
+			hideHere: "Disable here",
 			kindLivesIn: (kind: string, place: string) => `${kind} · lives in ${place}`,
 			livesIn: (place: string) => `lives in ${place}`,
 			deleteTitle: (name: string) => `Delete “${name}”?`,
 			deleteOpen: "Delete…",
 			deletePlaceText:
-				"It goes with everything in it: the places and sessions below, and every thing living there, including ones you can't see. This can't be undone.",
+				"It goes with everything in it: the places below, and every thing living there, including ones you can't see. This can't be undone.",
 			deleteNote: "Delete removes it for everyone, everywhere.",
-			hideNote: (place: string) => `Hide here hides it at this place and below; it stays in ${place}.`,
-			hiddenOverride: "Hidden here: none of these apply here and below.",
-			hiddenHereLine: (place: string) => `Things from above hidden in ${place} and below`,
-			showNote: "Show brings it back here and below.",
+			hideNote: (place: string) => `Disable here turns it off at this place and below; it stays in ${place}.`,
+			hiddenOverride: "Disabled here: none of these apply here and below.",
+			hiddenHereLine: (place: string) => `Inherited things disabled in ${place} and below`,
+			showNote: "Enable brings it back here and below.",
 			// A party's sheet in Share (`share-rows.tsx`).
 			openPage: (name: string) => `Open ${name}'s page`,
 			roleLabel: "Role",
@@ -242,6 +244,8 @@ export const page = thingsPlugin.messages(
 			removeFromGroup: (group: string) => `Remove from ${group}`,
 			removeMemberNote: (name: string, group: string) =>
 				`Removes ${name} from ${group}; they keep whatever they have elsewhere.`,
+			// A member's sheet with nothing to do: their page isn't located from the place the group is seen from.
+			memberNoPage: "Their page opens from a place you share with them.",
 			usedIn: "Used in",
 			roleInPlace: (place: string) => `Role in ${place}`,
 			noRole: "No role",
@@ -276,7 +280,8 @@ export const page = thingsPlugin.messages(
 			inPlace: (place: string) => `in ${place}`,
 			fromPlace: (place: string) => `from ${place}`,
 			readOnlyFrom: (place: string) => `From ${place} · read only here`,
-			hideFrom: (place: string) => `From ${place} · Hide here`,
+			hideFrom: (place: string) => `From ${place} · Disable here`,
+			editWhereItLives: "Edit where it lives ›",
 			manage: "Manage",
 			moveOpen: "Move…",
 			move: "Move",
@@ -293,6 +298,9 @@ export const page = thingsPlugin.messages(
 			membersHidden: "You can't see who is in this group.",
 			addMember: "Add member",
 			removeMember: "Remove",
+			// The group page's Delete question.
+			deleteGroupText: (name: string, members: number) =>
+				`${members === 0 ? `Nobody is in ${name}.` : members === 1 ? `Its member leaves ${name} and stays in this Pi.` : `Its ${members} members leave ${name} and stay in this Pi.`} The roles and open invite links of ${name} go. This can't be undone.`,
 			account: "Account",
 			yourSignIns: "Your sign-ins",
 			managedByNamed: (name: string) => `Managed by ${name}`,
@@ -307,7 +315,7 @@ export const page = thingsPlugin.messages(
 			moveHere: (name: string) => `Move to ${name}`,
 			moveUp: "Up",
 			moveConfirm: "Move",
-			moveNothingLost: "What comes here from above and who is here stay as they are.",
+			moveNothingLost: "What is inherited here and who is here stay as they are.",
 			moveLostThings: (names: string) => `Stops coming here: ${names}`,
 			moveUnseenThings: (count: number) =>
 				count === 1 ? "1 more thing you can't see" : `${count} more things you can't see`,
@@ -319,28 +327,11 @@ export const page = thingsPlugin.messages(
 					: `${count} uses of groups that can't be used there are removed`,
 			moveChoices: (count: number, what: string, thing: string) => `${what}: ${count} here use ${thing}`,
 			moveUnseenThing: "a thing you can't see",
-			moveArchivedLeftOut: "Archived sessions below aren't counted.",
+			moveArchivedLeftOut: "Archived places below aren't counted.",
 			movedTo: (name: string, to: string) => `${name} moved to ${to}`,
 			moveUndo: "Undo",
 			// A row's ⋯ where its tap opens the thing (`HereRows`' `tap: "open"`).
 			rowActions: (name: string) => `Actions for ${name}`,
-			// The agents' `open` tool's card (`open-card.tsx`).
-			cardShowed: "Showed a thing",
-			cardShowing: "Showing a thing",
-			cardShowedThings: (count: number) => (count === 1 ? "Showed a thing" : `Showed ${count} things`),
-			cardShownTo: (name: string) => `shown to ${name}`,
-			cardShown: "shown",
-			cardShowedSomething: "Showed something",
-			cardOpen: "Open",
-			// The agents' `rename` tool's card (`rename-card.ts`).
-			cardRenamed: "Renamed to",
-			cardRenaming: "Renaming to",
-			cardRenamedTimes: (count: number) => (count === 1 ? "Renamed once" : `Renamed ${count} times`),
-			// The agents' `remove` tool's card (`remove-card.ts`).
-			cardRemovedThing: "Removed a thing",
-			cardRemovedPlace: "Removed a place",
-			cardRemoving: "Removing",
-			cardRemovedTimes: (count: number) => (count === 1 ? "Removed one" : `Removed ${count}`),
 		},
 	},
 	"page",

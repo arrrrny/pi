@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "registry_version": "800bd82733d8",
-  "reviewed_base_sha": "800bd82733d8ef7bbface0d9dc687b9bb857af19",
+  "registry_version": "7cf495dd7a90",
+  "reviewed_base_sha": "7cf495dd7a90b837afe3ca5eaf35180f561e4b8f",
   "areas": [
     "schema",
     "telemetry",
@@ -87072,7 +87072,241 @@
       },
       "issue": "arrrrny/pi#80",
       "description": "The shared storage conformance suite, registered once per backend and passed unchanged by all three."
+    },
+    {
+      "description": "Computes the family folders of Pi's tools for a platform, its environment and home.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/paths.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/paths.dart",
+      "dart_test": "pi_agent/test/env/paths_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/paths_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-paths.ts.piFoldersOn.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/paths.ts",
+      "export": "piFoldersOn",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "Computes pi-env's data, state and tools folders on a platform.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/paths.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/paths.dart",
+      "dart_test": "pi_agent/test/env/paths_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/paths_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-paths.ts.envPathsOn.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/paths.ts",
+      "export": "envPathsOn",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "Computes the Tools folder of a remote system from its platform, home and data home.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/paths.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/paths.dart",
+      "dart_test": "pi_agent/test/env/paths_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/paths_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-paths.ts.remoteToolsDir.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/paths.ts",
+      "export": "remoteToolsDir",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "Attaches to a kept terminal, replaying its kept output from an offset and then live output.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/protocol.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/terminal.dart",
+      "dart_test": "pi_agent/test/env/remote_env_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/remote_env_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-terminal.ts.attachTerminal.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/terminal.ts",
+      "export": "attachTerminal",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "Lists a scope's kept terminals, oldest first, with their tag, offsets and exit codes.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/protocol.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/terminal.dart",
+      "dart_test": "pi_agent/test/env/remote_env_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/remote_env_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-terminal.ts.listTerminals.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/terminal.ts",
+      "export": "listTerminals",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "Kills a kept terminal's program and everything in its session, and forgets its output.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/protocol.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/terminal.dart",
+      "dart_test": "pi_agent/test/env/remote_env_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/remote_env_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-terminal.ts.closeTerminal.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/terminal.ts",
+      "export": "closeTerminal",
+      "internal": false,
+      "behavior_kind": "api"
+    },
+    {
+      "description": "A connection to a pi-env daemon whose close aborts a start in flight and completes once its transports are gone.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/protocol.md",
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/connection.dart",
+      "dart_test": "pi_agent/test/env/remote_env_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/remote_env_test.dart"
+      },
+      "divergence": null,
+      "issue": null,
+      "id": "env.packages-env-src-connection.ts.Connection.api",
+      "area": "env",
+      "upstream_path": "packages/env/src/connection.ts",
+      "export": "Connection",
+      "internal": false,
+      "behavior_kind": "api"
     }
   ],
-  "unmapped_rationales": []
+  "unmapped_rationales": [
+    {
+      "kind": "test",
+      "coordinate": "packages/env/test/agent-launchd.test.ts",
+      "reason": "The agent's launchd supervision is a macOS daemon-install concern; the Dart port ships no agent service installer and has no launchd surface.",
+      "approved_by": "forklift agent (arrrrny/pi#161)"
+    },
+    {
+      "kind": "test",
+      "coordinate": "packages/env/test/agent.test.ts",
+      "reason": "The agent service is the Rust daemon's side; the Dart port is a client of the daemon and has no agent-service surface.",
+      "approved_by": "forklift agent (arrrrny/pi#161)"
+    },
+    {
+      "kind": "test",
+      "coordinate": "packages/env/test/fixtures/agent-bridge.ts",
+      "reason": "A fixture of the daemon's agent service, which the Dart port does not implement.",
+      "approved_by": "forklift agent (arrrrny/pi#161)"
+    },
+    {
+      "kind": "test",
+      "coordinate": "packages/env/test/fixtures/agent-relay.ts",
+      "reason": "A fixture of the daemon's agent service, which the Dart port does not implement.",
+      "approved_by": "forklift agent (arrrrny/pi#161)"
+    },
+    {
+      "kind": "test",
+      "coordinate": "packages/env/test/fixtures/agent-ws.ts",
+      "reason": "A fixture of the daemon's agent service, which the Dart port does not implement.",
+      "approved_by": "forklift agent (arrrrny/pi#161)"
+    }
+  ]
 }
