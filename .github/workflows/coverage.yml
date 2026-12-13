@@ -64,7 +64,8 @@ jobs:
         continue-on-error: true
         run: |
           node scripts/coverage/check-coverage.mjs \
-            --manifest coverage/upstream/${{ steps.sha.outputs.sha }}/manifest.json
+            --manifest coverage/upstream/${{ steps.sha.outputs.sha }}/manifest.json \
+            --baseline coverage/registry/unmapped-baseline.json
 
       - name: Purity check
         run: node scripts/coverage/check-purity.mjs
