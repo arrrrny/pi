@@ -9,28 +9,28 @@
 
 | Area | Package | Version | Exports | Behaviors | Verified | Unverified | Not applicable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| schema | `@earendil-works/pi-schema` | 1.8.0 | 195 | 224 | 49 | 175 | 0 |
-| telemetry | `@earendil-works/pi-telemetry` | 1.8.0 | 72 | 55 | 55 | 0 | 0 |
-| chord | `@earendil-works/chord` | 1.8.0 | 2391 | 928 | 29 | 899 | 0 |
-| ai | `@earendil-works/pi-ai` | 1.8.0 | 1211 | 509 | 51 | 458 | 0 |
-| agent | `@earendil-works/pi-agent-core` | 1.8.0 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.8.0 | 758 | 306 | 36 | 267 | 3 |
-| codemode | `@earendil-works/pi-codemode` | 1.8.0 | 108 | 40 | 17 | 23 | 0 |
-| env | `@earendil-works/pi-env` | 1.8.0 | 53 | 19 | 6 | 13 | 0 |
-| mcp | `@earendil-works/pi-mcp` | 1.8.0 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.8.0 | 1565 | 705 | 23 | 682 | 0 |
-| tui | `@earendil-works/pi-tui` | 1.8.0 | 316 | 88 | 0 | 88 | 0 |
-| evals | `@earendil-works/pi-evals` | 1.8.0 | 42 | 7 | 0 | 7 | 0 |
+| schema | `@earendil-works/pi-schema` | 1.9.1 | 193 | 224 | 49 | 175 | 0 |
+| telemetry | `@earendil-works/pi-telemetry` | 1.9.1 | 72 | 55 | 55 | 0 | 0 |
+| chord | `@earendil-works/chord` | 1.9.1 | 2362 | 928 | 29 | 899 | 0 |
+| ai | `@earendil-works/pi-ai` | 1.9.1 | 1186 | 509 | 51 | 458 | 0 |
+| agent | `@earendil-works/pi-agent-core` | 1.9.1 | 91 | 54 | 29 | 0 | 25 |
+| durable | `@earendil-works/pi-durable` | 1.9.1 | 754 | 306 | 36 | 267 | 3 |
+| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 102 | 40 | 17 | 23 | 0 |
+| env | `@earendil-works/pi-env` | 1.9.1 | 67 | 19 | 6 | 13 | 0 |
+| mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1556 | 705 | 23 | 682 | 0 |
+| tui | `@earendil-works/pi-tui` | 1.9.1 | 317 | 88 | 0 | 88 | 0 |
+| evals | `@earendil-works/pi-evals` | 1.9.1 | 38 | 7 | 0 | 7 | 0 |
 
 ## Apps
 
 | Path | Decision | Reason | Approved by |
 | --- | --- | --- | --- |
-| `apps/p2` | not_applicable | Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port. | arrrrny |
-| `apps/p2-mac` | not_applicable | Native macOS shell for p2; platform-specific UI with no Dart library surface to port. | arrrrny |
-| `apps/p4` | not_applicable | p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port. | arrrrny |
-| `apps/p4-mac` | not_applicable | Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port. | arrrrny |
-| `apps/p4-windows` | not_applicable | Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. | arrrrny |
+| `apps/p2` | not_applicable | Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are p2 UI, runtime, file-index, and test files with no Dart library surface. | arrrrny |
+| `apps/p2-mac` | not_applicable | Native macOS shell for p2; platform-specific UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): no p2-mac files changed. | arrrrny |
+| `apps/p4` | not_applicable | p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are p4 plugins, UI, and tests with no Dart library surface. | arrrrny |
+| `apps/p4-mac` | not_applicable | Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are the Swift app shell, PiKit, and packaging scripts with no Dart library surface. | arrrrny |
+| `apps/p4-windows` | not_applicable | Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. Revisited for the 2026-12-11 sync (7cf495dd): the changed files are the WinUI 3 shell (PiWindow.xaml/.cs, Updater.cs), Pi.Core C# libraries, Pi.Core.Tests/Pi.UITests C# tests, packaging assets and scripts, and README/tools with no Dart library surface. | arrrrny |
 
 ## Not verified
 

@@ -4,18 +4,18 @@
     "repo": "earendil-works/pi",
     "sha": "7cf495dd7a90b837afe3ca5eaf35180f561e4b8f",
     "packages": {
-      "@earendil-works/pi-schema": "1.8.0",
-      "@earendil-works/pi-telemetry": "1.8.0",
-      "@earendil-works/chord": "1.8.0",
-      "@earendil-works/pi-ai": "1.8.0",
-      "@earendil-works/pi-agent-core": "1.8.0",
-      "@earendil-works/pi-durable": "1.8.0",
-      "@earendil-works/pi-codemode": "1.8.0",
-      "@earendil-works/pi-env": "1.8.0",
-      "@earendil-works/pi-mcp": "1.8.0",
-      "@earendil-works/pi-coding-agent": "1.8.0",
-      "@earendil-works/pi-tui": "1.8.0",
-      "@earendil-works/pi-evals": "1.8.0"
+      "@earendil-works/pi-schema": "1.9.1",
+      "@earendil-works/pi-telemetry": "1.9.1",
+      "@earendil-works/chord": "1.9.1",
+      "@earendil-works/pi-ai": "1.9.1",
+      "@earendil-works/pi-agent-core": "1.9.1",
+      "@earendil-works/pi-durable": "1.9.1",
+      "@earendil-works/pi-codemode": "1.9.1",
+      "@earendil-works/pi-env": "1.9.1",
+      "@earendil-works/pi-mcp": "1.9.1",
+      "@earendil-works/pi-coding-agent": "1.9.1",
+      "@earendil-works/pi-tui": "1.9.1",
+      "@earendil-works/pi-evals": "1.9.1"
     }
   },
   "assets": [
@@ -438,6 +438,26 @@
       "area": "ai",
       "kind": "test",
       "path": "packages/ai/test/github-copilot-request-size-overflow.test.ts"
+    },
+    {
+      "area": "ai",
+      "kind": "test",
+      "path": "packages/ai/test/google-ai-ultra-oauth.test.ts"
+    },
+    {
+      "area": "ai",
+      "kind": "test",
+      "path": "packages/ai/test/google-interactions-errors.test.ts"
+    },
+    {
+      "area": "ai",
+      "kind": "test",
+      "path": "packages/ai/test/google-interactions-replay.test.ts"
+    },
+    {
+      "area": "ai",
+      "kind": "test",
+      "path": "packages/ai/test/google-interactions.test.ts"
     },
     {
       "area": "ai",
@@ -1023,11 +1043,6 @@
       "area": "ai",
       "kind": "test",
       "path": "packages/ai/test/telemetry.test.ts"
-    },
-    {
-      "area": "ai",
-      "kind": "test",
-      "path": "packages/ai/test/temperature-compat.test.ts"
     },
     {
       "area": "ai",
@@ -3957,6 +3972,16 @@
     {
       "area": "chord",
       "kind": "test",
+      "path": "packages/chord/test/node/fixtures/web/lazy-page.ts"
+    },
+    {
+      "area": "chord",
+      "kind": "test",
+      "path": "packages/chord/test/node/fixtures/web/lazy.ts"
+    },
+    {
+      "area": "chord",
+      "kind": "test",
       "path": "packages/chord/test/node/fixtures/web/main.ts"
     },
     {
@@ -4203,6 +4228,16 @@
       "area": "chord",
       "kind": "test",
       "path": "packages/chord/test/node/surfaces/build-memo.test.ts"
+    },
+    {
+      "area": "chord",
+      "kind": "test",
+      "path": "packages/chord/test/node/surfaces/bundle-entry.test.ts"
+    },
+    {
+      "area": "chord",
+      "kind": "test",
+      "path": "packages/chord/test/node/surfaces/bundle-win32.test.ts"
     },
     {
       "area": "chord",
@@ -6033,6 +6068,11 @@
       "area": "coding-agent",
       "kind": "test",
       "path": "packages/coding-agent/test/documentation.test.ts"
+    },
+    {
+      "area": "coding-agent",
+      "kind": "test",
+      "path": "packages/coding-agent/test/easter-egg-radius.test.ts"
     },
     {
       "area": "coding-agent",
@@ -8762,6 +8802,11 @@
     {
       "area": "env",
       "kind": "test",
+      "path": "packages/env/test/agent-paths.test.ts"
+    },
+    {
+      "area": "env",
+      "kind": "test",
       "path": "packages/env/test/agent.test.ts"
     },
     {
@@ -8792,6 +8837,11 @@
     {
       "area": "env",
       "kind": "test",
+      "path": "packages/env/test/file-search.test.ts"
+    },
+    {
+      "area": "env",
+      "kind": "test",
       "path": "packages/env/test/fixtures/agent-bridge.ts"
     },
     {
@@ -8807,7 +8857,17 @@
     {
       "area": "env",
       "kind": "test",
+      "path": "packages/env/test/kept-terminal.test.ts"
+    },
+    {
+      "area": "env",
+      "kind": "test",
       "path": "packages/env/test/old-daemon.ts"
+    },
+    {
+      "area": "env",
+      "kind": "test",
+      "path": "packages/env/test/paths.test.ts"
     },
     {
       "area": "env",
@@ -8902,7 +8962,27 @@
     {
       "area": "mcp",
       "kind": "test",
+      "path": "packages/mcp/test/fixtures/escaping-launcher-server.mjs"
+    },
+    {
+      "area": "mcp",
+      "kind": "test",
+      "path": "packages/mcp/test/fixtures/exiting-host.mjs"
+    },
+    {
+      "area": "mcp",
+      "kind": "test",
       "path": "packages/mcp/test/fixtures/exiting-parent-server.mjs"
+    },
+    {
+      "area": "mcp",
+      "kind": "test",
+      "path": "packages/mcp/test/fixtures/exiting-wrapper-server.mjs"
+    },
+    {
+      "area": "mcp",
+      "kind": "test",
+      "path": "packages/mcp/test/fixtures/helper-server.mjs"
     },
     {
       "area": "mcp",
@@ -10193,6 +10273,11 @@
       "area": "tui",
       "kind": "test",
       "path": "packages/tui/test/layout.test.ts"
+    },
+    {
+      "area": "tui",
+      "kind": "test",
+      "path": "packages/tui/test/main-screen-render-bench.ts"
     },
     {
       "area": "tui",

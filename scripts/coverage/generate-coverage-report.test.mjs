@@ -12,7 +12,7 @@ const script = fileURLToPath(new URL("./generate-coverage-report.mjs", import.me
 function manifest() {
 	return {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "20.19.2", registry_version: "2026-11-22" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "20.19.2", registry_version: "2026-11-22" },
 		upstream: { repo: "earendil-works/pi", sha: "a".repeat(40), packages: {} },
 		packages: [
 			{ area: "agent", npm_name: "@earendil-works/pi-agent-core", version: "1.6.0", entrypoints: [], export_count: 2, behavior_count: 2 },
