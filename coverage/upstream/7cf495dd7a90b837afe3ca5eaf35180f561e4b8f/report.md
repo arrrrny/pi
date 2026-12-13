@@ -9,18 +9,18 @@
 
 | Area | Package | Version | Exports | Behaviors | Verified | Unverified | Not applicable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| schema | `@earendil-works/pi-schema` | 1.9.1 | 195 | 224 | 49 | 175 | 0 |
+| schema | `@earendil-works/pi-schema` | 1.9.1 | 193 | 224 | 49 | 175 | 0 |
 | telemetry | `@earendil-works/pi-telemetry` | 1.9.1 | 72 | 55 | 55 | 0 | 0 |
-| chord | `@earendil-works/chord` | 1.9.1 | 2391 | 928 | 29 | 899 | 0 |
-| ai | `@earendil-works/pi-ai` | 1.9.1 | 1228 | 509 | 51 | 458 | 0 |
+| chord | `@earendil-works/chord` | 1.9.1 | 2362 | 928 | 29 | 899 | 0 |
+| ai | `@earendil-works/pi-ai` | 1.9.1 | 1186 | 509 | 51 | 458 | 0 |
 | agent | `@earendil-works/pi-agent-core` | 1.9.1 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.9.1 | 762 | 306 | 36 | 267 | 3 |
-| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 108 | 40 | 17 | 23 | 0 |
+| durable | `@earendil-works/pi-durable` | 1.9.1 | 754 | 306 | 36 | 267 | 3 |
+| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 102 | 40 | 17 | 23 | 0 |
 | env | `@earendil-works/pi-env` | 1.9.1 | 67 | 19 | 6 | 13 | 0 |
 | mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1572 | 705 | 23 | 682 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1556 | 705 | 23 | 682 | 0 |
 | tui | `@earendil-works/pi-tui` | 1.9.1 | 317 | 88 | 0 | 88 | 0 |
-| evals | `@earendil-works/pi-evals` | 1.9.1 | 42 | 7 | 0 | 7 | 0 |
+| evals | `@earendil-works/pi-evals` | 1.9.1 | 38 | 7 | 0 | 7 | 0 |
 
 ## Apps
 
@@ -21063,56 +21063,56 @@
 - Area: `evals`, kind: `internal`
 - Upstream: `packages/evals/src/cli.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Internal dev-only eval runner (packages/evals/src/cli.ts) in the private vitest-evals package: it builds Docker images and drives live provider sessions, and pi_agent has no evals runtime, so there is no Dart counterpart to verify. The 2026-12-11 sync changed only packages/evals/package.json (version and dev-dependency bumps), no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-acme-server.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/acme-server.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/acme-server.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-comparison.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/comparison.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/comparison.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-configured-runtime.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/configured-runtime.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/configured-runtime.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-harness.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/harness.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/harness.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-plan.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/plan.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/plan.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-report.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/report.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/report.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ## Approved exclusions
 
