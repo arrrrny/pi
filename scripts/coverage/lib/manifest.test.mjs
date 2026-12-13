@@ -6,7 +6,7 @@ import { canonicalJson, manifestHash, serializeManifest, statusCounts } from "./
 function manifest() {
 	return {
 		schema_version: 1,
-		generator: { name: "pi-coverage", version: "0.1.0", typescript: "20.19.2", registry_version: "2026-11-22" },
+		generator: { name: "pi-coverage", version: "0.1.0", node: "20.19.2", registry_version: "2026-11-22" },
 		upstream: { repo: "earendil-works/pi", sha: "780bf31fcaeb252fa9b68df3964c735eae75bde3", packages: {} },
 		packages: [{ area: "agent", npm_name: "@earendil-works/pi-agent-core", version: "1.6.0", entrypoints: ["src/index.ts"], export_count: 2, behavior_count: 2 }],
 		app_decisions: [],
@@ -50,8 +50,8 @@ test("manifestHash changes when a row changes", () => {
 test("manifestHash ignores the generator's node version string", () => {
 	const a = manifest();
 	const b = manifest();
-	a.generator.typescript = "20.19.2";
-	b.generator.typescript = "22.19.0";
+	a.generator.node = "20.19.2";
+	b.generator.node = "22.19.0";
 	assert.equal(manifestHash(a), manifestHash(b));
 });
 
