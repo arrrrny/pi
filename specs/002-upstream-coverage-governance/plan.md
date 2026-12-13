@@ -71,7 +71,7 @@ applies: standard practice plus the hard rules in `AGENTS.md`. Checked against t
   only; no `git add -A`.
 - **No source edits to upstream TS** — the generator reads upstream; it never writes into `packages/`.
 - **No paid tokens in tests** — scripted providers and sanitized cassettes only.
-- **Pin exact tool versions** — the generator records its own version and the `typescript` version in the
+- **Pin exact tool versions** — the generator records its own version and the `node` version in the
   manifest header so a ledger can be regenerated or challenged.
 - **Test concurrency cap** — `dart test -j 2`, `flutter test --concurrency=2` in every command this feature
   documents or runs.
@@ -187,7 +187,7 @@ See [data-model.md](./data-model.md) for the entity shapes and
 Key design points:
 
 - **Determinism**: the generator sorts every collection by a stable key, excludes timestamps and absolute
-  paths from the ledger body, and records the generator + `typescript` versions in a header block. Two runs
+  paths from the ledger body, and records the generator + `node` versions in a header block. Two runs
   on the same checkout and the same registry must be byte-identical (SC-002).
 - **Registry-driven rows and completeness**: rows come from the human-reviewed registry, never from
   filenames; the generator joins each row to the compiler-derived export/source inventories and the upstream

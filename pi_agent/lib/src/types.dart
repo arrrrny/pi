@@ -94,6 +94,11 @@ class Model {
   /// Model identifier (e.g., 'gpt-4o', 'claude-sonnet-4-20250514').
   final String modelId;
 
+  /// Human-readable model name (e.g., 'GPT-4o').
+  ///
+  /// Falls back to [modelId] where a display name is needed.
+  final String? name;
+
   /// Maximum context window in tokens.
   final int contextWindow;
 
@@ -120,6 +125,7 @@ class Model {
   const Model({
     required this.provider,
     required this.modelId,
+    this.name,
     required this.contextWindow,
     this.supportsVision = false,
     this.supportsThinking = false,

@@ -8,6 +8,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:pi/coding_agent.dart';
 import 'package:pi/pi.dart';
 
 import 'args.dart';
@@ -70,7 +71,14 @@ Future<int> _runConversation({
 
   final agent = Agent(
     model: model,
-    systemPrompt: environment['PI_SYSTEM_PROMPT'] ?? '',
+    systemPrompt: withModelSection(
+      environment['PI_SYSTEM_PROMPT'] ?? '',
+      SystemPromptModel(
+        id: model.modelId,
+        name: model.name ?? model.modelId,
+        provider: model.provider,
+      ),
+    ),
     getApiKey: (provider) async =>
         environment['${provider.toUpperCase()}_API_KEY'] ??
         environment['PI_API_KEY'],
