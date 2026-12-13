@@ -147,7 +147,7 @@ function main() {
 		exportInventory,
 		sourceInventory,
 		appDecisions,
-		typescriptVersion: process.versions.node,
+		nodeVersion: process.versions.node,
 	});
 
 	// Write everything, creating the output directory and its parents.

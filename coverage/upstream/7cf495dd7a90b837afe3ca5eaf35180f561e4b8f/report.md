@@ -9,18 +9,18 @@
 
 | Area | Package | Version | Exports | Behaviors | Verified | Unverified | Not applicable |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| schema | `@earendil-works/pi-schema` | 1.9.1 | 195 | 224 | 49 | 175 | 0 |
+| schema | `@earendil-works/pi-schema` | 1.9.1 | 193 | 224 | 49 | 175 | 0 |
 | telemetry | `@earendil-works/pi-telemetry` | 1.9.1 | 72 | 55 | 55 | 0 | 0 |
-| chord | `@earendil-works/chord` | 1.9.1 | 2391 | 928 | 29 | 899 | 0 |
-| ai | `@earendil-works/pi-ai` | 1.9.1 | 1228 | 509 | 51 | 458 | 0 |
+| chord | `@earendil-works/chord` | 1.9.1 | 2362 | 928 | 29 | 899 | 0 |
+| ai | `@earendil-works/pi-ai` | 1.9.1 | 1186 | 509 | 51 | 458 | 0 |
 | agent | `@earendil-works/pi-agent-core` | 1.9.1 | 91 | 54 | 29 | 0 | 25 |
-| durable | `@earendil-works/pi-durable` | 1.9.1 | 762 | 306 | 36 | 267 | 3 |
-| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 108 | 40 | 17 | 23 | 0 |
+| durable | `@earendil-works/pi-durable` | 1.9.1 | 754 | 306 | 36 | 267 | 3 |
+| codemode | `@earendil-works/pi-codemode` | 1.9.1 | 102 | 40 | 17 | 23 | 0 |
 | env | `@earendil-works/pi-env` | 1.9.1 | 67 | 19 | 6 | 13 | 0 |
 | mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1572 | 706 | 24 | 682 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1556 | 706 | 24 | 682 | 0 |
 | tui | `@earendil-works/pi-tui` | 1.9.1 | 317 | 88 | 0 | 88 | 0 |
-| evals | `@earendil-works/pi-evals` | 1.9.1 | 42 | 7 | 0 | 7 | 0 |
+| evals | `@earendil-works/pi-evals` | 1.9.1 | 38 | 7 | 0 | 7 | 0 |
 
 ## Apps
 
@@ -20359,760 +20359,760 @@
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Box`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Box from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.CancellableLoader.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `CancellableLoader`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: CancellableLoader from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Editor.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Editor`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Editor from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.EditorComponent.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `EditorComponent`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: EditorComponent from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.formatProgramStatus.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `formatProgramStatus`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/src/program-status.ts — terminal program-status OSC query with no Dart terminal surface; the agent loop reports status through zuraffa_agent events instead. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.fuzzyFilter.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `fuzzyFilter`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: fuzzyFilter from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.fuzzyMatch.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `fuzzyMatch`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: fuzzyMatch from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.getNativeClipboard.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `getNativeClipboard`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/src/native-platform.ts — native OS clipboard via a Node helper binary; the Dart port has no native clipboard surface and the zuraffa_ui desktop shell owns clipboard. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.HStack.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `HStack`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: HStack from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Input.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Input`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Input from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.isAppleTerminalSession.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `isAppleTerminalSession`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/src/terminal.ts — Apple Terminal session detection; no Dart terminal session, the zuraffa_ui host shell detects its own environment. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Loader.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Loader`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Loader from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Markdown.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Markdown`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Markdown from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. The 2026-12-11 sync changed packages/tui/src/components/markdown.ts (incremental inline lexing while a message streams; LaTeX block start limited to the paragraph); the change is performance-only and is adapted in zuraffa_ui. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Marked.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Marked`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Marked from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.MouseRegion.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `MouseRegion`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: MouseRegion from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.oklabToOkhslLightness.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `oklabToOkhslLightness`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: oklabToOkhslLightness from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.ProcessTerminal.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `ProcessTerminal`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: ProcessTerminal from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.renderLatex.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `renderLatex`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/src/latex.ts — LaTeX rendering via an external binary; no Dart surface, out of scope for the agent TUI. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.SettingsList.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `SettingsList`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: SettingsList from packages/tui/src/index.ts is adapted by zuraffa_ui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Spacer.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Spacer`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Spacer from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.StdinBuffer.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `StdinBuffer`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: StdinBuffer from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.Text.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `Text`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: Text from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.TruncatedText.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `TruncatedText`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: TruncatedText from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.TuiAltScreen.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `TuiAltScreen`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: TuiAltScreen from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.TuiMainScreen.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `TuiMainScreen`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: TuiMainScreen from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. The 2026-12-11 sync changed packages/tui/src/tui-main-screen.ts (unchanged rows above the screen are reused, SEGMENT_RESET is written per line); the change is performance-only and is adapted in zuraffa_tui. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-src-index.ts.WheelScrollLines.api`
 
 - Area: `tui`, kind: `api`
 - Upstream: `packages/tui/src/index.ts` → `WheelScrollLines`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: WheelScrollLines from packages/tui/src/index.ts is adapted by zuraffa_tui per PI-PAR-009 (coverage/tui-adaptation-seam.md), assessed at upstream 7cf495dd; pi_agent ships no terminal UI, so this repo has no Dart code or test to verify it. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-alt-screen-large-transcript-bench.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/alt-screen-large-transcript-bench.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/alt-screen-large-transcript-bench.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-autocomplete-skill-slash.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/autocomplete-skill-slash.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/autocomplete-skill-slash.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-autocomplete.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/autocomplete.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/autocomplete.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-bug-regression-isimageline-startswith-bug.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/bug-regression-isimageline-startswith-bug.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/bug-regression-isimageline-startswith-bug.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-chat-simple.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/chat-simple.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/chat-simple.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-colors.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/colors.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/colors.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-container.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/container.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/container.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-editor-history-keybindings.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/editor-history-keybindings.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/editor-history-keybindings.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-editor.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/editor.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/editor.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-exit-restore.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/exit-restore.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/exit-restore.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-fixtures-clipboard-reader.cjs.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fixtures/clipboard-reader.cjs`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/fixtures/clipboard-reader.cjs — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-fixtures-clipboard-worker-test.c.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fixtures/clipboard-worker-test.c`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/fixtures/clipboard-worker-test.c — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-fixtures-clipboard-worker-test.cjs.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fixtures/clipboard-worker-test.cjs`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/fixtures/clipboard-worker-test.cjs — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-fixtures-clipboard-x11-test.c.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fixtures/clipboard-x11-test.c`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/fixtures/clipboard-x11-test.c — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-fixtures-exit-without-stop.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fixtures/exit-without-stop.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/fixtures/exit-without-stop.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-fuzzy.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/fuzzy.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/fuzzy.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/fuzzy.test.ts (penalty-aware ordering coverage); the change is a scoring option and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-image-test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/image-test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/image-test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-input.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/input.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/input.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-key-tester.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/key-tester.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/key-tester.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-keybindings.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/keybindings.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/keybindings.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-keys.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/keys.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/keys.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-latex.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/latex.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/latex.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-layout.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/layout.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/layout.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-markdown.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/markdown.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/markdown.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/markdown.test.ts (incremental lex coverage); the change is performance-only and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-mouse-components.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/mouse-components.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/mouse-components.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-native-clipboard-linux.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/native-clipboard-linux.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/native-clipboard-linux.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-native-module-path.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/native-module-path.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/native-module-path.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-native-platform.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/native-platform.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/native-platform.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-overlay-non-capturing.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/overlay-non-capturing.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/overlay-non-capturing.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-overlay-options.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/overlay-options.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/overlay-options.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-overlay-short-content.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/overlay-short-content.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/overlay-short-content.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-overlay-terminal-image.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/overlay-terminal-image.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/overlay-terminal-image.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-program-status.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/program-status.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/program-status.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-regression-overlay-cjk-boundary.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/regression-overlay-cjk-boundary.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/regression-overlay-cjk-boundary.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-regression-regional-indicator-width.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/regression-regional-indicator-width.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/regression-regional-indicator-width.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-regression-sigwinch-kill-eacces.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/regression-sigwinch-kill-eacces.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/regression-sigwinch-kill-eacces.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-regression-slice-by-column-ansi-order.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/regression-slice-by-column-ansi-order.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/regression-slice-by-column-ansi-order.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-render-churn-bench.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/render-churn-bench.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/render-churn-bench.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-select-list.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/select-list.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/select-list.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-settings-list.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/settings-list.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/settings-list.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-slice-graphemes.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/slice-graphemes.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/slice-graphemes.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/slice-graphemes.test.ts (standalone-grapheme coverage); the change is performance-only and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-stdin-buffer.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/stdin-buffer.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/stdin-buffer.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-suspend-signal.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/suspend-signal.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/suspend-signal.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-tab-width.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/tab-width.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/tab-width.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-terminal-colors.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/terminal-colors.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/terminal-colors.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-terminal-image.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/terminal-image.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/terminal-image.test.ts — upstream Node/terminal-protocol test with no Dart surface; the corresponding behavior is covered by the zuraffa_tui/zuraffa_ui adapted suite. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-terminal.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/terminal.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/terminal.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-test-themes.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/test-themes.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/test-themes.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-text.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/text.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/text.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-truncate-to-width.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/truncate-to-width.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/truncate-to-width.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-truncated-text.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/truncated-text.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/truncated-text.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-tui-alt-screen.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/tui-alt-screen.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/tui-alt-screen.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-tui-cell-size-input.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/tui-cell-size-input.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/tui-cell-size-input.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-tui-overlay-style-leak.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/tui-overlay-style-leak.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/tui-overlay-style-leak.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-tui-render.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/tui-render.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/tui-render.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/tui-render.test.ts (row-reuse and SEGMENT_RESET coverage); the change is performance-only and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-tui-shrink.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/tui-shrink.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/tui-shrink.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-viewport-overwrite-repro.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/viewport-overwrite-repro.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/viewport-overwrite-repro.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-virtual-terminal.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/virtual-terminal.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/virtual-terminal.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-visible-width.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/visible-width.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/visible-width.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. The 2026-12-11 sync changed packages/tui/test/visible-width.test.ts (framed-line and non-ASCII width coverage); the change is performance-only and is adapted in the Zuraffa host packages. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-wheel-scroll.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/wheel-scroll.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/wheel-scroll.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-word-navigation.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/word-navigation.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/word-navigation.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `tui.packages-tui-test-wrap-ansi.test.ts.internal.test`
 
 - Area: `tui`, kind: `test`
 - Upstream: `packages/tui/test/wrap-ansi.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#82`
+- Divergence: packages/tui/test/wrap-ansi.test.ts — upstream TypeScript component test; its behavior is verified by the zuraffa_tui/zuraffa_ui test suite that adapts the component, not by a 1:1 Dart port of the TS test file. Assessed at upstream 7cf495dd; not ported into pi_agent. Tracked by arrrrny/pi#164.
+- Issue: `#arrrrny/pi#164`
 
 ### `evals.packages-evals-src-cli.ts.internal.internal`
 
 - Area: `evals`, kind: `internal`
 - Upstream: `packages/evals/src/cli.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Internal dev-only eval runner (packages/evals/src/cli.ts) in the private vitest-evals package: it builds Docker images and drives live provider sessions, and pi_agent has no evals runtime, so there is no Dart counterpart to verify. The 2026-12-11 sync changed only packages/evals/package.json (version and dev-dependency bumps), no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-acme-server.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/acme-server.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/acme-server.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-comparison.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/comparison.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/comparison.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-configured-runtime.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/configured-runtime.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/configured-runtime.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-harness.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/harness.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/harness.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-plan.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/plan.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/plan.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ### `evals.packages-evals-test-report.test.ts.internal.test`
 
 - Area: `evals`, kind: `test`
 - Upstream: `packages/evals/test/report.test.ts`
 - Dart: _(none)_
-- Divergence: Scaffolded by build-registry; not yet assessed for parity.
-- Issue: `#arrrrny/pi#86`
+- Divergence: Upstream eval test (packages/evals/test/report.test.ts) exercises the private vitest-evals/Docker harness; pi_agent has no evals runtime, so there is no Dart test that can verify it. The 2026-12-11 sync changed only packages/evals/package.json, no behavior. Tracked by arrrrny/pi#165.
+- Issue: `#arrrrny/pi#165`
 
 ## Approved exclusions
 

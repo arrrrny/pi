@@ -104,7 +104,7 @@ the registry's behaviors, joined to the generated coordinates; it is never synth
 ```json
 {
   "schema_version": 1,
-  "generator": { "name": "pi-coverage", "version": "0.1.0", "typescript": "5.x.y", "registry_version": "2026-11-22" },
+  "generator": { "name": "pi-coverage", "version": "0.1.0", "node": "22.x.y", "registry_version": "2026-11-22" },
   "upstream": {
     "repo": "earendil-works/pi",
     "sha": "<full 40-char sha>",

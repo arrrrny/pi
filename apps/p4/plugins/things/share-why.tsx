@@ -6,13 +6,11 @@
 
 import { Text } from "@earendil-works/elanor-react";
 import type { RoleValue, ShareRow, ShareSetter, WorkspaceId } from "@earendil-works/p4/v1";
-import { useMessages, useMessageText, useWatch } from "@earendil-works/p4/v1/web";
-import { messages } from "./messages.ts";
+import { thingsMessages as messages, Workspace } from "@earendil-works/p4/v1";
+import { useMessages, useMessageText, useNames, useThingHold, useWatch } from "@earendil-works/p4/v1/web";
 import { page, RUNG_WORD } from "./page-messages.ts";
 import styles from "./page-parts.module.css";
 import { roleText } from "./share.ts";
-import { useThingHold } from "./thing-page.ts";
-import { Workspace } from "./workspace.ts";
 
 /** The words of `row`'s Why? (see the file's head). */
 export function WhyLine({
@@ -50,10 +48,11 @@ export function WhyLine({
  */
 function useWhere(from: WorkspaceId | null, onThing: boolean): string | undefined {
 	const { t } = useMessages(page);
+	const names = useNames();
 	const held = useThingHold(Workspace, from === null ? undefined : { workspace: from });
 	const info = useWatch(held.kind === "ready" ? held.ref.info : undefined);
 	if (from === null) return onThing ? t("whereThing") : t("whereHere");
-	return info === undefined ? undefined : t("whereAt", info.name);
+	return info === undefined ? undefined : t("whereAt", names.place(info.kind, info.name));
 }
 
 /** Who set a row (or made a link), in words (see the file's head). */
