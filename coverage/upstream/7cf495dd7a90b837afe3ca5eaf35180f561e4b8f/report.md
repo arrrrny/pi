@@ -3,7 +3,7 @@
 - Upstream: `earendil-works/pi` at `7cf495dd7a90b837afe3ca5eaf35180f561e4b8f`
 - Generator: `pi-coverage` v0.1.0 (node 22.22.3)
 - Registry version: `800bd82733d8`
-- Rows: 2970 total — 307 verified, 20 implemented_unverified, 0 in_progress, 2615 unported, 28 not_applicable
+- Rows: 2971 total — 308 verified, 20 implemented_unverified, 0 in_progress, 2615 unported, 28 not_applicable
 
 ## Per-package status
 
@@ -18,7 +18,7 @@
 | codemode | `@earendil-works/pi-codemode` | 1.9.1 | 102 | 40 | 17 | 23 | 0 |
 | env | `@earendil-works/pi-env` | 1.9.1 | 67 | 19 | 6 | 13 | 0 |
 | mcp | `@earendil-works/pi-mcp` | 1.9.1 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1556 | 705 | 23 | 682 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.9.1 | 1556 | 706 | 24 | 682 | 0 |
 | tui | `@earendil-works/pi-tui` | 1.9.1 | 317 | 88 | 0 | 88 | 0 |
 | evals | `@earendil-works/pi-evals` | 1.9.1 | 38 | 7 | 0 | 7 | 0 |
 
