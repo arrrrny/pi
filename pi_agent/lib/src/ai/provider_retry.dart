@@ -205,7 +205,15 @@ final RegExp _nonRetryableProviderLimitError = RegExp(
   r'subscription_sharing_workplace_individual_usage_limit_exceeded|'
   // Zhipu/Z.ai error code 1308: the plan's usage limit is reached, sent as
   // HTTP 429. It resets after hours, not seconds.
-  r'"code"\s*:\s*"?1308(?![0-9])',
+  r'"code"\s*:\s*"?1308(?![0-9])'
+  // Google AI Ultra plan: the monthly allowance shared by all plan
+  // models, and a model the plan does not include (a 429 with a limit of
+  // zero). The first is Google's own allowance text; the next two are
+  // hints the interactions error mapper adds to Google's text, which may
+  // read "429 ... rate limit exceeded".
+  r"|reached (?:your monthly|today's) .*?(?:allowance|limit)"
+  r'|Monthly Google AI Ultra allowance reached'
+  r'|is not available on the Google AI Ultra plan',
   caseSensitive: false,
 );
 
