@@ -1,23 +1,12 @@
-// Which read members a holder uses (page.md, "Holds"): `read` is what a hold follows and what renders its holder again,
-// so a member a component reads and never uses costs it a render at each change of it. Each hook call (`useHeldEach`,
-// and `useHeld`, `useThing`, `useWorkspace` over it) answers its ready holds through a `ReadTracker`: a wrapper per
-// answer whose `held.data` is a `Proxy` over the shared data, recording each member got (in render, in an effect or a
-// handler, in a child given `held` or `held.data`) and answering its value as it is; `can` and `plain` are the shared
-// objects. The wrapper is made once per answer (kept by the answer, wherever it moves in the list), so it is new
-// exactly when the answer is, and the array is new exactly when an element is: the identity rule holds per hook call.
-// When the component unmounts (checked a microtask later, so a remount in the same commit checks nothing), and for
-// every component still mounted when the page hides (`pagehide`), each member some ready answer offered and nothing
-// got is reported once per page, component and member (`reportWarning`). The component is named by its registration
-// where the base knows it (a kind's view or Settings part), else by the hook's call site: the first frame of a stack
-// captured at the hook's first render outside the hooks (its file, `use…` functions), formatted only when a warning is
-// reported. A page hold (`pageHold`) is tracked by none: it exists to keep a hold, with its follow set, for the page's
-// life, so the first answer carries what later readers need, and reads members it never renders by design; the base
-// renders it inside `untracked`, whose context turns tracking off for every hook below it. Base page code (`/v1/web`'s
-// holds).
+// Which read members a holder uses (page.md, "Holds"): a member read and never used costs a render at each change.
+// The tracking wrapper is made once per answer, so it is new exactly when the answer is: the identity rule holds per
+// hook call. Unused members are checked a microtask after unmount (a remount in the same commit checks nothing) and at
+// `pagehide`; the call site's stack is formatted only when a warning is reported. A page hold reads members it never
+// renders by design (its first answer carries what later readers need), so it is untracked. Base page code.
 
 import { type ComponentType, createContext, createElement } from "react";
 import { BACKGROUND_CONTEXT, type Contract, reportWarning } from "../index.ts";
-import { type Read, registerResource } from "./access.ts";
+import { RESOURCE, type Read } from "./access.ts";
 import type { Hold } from "./held.ts";
 
 /** A hold of any contract as the tracker wraps it: a ready one's `held` gets a recording `data`. */
@@ -106,16 +95,16 @@ export class ReadTracker {
 		}
 	}
 
-	/** `hold` as this tracker answers it: a ready one with a recording `data` (made once per answer), the rest as they are. */
+	/** `hold` as this tracker answers it: a ready one with a recording `data` (made once per answer), the rest as is. */
 	#wrapOne(hold: AnyHold): AnyHold {
 		if (hold.kind !== "ready") return hold;
 		const known = this.#wrappers.get(hold);
 		if (known !== undefined) return known;
 		const { data, can, plain } = hold.held;
 		for (const member of Object.keys(data)) this.#offered.add(member);
-		const held = { data: new Proxy<typeof data>(data, this.#record), can, plain };
-		registerResource(held, hold.held);
-		const wrapper: AnyHold = { kind: "ready", held, connection: hold.connection };
+		// The snapshot's `Resource` with it: the wrapper names the same object (`useAction`).
+		const held = { data: new Proxy<typeof data>(data, this.#record), can, plain, [RESOURCE]: hold.held[RESOURCE] };
+		const wrapper: AnyHold = { kind: "ready", held };
 		this.#wrappers.set(hold, wrapper);
 		return wrapper;
 	}
@@ -156,8 +145,8 @@ function nameOf(holder: Holder): string {
 }
 
 /**
- * One frame of a V8 stack: its function's name (`""` for none), its file (no `file://`) and where in it, line and column
- * (a minified bundle's lines are long: the column finds the code).
+ * One frame of a V8 stack: its function's name (`""` for none), its file (no `file://`) and where in it, line and
+ * column (a minified bundle's lines are long: the column finds the code).
  */
 function frameOf(stackLine: string): { readonly fn: string; readonly file: string; readonly at: string } {
 	const line = stackLine.replace("file://", "");
