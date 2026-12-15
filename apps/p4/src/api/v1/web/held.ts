@@ -1,11 +1,6 @@
-// The page's held objects (target §5, §18): one reference per contract and params for the whole page, shared by every
-// component of every plugin that holds it (`useHeld`, `useHeldEach`), answered as a `Hold`: loading, unavailable,
-// failed, or ready with its `Held` snapshot (`access.ts`: the values of the members the holder reads, what each granted
-// tick lets it do, what no tick gives) and whether its connection is current. A holder names the state members it reads
-// (`read`); its hold follows the followed ones among them (Chord's `host.hold` `follow`), so its first answer carries
-// them; a later holder naming more adds them (Chord's `followMembers`), and the reference follows every member its
-// holders named until it is released. The references, their linger and their cap are the page's store
-// (`held-store.ts`). Browser only, exported from `/v1/web`.
+// The page's held objects (`useHeld`, `useHeldEach`, target §5, §18): one reference per contract and params per page.
+// A hold follows the members its holder reads, so its first answer carries them; the reference follows every member
+// its holders named until it is released. Browser only, exported from `/v1/web`.
 
 import { followedNames } from "@earendil-works/chord";
 import { useHost, watchStore } from "@earendil-works/chord/react";
@@ -31,15 +26,15 @@ import { namedHolder, ReadTracker, siteHolder, Tracking } from "./read-tracker.t
  * gone, or a member its holder reads not given by its grant: nothing of it is shown; `why`, the refusal's words in the
  * reader's language where the host refused with a message, as the machine rule does), failed (the host refused the
  * hold, the object is broken, or a member its holder reads failed: `error` in the reader's words), or ready with its
- * snapshot and whether its connection is current (`reconnecting`: a link drop or a rebind under way; the snapshot is
- * the last one, calls wait). A new object when its state, its rights or a read member's value changes, so it may be a
- * memo's dependency or a `memo` component's prop as it is.
+ * snapshot (also while a link drop or a rebind is under way: the last snapshot, calls wait; the page's connection is
+ * `PageConnection`). A new object when its state, its rights or a read member's value changes, so it may be a memo's
+ * dependency or a `memo` component's prop as it is; a reconnect alone answers the same object.
  */
 export type Hold<C extends Contract, R extends Read<C> = readonly []> =
 	| { readonly kind: "loading" }
 	| { readonly kind: "unavailable"; readonly why: string | undefined }
 	| { readonly kind: "failed"; readonly error: string }
-	| { readonly kind: "ready"; readonly held: Held<C, R>; readonly connection: "current" | "reconnecting" };
+	| { readonly kind: "ready"; readonly held: Held<C, R> };
 
 /**
  * The page's one reference to `Type(params)` (none while `params` is none: loading), shared by every component of every
@@ -64,10 +59,37 @@ export function useNamedHeld<C extends Contract, const R extends Read<C> = reado
 	params: ParamsOf<C> | undefined,
 	read: R,
 ): Hold<C, R> {
-	return (useNamedHeldEach(name, Type, params === undefined ? NO_PARAMS : [params], read)[0] ?? LOADING) as Hold<C, R>;
+	const who: Who = name === undefined ? SITE : { kind: "named", name };
+	return (useHeldOf(who, Type, params === undefined ? NO_PARAMS : [params], read)[0] ?? LOADING) as Hold<C, R>;
 }
 
 const NO_PARAMS: readonly never[] = [];
+
+/**
+ * `useHeld` for a base hold that only carries a follow set for the readers to come (the page host's hold of an
+ * address's target with what its asked view reads, before that view mounts): its take follows `read`, its answers
+ * watch no member (a member's change renders its holder not), and no one tracks it, as a page hold (`read-tracker.ts`).
+ * Not exported from `/v1/web`.
+ */
+export function useCarriedHeld<C extends Contract, const R extends Read<C> = readonly []>(
+	Type: C,
+	params: ParamsOf<C> | undefined,
+	read: R,
+): void {
+	useHeldOf(CARRIER, Type, params === undefined ? NO_PARAMS : [params], read);
+}
+
+/**
+ * Whose hold a hook call is, for its read tracker: named by the base (a kind's view or Settings part by its
+ * registration), by the hook's call site, or no one's to track (a carrier of a follow set).
+ */
+type Who = { readonly kind: "named"; readonly name: string } | { readonly kind: "site" } | { readonly kind: "carrier" };
+
+const SITE: Who = { kind: "site" };
+const CARRIER: Who = { kind: "carrier" };
+
+/** What a carrier's answers watch: no member. */
+const NO_MEMBERS: readonly string[] = [];
 
 /**
  * `useHeld` for a list of params that changes (one model provider's rows per provider a session lists): one hold per
@@ -79,15 +101,15 @@ export function useHeldEach<C extends Contract, const R extends Read<C> = readon
 	params: readonly ParamsOf<C>[],
 	read: R,
 ): readonly Hold<C, R>[] {
-	return useNamedHeldEach(undefined, Type, params, read);
+	return useHeldOf(SITE, Type, params, read);
 }
 
 /**
  * `useHeldEach`, its holds answered through the call's `ReadTracker` (a ready one's `held.data` records what is got),
- * named `name` (else by the call site) for the warning of a member read and never used.
+ * the warning of a member read and never used naming `who`; a carrier's, and any under a page hold, tracked by none.
  */
-function useNamedHeldEach<C extends Contract, const R extends Read<C> = readonly []>(
-	name: string | undefined,
+function useHeldOf<C extends Contract, const R extends Read<C> = readonly []>(
+	who: Who,
 	Type: C,
 	params: readonly ParamsOf<C>[],
 	read: R,
@@ -136,8 +158,8 @@ function useNamedHeldEach<C extends Contract, const R extends Read<C> = readonly
 		},
 		[],
 	);
-	// The leases are this host's, contract's and read set's, as the reconcile takes them: a component moved under another
-	// host, asking another contract or reading other members, shows what that one holds.
+	// The leases are this host's, contract's and read set's, as the reconcile takes them: a component moved under
+	// another host, asking another contract or reading other members, shows what that one holds.
 	const own = leases?.store === store && leases.Type === Type && leases.readKey === readKey ? leases.taken : undefined;
 	// Before this component's own take (its first render, or new params): what the page holds already, so a screen
 	// reopened within the linger renders at once.
@@ -149,18 +171,22 @@ function useNamedHeldEach<C extends Contract, const R extends Read<C> = readonly
 	});
 	const same = useSameSources(sources);
 	const errorText = useErrorText();
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `readKey` is `read` by value.
+	// A carrier's take follows `read` for the readers to come, but its answers watch no member: a member's change
+	// renders it not (its holder decides the page, the view below reads the members itself).
+	const watched = who.kind === "carrier" ? NO_MEMBERS : read;
+	const watchedKey = who.kind === "carrier" ? "" : readKey;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `watchedKey` is `watched` by value.
 	const watch = useMemo(
-		() => new HoldsWatch(store, Type, same, read, readKey, errorText),
-		[store, Type, same, readKey, errorText],
+		() => new HoldsWatch(store, Type, same, watched, watchedKey, errorText),
+		[store, Type, same, watchedKey, errorText],
 	);
 	const answers = useSyncExternalStore(watch.subscribe, watch.snapshot, watch.snapshot) as readonly Hold<C, R>[];
 	// One tracker per hook call, made at its first tracked render (where its call site's stack is taken); none under a
 	// page hold.
-	const tracking = useContext(Tracking);
+	const tracking = useContext(Tracking) && who.kind !== "carrier";
 	const tracker = useRef<ReadTracker | undefined>(undefined);
 	if (tracking)
-		tracker.current ??= new ReadTracker(host, name === undefined ? siteHolder(Type.name) : namedHolder(name));
+		tracker.current ??= new ReadTracker(host, who.kind === "named" ? namedHolder(who.name) : siteHolder(Type.name));
 	const reads = tracking ? tracker.current : undefined;
 	useEffect(() => reads?.mount(), [reads]);
 	return reads === undefined ? answers : reads.wrap(answers);
@@ -183,7 +209,9 @@ function useKeys(params: readonly object[]): Keyed {
 	return made;
 }
 
-/** The read set's key, built only when it changes: the last one while `read` is that array or names the same members. */
+/**
+ * The read set's key, built only when it changes: the last one while `read` is that array or names the same members.
+ */
 function useReadKey(read: readonly string[]): string {
 	const kept = useRef<{ readonly read: readonly string[]; readonly key: string } | undefined>(undefined);
 	const last = kept.current;
@@ -363,7 +391,7 @@ class HoldsWatch {
 		}
 		const granted = (ref as { readonly granted?: ReadonlySet<string> }).granted;
 		const held = heldOf(this.#Type, ref, granted, this.#read, this.#readKey, values);
-		return readyAnswerOf(held, reconnecting ? "reconnecting" : "current");
+		return readyAnswerOf(held);
 	}
 }
 
@@ -430,10 +458,9 @@ function sameAnswer(
 	}
 }
 
-/** A ready answer: one per snapshot and connection. */
+/** A ready answer: one per snapshot, so a link drop and its reconnect render no holder again. */
 const readyAnswerOf = answerCache(
-	(held: AnyHeld, connection: "current" | "reconnecting"): Hold<Contract, Read<Contract>> =>
-		({ kind: "ready", held, connection }) as Hold<Contract, Read<Contract>>,
+	(held: AnyHeld): Hold<Contract, Read<Contract>> => ({ kind: "ready", held }) as Hold<Contract, Read<Contract>>,
 );
 
 /**
