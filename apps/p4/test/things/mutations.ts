@@ -1,5 +1,5 @@
 // The mutation check (testing.md rule 12; "test/mutate.ts") for the things layer's rules and fixes and the notes kind.
-// Run by hand (through `heavy.sh test`), not by `npm test`:
+// Run by hand, not by `npm test`:
 //   node --conditions=source --disable-warning=ExperimentalWarning test/things/mutations.ts [--rule=<rule>...]
 
 import { type Mutation, mutate } from "../mutate.ts";
@@ -523,18 +523,10 @@ const APPS: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1504 the page host: a thing's Settings face is drawn, not a blank page (in a browser)",
 		file: "plugins/things/page-view.tsx",
-		find: '<Settings key={targetKey(target)} target={target} titled="host" />',
-		replace: '<div hidden><Settings key={targetKey(target)} target={target} titled="host" /></div>',
+		find: "<Settings key={targetKey(target)} target={target} />",
+		replace: "<div hidden><Settings key={targetKey(target)} target={target} /></div>",
 		tests: ["plugins/things/test/page-view.test.ts"],
 		fails: "Settings shows its rows",
-	},
-	{
-		rule: "the Settings path is the target's mark and name alone beside a phone's switcher (in a browser)",
-		file: "plugins/things/settings-path.module.css",
-		find: '.trail:has(> .parents[data-fold="none"]) > :not(.mark, .name) {',
-		replace: ".nothing {",
-		tests: ["plugins/chrome/test/target-title.test.ts"],
-		fails: "filter((e) => e.checkVisibility()).length === 2",
 	},
 	{
 		rule: "ERNDL-1504 opening a thing from a place's Settings is one history step (in a browser)",
@@ -549,7 +541,7 @@ const APPS: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1504 the address's resolution is written in place: a cold link leaves no entry behind (in a browser)",
 		file: "src/api/v1/web/route.ts",
-		find: 'historyOf(window).replace(undefined, (state) => (keyOf(state) === "" ? keyed(state) : undefined));',
+		find: 'historyOf(window).replace((here, state) => {\n\t\tconst { page, modalRoute } = addressParts(here);\n\t\tconst url = withModalRoute(page, modalRoute);\n\t\treturn keyOf(state) === "" || url !== here ? { url, state: keyed(state) } : undefined;\n\t});',
 		// Astra, ERNDL-1504 round 1 recheck: the first entry keyed by a push left `…/t/<tag>` behind its Settings.
 		replace: 'if (keyOf(window.history.state) === "") historyOf(window).push(location.href, keyed);',
 		tests: ["plugins/things/test/page-view.test.ts"],
@@ -801,10 +793,155 @@ const MOVED_IN: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1271 moved-in: useAction answers one run per visit and language (a row's callbacks stay)",
 		file: "src/api/v1/web/action.ts",
-		find: "\t}, [seq, resource, store, errorText]);",
-		replace: "\t}, [seq, resource, store, errorText, calls]);",
+		find: "\t}, [seq, resource, store, errorText, warned]);",
+		replace: "\t}, [seq, resource, store, errorText, warned, calls]);",
 		tests: ["test/action.test.tsx"],
 		fails: "run is one function across its own state's changes",
+	},
+	{
+		rule: "a run that answers busy is reported (page audit M3)",
+		file: "src/api/v1/web/action.ts",
+		find: "\t\t\t\twarnBusy(warned);\n",
+		replace: "",
+		tests: ["test/action.test.tsx"],
+		fails: "one busy report for the visit",
+	},
+	{
+		rule: "a busy run is reported once per visit (page audit M3)",
+		file: "src/api/v1/web/action.ts",
+		find: "\tif (visit.warned) return;\n",
+		replace: "",
+		tests: ["test/action.test.tsx"],
+		fails: "one busy report for the visit",
+	},
+	{
+		rule: "a busy run's report is its own visit's, a saved callback's too (page audit M3 review)",
+		file: "src/api/v1/web/action.ts",
+		find: "const warned = useMemo<Warned>(() => ({ warned: false }), [seq]);",
+		replace: "const warned = useMemo<Warned>(() => ({ warned: false }), []);",
+		tests: ["test/action.test.tsx"],
+		fails: "one report per visit, a saved callback's for its own",
+	},
+	{
+		rule: "the busy report keeps no visit's object (page audit M3 review)",
+		file: "src/api/v1/web/action.ts",
+		find: "\t\t\t\twarnBusy(warned);\n",
+		replace: "\t\t\t\t(globalThis as { lastWarned?: object }).lastWarned = owner;\n\t\t\t\twarnBusy(warned);\n",
+		tests: ["test/action.test.tsx"],
+		fails: "the first bell's object, its visit gone",
+	},
+	{
+		rule: "a reader's render makes no read set's slot, its subscription does (page audit M3 review)",
+		file: "src/api/v1/web/access.ts",
+		find: "\tconst slot = helds.get(ref)?.get(readKey);\n",
+		replace: "\tconst slot = slotOf(ref, readKey);\n",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "the abandoned renders' read sets kept",
+	},
+	{
+		rule: "a reader keeps its own Held while grant and values stay (page audit M3 review)",
+		file: "src/api/v1/web/access.ts",
+		find: "\tif (own.last !== undefined && answers(own.last, granted, values)) return own.last.held;\n",
+		replace: "",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "each reader's one answer, the same across its subscription",
+	},
+	{
+		rule: "a watch made anew answers each reference as the committed watch did (page audit M3 review)",
+		file: "src/api/v1/web/held.ts",
+		find: "\t\t\tif (cell !== undefined) this.#own.set(source.ref, { last: cell.last });\n",
+		replace: "",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "the list's one Team answer",
+	},
+	{
+		rule: "a hook call's unmount cleanup keeps no render's scope (page audit M3 review)",
+		file: "src/api/v1/web/held.ts",
+		find: "\tuseGivenBackAtUnmount(kept);\n",
+		replace:
+			"\t// biome-ignore lint/correctness/useExhaustiveDependencies: mutation\n\tuseEffect(() => () => { for (const take of kept.current!.taken.values()) take.give(); kept.current = undefined; }, []);\n",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "Root's info, its entry gone, collected while the list stays",
+	},
+	{
+		rule: "a hook call's array is the last committed one while its answers are (page audit M3 review)",
+		file: "src/api/v1/web/read-tracker.ts",
+		find: "sameHolds(wrapped, this.#committed)",
+		replace: "false",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "the list's array, the same while every committed answer is",
+	},
+	{
+		rule: "held.can names only granted ticks, no prototype's (page audit M3)",
+		file: "src/api/v1/web/access.ts",
+		find: "const can: Record<string, Owned> = Object.create(null);",
+		replace: "const can: Record<string, Owned> = {};",
+		tests: ["test/access.test.ts"],
+		fails: "toString not granted",
+	},
+	{
+		rule: "a read set is its names once each, in order (page audit M3)",
+		file: "src/api/v1/web/access.ts",
+		find: "const names = [...new Set(read)].sort();",
+		replace: "const names = [...read];",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "one set, any order",
+	},
+	{
+		rule: "a read set's key names each member length-prefixed (page audit M3)",
+		file: "src/api/v1/web/access.ts",
+		find: '.join("")',
+		replace: '.join("").replace(/\\d+:/g, "")',
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "no read set shares another's key",
+	},
+	{
+		rule: "a reference's Held of a read set goes with its last reader (page audit M3)",
+		file: "src/api/v1/web/access.ts",
+		find: "\t\t\tif (slot.readers === 0 && byRead?.get(readKey) === slot) byRead.delete(readKey);\n",
+		replace: "",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "one read set kept: the one read now",
+	},
+	{
+		rule: "a hold's readers count for its Held of their read set (page audit M3)",
+		file: "src/api/v1/web/held.ts",
+		find: "\t\t\t\t\t\treaderOf(source.ref, this.#readKey),\n",
+		replace: "",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "one read set kept: the one read now",
+	},
+	{
+		rule: "a contract declared linger: false is given back at the turn's end (page audit M3)",
+		file: "src/api/v1/web/held-store.ts",
+		find: "\t\tif (!lingers(entry.Type)) {\n",
+		replace: "\t\tif (false) {\n",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "the counted reference given back",
+	},
+	{
+		rule: "a linger: false reference taken again in the turn is kept (page audit M3)",
+		file: "src/api/v1/web/held-store.ts",
+		find: "\t\t\t\tif (entry.users === 0 && this.#current(entry) === entry) this.#release(entry);\n",
+		replace: "\t\t\t\tif (this.#current(entry) === entry) this.#release(entry);\n",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "the replayed mount kept the counted reference",
+	},
+	{
+		rule: "remote's linger: false declares the contract (page audit M3)",
+		file: "src/api/v1/shared/plugin.ts",
+		find: "\t\t\tif (options?.linger === false) neverLingers(contract);\n",
+		replace: "",
+		tests: ["test/held-hooks.test.tsx"],
+		fails: "the counted reference given back",
+	},
+	{
+		rule: "PluginTitles keeps each title by its plugin's folder (page audit M3)",
+		file: "src/things/page-registries.ts",
+		find: "byPath: new Map(table.map(({ plugin, value }) => [plugin as PluginPath, value])),",
+		replace: "byPath: new Map(table.map(({ value }) => [value.plugin as string as PluginPath, value])),",
+		tests: [HOOKS.page],
+		fails: "a plugin's title by its folder",
 	},
 	{
 		rule: "ERNDL-1271 moved-in: useErrorText says the message a failure carries",
@@ -981,8 +1118,8 @@ const PEOPLE_PAGES: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1273: a rename writes the name",
 		file: "src/things/people.ts",
-		find: "tx.put(this.#t.persons, { ...row, name });",
-		replace: "tx.put(this.#t.persons, row);",
+		find: "tx.update(this.#t.persons, { person }, { name });",
+		replace: "tx.update(this.#t.persons, { person }, { name: row.name });",
 		tests: ["test/things/person-object.test.ts"],
 	},
 	{
@@ -1009,7 +1146,7 @@ const PEOPLE_PAGES: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1273: Add member's picker offers persons only (in a browser)",
 		file: "plugins/things/party-picker.tsx",
-		find: '(parties === undefined || row.party.kind === "person") && ',
+		find: "row.party.kind === kind && ",
 		replace: "",
 		tests: ["plugins/things/test/group-view.test.ts"],
 	},
@@ -1633,8 +1770,8 @@ const MAKING_4A: readonly Mutation[] = [
 	{
 		rule: "the page host renders an app again only for its props",
 		file: "plugins/things/page-view.tsx",
-		find: "[View, focus, path, root, route]);",
-		replace: "[View, focus, path, root, route, Math.random()]);",
+		find: "[name, View, focus, path, root, route],",
+		replace: "[name, View, focus, path, root, route, Math.random()],",
 		tests: ["plugins/things/test/page-view.stand-ins.test.tsx"],
 		fails: "the frame's renders draw the app not",
 	},
@@ -1836,7 +1973,7 @@ const MAKING_4A: readonly Mutation[] = [
 		file: "plugins/things/add-thing.tsx",
 		find: "const blocked = make === undefined || action.pending || madeAlready;",
 		replace: "const blocked = make === undefined || madeAlready;",
-		tests: ["plugins/things/test/add-thing.test.ts"],
+		tests: ["plugins/things/test/make-sheet.stand-ins.test.tsx"],
 	},
 	// No rule for Make held after a make that succeeded (`madeAlready`): what it made opens in the same moment, the sheet
 	// going with it, so no test sees the gap.
@@ -2250,8 +2387,8 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/share-rows.tsx",
 		find: "editable && row.rowHere ? { workspace, thing: thing ?? NO_THING, party: row.partyKey } : undefined,",
 		replace: "editable ? { workspace, thing: thing ?? NO_THING, party: row.partyKey } : undefined,",
-		tests: ["plugins/things/test/share-menu.test.ts"],
-		fails: 'data-pick-option="inherit"',
+		tests: ["plugins/things/test/share-menu.stand-ins.test.tsx"],
+		fails: "Use inherited needs a row here",
 	},
 	{
 		rule: "ERNDL-1503 step 3: a row's shares is the World's per-thing Share decision",
@@ -2282,7 +2419,7 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/share-rows.tsx",
 		find: "const target = row.opens ? targetOf(row.party, workspace) : undefined;",
 		replace: "const target = targetOf(row.party, workspace);",
-		tests: ["plugins/things/test/share-names.test.ts"],
+		tests: ["plugins/things/test/share-names.stand-ins.test.tsx"],
 		fails: "a guest of one thing opens no page",
 	},
 	{
@@ -2290,8 +2427,8 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/share-rows.tsx",
 		find: 'const offered = row.party.kind === "agent" ? roles.agents : roles.people;',
 		replace: "const offered = roles.people;",
-		tests: ["plugins/things/test/share-names.test.ts"],
-		fails: "p4-test-agent-kit.operator",
+		tests: ["plugins/things/test/share-names.stand-ins.test.tsx"],
+		fails: "the agents' Operator offered",
 	},
 	{
 		rule: "ERNDL-1503 step 3: a phone's row is a 48 px target",
@@ -2312,10 +2449,10 @@ const SHARE: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1503 step 3: Add people says a session's agents outside it make it Private",
 		file: "plugins/things/add-people.tsx",
-		find: '{privacy === "stays" || picked === undefined ? null : (',
-		replace: "{true ? null : (",
-		tests: ["plugins/things/test/share-adding.test.ts"],
-		fails: "data-things-add-agent-private",
+		find: "{warns ? (",
+		replace: "{false ? (",
+		tests: ["plugins/things/test/share-adding.stand-ins.test.tsx"],
+		fails: "shows the session privacy notice",
 	},
 	{
 		rule: "ERNDL-1503 step 3: a link to one thing with a group previews what the group gives elsewhere",
@@ -2354,7 +2491,7 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/invite-dialog.tsx",
 		find: "const listed = useManagedThings(workspace);",
 		replace: "const listed = useThings(workspace);",
-		tests: ["plugins/things/test/share-invite-target.test.ts"],
+		tests: ["plugins/things/test/share-invite-target.stand-ins.test.tsx"],
 		fails: "the Share-only thing is its own target, by name",
 	},
 	{
@@ -2362,31 +2499,31 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/invite-dialog.tsx",
 		find: '? { kind: "thing", thing: chosen }\n\t\t: undefined;',
 		replace: '? { kind: "thing", thing: chosen }\n\t\t: PLACE;',
-		tests: ["plugins/things/test/share-invite-target.test.ts"],
+		tests: ["plugins/things/test/share-invite-target.stand-ins.test.tsx"],
 		fails: "the gone target holds the link and its preview",
 	},
 	{
 		rule: "ERNDL-1503 step 3: Add waits while the session's Private is unknown",
 		file: "plugins/things/add-people.tsx",
-		find: 'picked === undefined || people.kind !== "ready" || action.pending || privacy === "unknown"',
-		replace: 'picked === undefined || people.kind !== "ready" || action.pending',
-		tests: ["plugins/things/test/share-adding.test.ts"],
+		find: 'disabled={people.kind !== "ready" || privacyUnknown}',
+		replace: 'disabled={people.kind !== "ready"}',
+		tests: ["plugins/things/test/share-adding.stand-ins.test.tsx"],
 		fails: "unknown Private: warned, Add waits",
 	},
 	{
 		rule: "ERNDL-1503 step 3: the sheet warns while the session's Private is unknown",
 		file: "plugins/things/add-people.tsx",
-		find: 'if (held.kind === "loading") return children("unknown");',
-		replace: 'if (held.kind === "loading") return children("stays");',
-		tests: ["plugins/things/test/share-adding.test.ts"],
+		find: "{warns ? (",
+		replace: '{warns && privacy.kind !== "loading" ? (',
+		tests: ["plugins/things/test/share-adding.stand-ins.test.tsx"],
 		fails: "unknown Private: warned, Add waits",
 	},
 	{
 		rule: "ERNDL-1503 step 3: no Private warning for a session Private already",
 		file: "plugins/things/add-people.tsx",
-		find: 'if (info?.present === true && info.private) return children("stays");',
-		replace: "",
-		tests: ["plugins/things/test/share-adding.test.ts"],
+		find: "const warns = session !== undefined && !(info?.present === true && info.private);",
+		replace: "const warns = session !== undefined;",
+		tests: ["plugins/things/test/share-adding.stand-ins.test.tsx"],
 		fails: "no Private warning for a session Private already",
 	},
 	{
@@ -2402,7 +2539,7 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/invite-dialog.tsx",
 		find: "share === undefined || target === undefined ? undefined : { workspace, thing, role, group: group ?? NO_GROUP },",
 		replace: "share === undefined ? undefined : { workspace, thing, role, group: group ?? NO_GROUP },",
-		tests: ["plugins/things/test/share-invite-target.test.ts"],
+		tests: ["plugins/things/test/share-invite-target.stand-ins.test.tsx"],
 		fails: "previews asked: One's alone",
 	},
 	{
@@ -2410,15 +2547,15 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/share-rows.tsx",
 		find: "return <>{from === undefined ? role : `",
 		replace: "return <>{true ? role : `",
-		tests: ["plugins/things/test/share-menu.test.ts"],
-		fails: "Editor · from Global",
+		tests: ["plugins/things/test/share-menu.stand-ins.test.tsx"],
+		fails: "Owner · from Global",
 	},
 	{
 		rule: "ERNDL-1503 step 3: the invite sheet holds the agents' machines for a session (page audit: InviteAgents)",
 		file: "plugins/things/invite-dialog.tsx",
 		find: "share === undefined ? undefined : { workspace, agentsOn: MachineV1.name },",
 		replace: "undefined,",
-		tests: ["plugins/things/test/invite-machines.test.ts"],
+		tests: ["plugins/things/test/invite-machines.stand-ins.test.tsx"],
 		fails: "This session's agent works on: Box, This device",
 	},
 	{
@@ -2434,8 +2571,8 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/share-rows.tsx",
 		find: "const editable = share !== undefined && !row.owner;",
 		replace: "const editable = share !== undefined;",
-		tests: ["plugins/things/test/share-menu.test.ts"],
-		fails: "the owner's sheet has no Role pick",
+		tests: ["plugins/things/test/share-menu.stand-ins.test.tsx"],
+		fails: 'no [data-things-party-role="',
 	},
 	{
 		rule: "ERNDL-1503 step 3: Remove from here writes None",
@@ -2499,7 +2636,7 @@ const SHARE: readonly Mutation[] = [
 		file: "plugins/things/invite-dialog.tsx",
 		find: "row.shares && faces(row.kind).share",
 		replace: "row.shares",
-		tests: ["plugins/things/test/invite-sheet.test.ts"],
+		tests: ["plugins/things/test/invite-sheet.stand-ins.test.tsx"],
 		fails: "no invite to a configuration thing",
 	},
 	{
@@ -2990,7 +3127,7 @@ const AGENT_MAKE: readonly Mutation[] = [
 ];
 
 /** ERNDL-1547: the things plugin's extension for the agents (`agent-tools.ts`). */
-/** The agents' `open` (ERNDL-1314): its read check, its asker, and who gets its auto-open. */
+/** The agents' `open` (ERNDL-1314): its read check and its auto-open. */
 const OPEN: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1314: open refuses a thing the agents can't reach (nothing named)",
@@ -3008,25 +3145,11 @@ const OPEN: readonly Mutation[] = [
 		tests: ["plugins/harness/test/open-tool.test.ts"],
 	},
 	{
-		rule: "ERNDL-1314: open shows only to a person who started the turn",
-		file: "plugins/harness/open-tool.ts",
-		find: 'if (author?.kind !== "person")',
-		replace: "if (author === undefined)",
-		tests: ["plugins/harness/test/open-tool.test.ts"],
-	},
-	{
-		rule: "ERNDL-1314: the auto-open is the asker's alone",
-		file: "plugins/harness/open-shown.ts",
-		find: "|| reader !== asker) return;",
-		replace: ") return;",
-		tests: ["plugins/harness/test/open-shown.test.ts"],
-	},
-	{
-		rule: "ERNDL-1314: the auto-open never takes the focus",
-		file: "plugins/harness/open-shown.ts",
-		find: "side.open(thing, { focus: false });",
-		replace: "side.open(thing);",
-		tests: ["plugins/harness/test/open-shown.test.ts"],
+		rule: "ERNDL-1314: what the agents show opens without taking the focus",
+		file: "plugins/coding/shown-things.ts",
+		find: "side.open(value.thing, { focus: false })",
+		replace: "side.open(value.thing)",
+		tests: ["plugins/coding/test/open-area.stand-ins.test.tsx"],
 	},
 	{
 		rule: "ERNDL-1314: a running script's calls are told though the transcript never saw them run",
@@ -3063,13 +3186,6 @@ const OPEN: readonly Mutation[] = [
 		replace: "\t\tconst shown: readonly string[] = [];\n\t\tif (shown.length === 0) return;",
 		tests: ["plugins/transcript/test/rows.test.ts"],
 	},
-	{
-		rule: "ERNDL-1314: a steer within a turn doesn't take its author",
-		file: "plugins/transcript/rows.ts",
-		find: "\t\tif (!this.#atEdge) return;\n",
-		replace: "",
-		tests: ["plugins/transcript/test/rows.test.ts"],
-	},
 ];
 
 /** The agents' `rename`: the Rename tick, a thing living at the place, the stand-in naming yielding. */
@@ -3098,8 +3214,40 @@ const RENAME: readonly Mutation[] = [
 ];
 
 /** The agents' `remove`: never their own session's path, the Move tick, only a reachable thing living there. */
-/** Owners see and remove every person (ERNDL-1607): All people, its acts, Revoke's removal of a link's people. */
+/** All people, the owners' acts, enrollment, and Revoke's removal of a link's people. */
 const PEOPLE: readonly Mutation[] = [
+	{
+		rule: "removing a person clears their roster enrollments",
+		file: "src/things/cleanup.ts",
+		find: "\t\ttx.deleteWhere(t.enrollments, (r) => inArray(r.person, persons));\n",
+		replace: "",
+		tests: ["test/things/cleanup.test.ts"],
+		fails: "person cleanup clears every roster row naming that person",
+	},
+	{
+		rule: "restart clears memberships the roster plugin has not reverified",
+		file: "src/things/plugin-groups.ts",
+		find: "prefix(m.sourceKey, MEMBERS)",
+		replace: "eq(m.sourceKey, MEMBERS)",
+		tests: ["test/things/plugin-groups.test.ts"],
+		fails: "only locally managed memberships are active before reverification",
+	},
+	{
+		rule: "an owner cannot remove a plugin-managed person",
+		file: "src/things/people.ts",
+		find: "\n\trequireLocallyManaged(row.madeByKey);\n",
+		replace: "\n",
+		tests: ["plugins/radius/test/roster-sync.test.ts"],
+		fails: "Missing expected rejection",
+	},
+	{
+		rule: "an owner cannot promote a plugin-managed person",
+		file: "src/things/people.ts",
+		find: "if (owner && row.owner === 0) requireLocallyManaged(row.madeByKey);",
+		replace: "",
+		tests: ["plugins/radius/test/roster-sync.test.ts"],
+		fails: "Missing expected rejection",
+	},
 	{
 		rule: "the machine's owner stays an owner, the last owner too",
 		file: "src/things/people.ts",
@@ -3266,7 +3414,7 @@ const PEOPLE: readonly Mutation[] = [
 		file: "plugins/things/link-rows.tsx",
 		find: "{!remove || go.length === 0 ? null : (",
 		replace: "{true ? null : (",
-		tests: ["plugins/things/test/pi-overviews.test.ts"],
+		tests: ["plugins/things/test/pi-overviews.stand-ins.test.tsx"],
 		fails: "[data-things-revoke-goes]",
 	},
 	{
@@ -3274,7 +3422,7 @@ const PEOPLE: readonly Mutation[] = [
 		file: "plugins/things/person-manage.tsx",
 		find: "const manage = row.owner ? undefined : people;",
 		replace: "const manage = people;",
-		tests: ["plugins/things/test/pi-overviews.test.ts"],
+		tests: ["plugins/things/test/pi-overviews.stand-ins.test.tsx"],
 		fails: "an owner is not removed",
 	},
 	{
@@ -3282,7 +3430,7 @@ const PEOPLE: readonly Mutation[] = [
 		file: "plugins/things/person-manage.tsx",
 		find: "onChoose={removable ? () => setAsking(true) : undefined}",
 		replace: "onChoose={() => setAsking(true)}",
-		tests: ["plugins/things/test/pi-overviews.test.ts"],
+		tests: ["plugins/things/test/pi-overviews.stand-ins.test.tsx"],
 		fails: "an owner's roles remove nothing",
 	},
 	{
@@ -3318,18 +3466,21 @@ const PEOPLE: readonly Mutation[] = [
 	},
 ];
 
+/** The agents' `archive` and `restore` tools (`archive-tool.ts`, `parent-move.ts`). */
+const ARCHIVE_TOOL = "plugins/harness/test/archive-tool.test.ts";
+
 const REMOVE: readonly Mutation[] = [
 	{
 		rule: "remove never takes the agents' own session or a place above it",
-		file: "plugins/harness/remove-tool.ts",
-		find: '\tif (own?.kind === "ready" && own.path.some((row) => row.workspace === workspace)) throw ownPath();\n',
+		file: "plugins/harness/parent-move.ts",
+		find: '\tif (own?.kind === "ready" && own.path.some((row) => row.workspace === workspace)) throw ownPath(act);\n',
 		replace: "",
 		tests: ["plugins/harness/test/remove-tool.test.ts"],
 	},
 	{
 		rule: "remove needs the Move tick where the thing lives",
 		file: "plugins/harness/remove-tool.ts",
-		find: "\tif (move === undefined) throw mayNotRemove(thing);\n",
+		find: '\tif (move === undefined) throw mayNot("remove", thing);\n',
 		replace: "",
 		tests: ["plugins/harness/test/remove-tool.test.ts"],
 	},
@@ -3339,6 +3490,53 @@ const REMOVE: readonly Mutation[] = [
 		find: 'answer.placement !== "here" || ',
 		replace: "",
 		tests: ["plugins/harness/test/remove-tool.test.ts"],
+	},
+];
+
+const ARCHIVE: readonly Mutation[] = [
+	{
+		rule: "archive never takes the agents' own session or a place above it",
+		file: "plugins/harness/parent-move.ts",
+		find: '\tif (own?.kind === "ready" && own.path.some((row) => row.workspace === workspace)) throw ownPath(act);\n',
+		replace: "",
+		tests: [ARCHIVE_TOOL],
+		// Archiving its own session ends the script's worker: the script fails before the case's assertion.
+	},
+	{
+		rule: "archive and restore need Move in the workspace's parent",
+		file: "plugins/harness/parent-move.ts",
+		find: "\tif (move === undefined) throw mayNot(act, target);\n",
+		replace: "",
+		tests: [ARCHIVE_TOOL],
+		fails: "archiving without Move at the parent refused",
+	},
+	{
+		rule: "an archived workspace's place is found only where an archive list shows it",
+		file: "src/things/list-objects.ts",
+		find: "([found]) => (found.length === 0 ? DENIED : PRESENT)",
+		replace: "() => PRESENT",
+		tests: ["test/things/archived-lists.test.ts", ARCHIVE_TOOL],
+		fails: "an archived workspace's place only where an archive list shows it",
+	},
+];
+
+/** `RolePlaces` with `activity`: each row's made, touched and attention, live (`role-places.ts`). */
+const ROLE_PLACES_ACTIVITY: readonly Mutation[] = [
+	{
+		rule: "a RolePlaces row's activity is patched as its facts change",
+		file: "src/things/world.ts",
+		find: "if (view.lists(after!.workspace)) change(view).touched.add(after!.workspace);",
+		replace: "if (view.lists(after!.workspace)) continue;",
+		tests: ["test/things/role-places.test.ts"],
+		fails: "a row's facts patched",
+	},
+	{
+		rule: "a RolePlaces row carries activity only when asked",
+		file: "src/things/role-places.ts",
+		find: "\t\tif (!this.source.activity) return {};\n",
+		replace: "",
+		tests: ["test/things/role-places.test.ts"],
+		fails: "rows carry no activity unasked",
 	},
 ];
 
@@ -4299,18 +4497,26 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "the agents picker by name keeps only the names starting with the query (page audit)",
 		file: "src/things/picker.ts",
-		find: 'return prefix === "" || line.sort.startsWith(prefix) ? line : undefined;',
-		replace: "return line;",
+		find: 'if (prefix === "" || line.sort.startsWith(prefix)) return line;',
+		replace: "if (line !== undefined) return line;",
 		tests: [PICKER],
 		fails: "the names starting with s0",
 	},
 	{
 		rule: "a name searched matches only the agents the reader may name (page audit)",
 		file: "src/things/picker.ts",
-		find: "\tif (label.unnamed) return undefined;\n\treturn { ...shown, rank: 0, sort: line.sort };",
-		replace: "\treturn { ...shown, rank: 0, sort: line.sort };",
+		find: 'if (label.unnamed && (prefix !== "" || parent !== undefined)) return undefined;',
+		replace: "if (label.unnamed && parent !== undefined) return undefined;",
 		tests: [PICKER],
 		fails: "an unnamed agent matches no name",
+	},
+	{
+		rule: "a selected workspace offers only named sessions directly in it",
+		file: "src/things/picker.ts",
+		find: "if (parent !== undefined && line.parent !== parent) return undefined;",
+		replace: "",
+		tests: [PICKER],
+		fails: "only the selected workspace’s sessions",
 	},
 	{
 		rule: "the agents picker reads the agents' rows above the caller's places: they come down (page audit)",
@@ -4436,15 +4642,15 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "Add people waits for Share's list (page audit, M2b recheck 2)",
 		file: "plugins/things/add-people.tsx",
-		find: 'picked === undefined || people.kind !== "ready" || action.pending || privacy === "unknown"',
-		replace: 'picked === undefined || action.pending || privacy === "unknown"',
+		find: 'disabled={people.kind !== "ready" || privacyUnknown}',
+		replace: "disabled={privacyUnknown}",
 		tests: [SHARE_WRITES],
 		fails: "Add waits for Share's list",
 	},
 	{
 		rule: "Add people says why Share's list is not there (page audit, M2b recheck 2)",
 		file: "plugins/things/add-people.tsx",
-		find: "\t\t\t\t\t\t\t\t<HoldError hold={people} />\n",
+		find: "<HoldError hold={people} />",
 		replace: "",
 		tests: [SHARE_WRITES],
 		// The wait for the words never passes: its source line names them.
@@ -4584,9 +4790,9 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "the agents list's patch function keeps none of its computation (page audit, M2b recheck 3)",
 		file: "src/things/picker.ts",
-		find: "\treturn { rows, rowOf: listedRowOf(r, who, prefix, new Set(rows.map(({ partyKey: key }) => key))) };",
+		find: "\treturn { rows, rowOf: listedRowOf(r, who, filter, new Set(rows.map(({ partyKey }) => partyKey))) };",
 		replace:
-			"\tconst kept = agentGrants(r, r.rules.offering(who).roots, prefix, () => {});\n\treturn { rows, rowOf: (key) => (kept.grants.size < 0 ? undefined : listedRowOf(r, who, prefix, new Set(rows.map(({ partyKey: k }) => k)))(key)) };",
+			"\treturn { rows, rowOf: (key) => (grants.size < 0 ? undefined : listedRowOf(r, who, filter, new Set(rows.map(({ partyKey }) => partyKey)))(key)) };",
 		tests: [PICKER],
 		fails: "the old team lines kept by the empty picker",
 	},
@@ -4626,20 +4832,18 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "the stand-in agents picker searches each workspace apart (page audit, M2b recheck)",
 		file: "src/api/v1/testing/page/people-objects.ts",
-		find: "const source = self.get(AgentRows, { workspace: params.workspace, screen: params.screen });",
-		replace:
-			'const source = self.get(AgentRows, { workspace: "" as typeof params.workspace, screen: params.screen });',
+		find: "const source = self.get(AgentRows, params);",
+		replace: 'const source = self.get(AgentRows, { ...params, workspace: "" as typeof params.workspace });',
 		tests: ["test/stand-in-people.test.tsx"],
 		fails: 'await shows("AlphaBravo");',
 	},
 	{
 		rule: "the agents picker says why its list is not available (page audit, M2b recheck)",
-		file: "plugins/things/party-picker.tsx",
-		find: '\tif (hold.kind !== "ready") return <HoldError hold={hold} />;\n',
-		replace:
-			'\tif (hold.kind === "failed") return <HoldError hold={hold} />;\n\tif (hold.kind !== "ready") return null;\n',
+		file: "plugins/things/recipient-picker.tsx",
+		find: "<HoldError hold={agents} />",
+		replace: "null",
 		tests: [READ_STATES],
-		fails: "the agents picker refused, in words",
+		fails: "the agents read failed, in words",
 	},
 	{
 		rule: "a move's read drops an aborted read's offers (page audit)",
@@ -5150,6 +5354,22 @@ const MUTATIONS: readonly Mutation[] = [
 		tests: ["test/things/picker.test.ts", "test/things/group-object.test.ts", "test/things/workspace-object.test.ts"],
 	},
 	{
+		rule: "registry changes re-offer roster groups without waiting for group rows to change",
+		file: "src/things/store.ts",
+		find: "self.on(groupSources, () => world?.groupSourcesChanged());",
+		replace: "",
+		tests: ["test/things/roster-grants.test.ts"],
+		fails: "first Admins offered",
+	},
+	{
+		rule: "a stale roster group cannot receive a fresh grant",
+		file: "src/things/store.ts",
+		find: "rosterGrantRefusal(asks.reads, { at: thing ?? workspace, party, role }, verifiedGroupSource);",
+		replace: "",
+		tests: ["test/things/roster-grants.test.ts"],
+		fails: "Missing expected rejection",
+	},
+	{
 		rule: "the link check judges a link by the token it carries, whichever attempt authenticated it",
 		file: "plugins/sign-in/sign-ins.ts",
 		find: "byUrlToken.get(request) : idOf(requestToken(request));",
@@ -5282,8 +5502,8 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1793: run refuses a second call while one is out (busy)",
 		file: "src/api/v1/web/action.ts",
-		find: "out.current?.has(seq) === true ? Promise.resolve(BUSY) : settle(call),",
-		replace: "settle(call),",
+		find: "if (out.current?.has(seq) !== true) return settle(call);",
+		replace: "return settle(call);",
 		tests: ["test/action.test.tsx"],
 		fails: "a second call while one is out is busy",
 	},
@@ -7010,9 +7230,31 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1476: a workspace's address holds its Workspace beside Locate (in a browser)",
 		file: "src/things/page-view.ts",
-		find: "useCarriedHeld(Workspace, own ? { workspace: target.workspace } : undefined, askedRead ?? NO_READ);",
+		find: "useCarriedHeld(Workspace, place === undefined ? undefined : { workspace: place }, askedRead ?? NO_READ);",
 		replace: "",
 		tests: ["test/open-request-waves.test.ts"],
+	},
+	{
+		rule: "a thing's address holds its workspace with the first holds, for its view's commands (in a browser)",
+		file: "src/things/page-view.ts",
+		find: "const place = target !== undefined && !rejected && !appDraws(route) ? target.workspace : undefined;",
+		replace:
+			'const place = target?.kind === "workspace" && !rejected && !appDraws(route) ? target.workspace : undefined;',
+		tests: ["test/open-request-waves.test.ts"],
+	},
+	{
+		rule: 'the World files a things list of `""` at Pi\'s id',
+		file: "src/things/world.ts",
+		find: 'piWide || source.list === "things" ? { ...source, workspace: this.#resolved(source.workspace) } : source;',
+		replace: "piWide ? { ...source, workspace: this.#resolved(source.workspace) } : source;",
+		tests: ["test/things/list-objects.test.ts"],
+	},
+	{
+		rule: 'a things list of `""` admits one present in Pi',
+		file: "src/things/list-objects.ts",
+		find: "{ admit: admitPresentAtHeld }",
+		replace: "{ admit: admitPresent }",
+		tests: ["test/things/list-objects.test.ts"],
 	},
 	{
 		rule: "ERNDL-1476: the group page's hold names its members",
@@ -7077,16 +7319,16 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "an address's workspace view's read set goes with the workspace's first hold",
 		file: "src/things/page-view.ts",
-		find: "useCarriedHeld(Workspace, own ? { workspace: target.workspace } : undefined, askedRead ?? NO_READ);",
-		replace: "useCarriedHeld(Workspace, own ? { workspace: target.workspace } : undefined, NO_READ);",
+		find: "useCarriedHeld(Workspace, place === undefined ? undefined : { workspace: place }, askedRead ?? NO_READ);",
+		replace: "useCarriedHeld(Workspace, place === undefined ? undefined : { workspace: place }, NO_READ);",
 		tests: ["test/things/views.test.tsx"],
 		fails: "its children came with the hold",
 	},
 	{
 		rule: "a carrier's answers watch no member: a view member's change renders not the page's decision",
 		file: "src/api/v1/web/held.ts",
-		find: 'const watched = who.kind === "carrier" ? NO_MEMBERS : read;',
-		replace: "const watched = read;",
+		find: 'const watched = who.kind === "carrier" ? NO_MEMBERS : names;',
+		replace: "const watched = names;",
 		tests: ["test/things/views.test.tsx"],
 		fails: "the page's decision renders not for a child",
 	},
@@ -7374,6 +7616,8 @@ const MUTATIONS: readonly Mutation[] = [
 	...OPEN,
 	...RENAME,
 	...REMOVE,
+	...ARCHIVE,
+	...ROLE_PLACES_ACTIVITY,
 	...PEOPLE,
 	{
 		rule: "the where line shown last stays on a cold worker (kv-audit F3)",

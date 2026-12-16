@@ -1,40 +1,56 @@
 // p4's test runner (`npm test`, `npm run test:page`; testing.md "Running the suite"): every test file of apps/p4 in
 // processes of their own, as many at once as the machine takes, planned by `test-plan.ts` from the recorded timings
-// (`test/timings.json`): longest first, a long file split into shards by its cases' names, the slow cases in a lane of
+// (`test/timings.json`): longest first, the slow cases in a lane of
 // their own from the start, the page stand-ins grouped a few files per process, the heavy end-to-end files a few at
 // once. With browser tests asked for (P4_BROWSER_TESTS=1
 // and CHROMIUM_BIN) the files that have them run in a pool of their own after the others, fewer at once; without, they
 // run with the rest and their browser cases skip. The stand-ins' groups run beside the files.
 //
 //   node scripts/test.ts [files...] [--page | --no-page] [--ungrouped] [--serial] [--concurrency <n>]
-//     [--browser-concurrency <n>] [--heavy-concurrency <n>] [--groups <n>] [--split-above <seconds>] [--no-split]
+//     [--browser-concurrency <n>] [--heavy-concurrency <n>] [--groups <n>]
 //     [--file-timeout <seconds>] [--logs <dir>] [--timings <file>] [--record] [--changed [--range <a..b>]]
+//     [--name <pattern>]... [--node-arg <arg>]...
 //
 // - files: only these (paths relative to apps/p4; a `.tsx` one is a stand-in file); default every test file.
+// - --name: only the cases whose name matches one of the patterns (Node's `--test-name-pattern`, a regular expression),
+//   each file whole in one process: Node runs a case matching any name pattern, so a slow lane's pattern would widen
+//   the selection. Not with --record: the files' times would be the chosen cases'.
+// - --node-arg: an argument for Node in every test process, before the test's own (`--node-arg=--import=<hook>`,
+//   `--node-arg=--cpu-prof`); repeat it for several.
 // - --page: the stand-ins only (`npm run test:page`); --no-page: the `.test.ts` files only.
 // - --ungrouped: each stand-in file in a process of its own (it catches a file that leaves state behind for the next
-//   one in its group); --serial: one process at a time, each file whole, nothing grouped, split or moved to the slow
-//   lane.
+//   one in its group); --serial: one process at a time, each file whole, nothing grouped or moved to the slow lane.
 // - --concurrency (or P4_TEST_CONCURRENCY), --browser-concurrency, --heavy-concurrency, --groups: override the counts
 //   `concurrencyFor` picks from this machine's CPUs (as this process may use them) and memory.
-// - --split-above: split a file recorded longer than this (default 60 s); --no-split: never.
 // - --changed (with browser tests asked for): run the browser files the change needs (`test-changes.ts`): every one
 //   when it changes the base, Chord, Durable, shared test code or p4's dependencies, else those of the plugins it
 //   changes and their importers; a browser file left out still runs its other cases. The change: --range <a..b>, else
 //   the merge base with origin/main to the working tree. It prints which browser files run and why.
 // - --record: write this run's timings of the files that passed back into the timings file (`npm run test:timings`
-//   records a whole run; commit the file).
+//   records a whole run). The file is this checkout's own (gitignored): without it every file counts as unknown.
 //
 // Every process gets a hard limit (--file-timeout, default 1800 s: a hang outside any case, where Node's
 // --test-timeout does not reach, such as a stuck exit) and runs in a process group of its own (not on Windows), stopped
 // with everything it started at the limit or when this runner gets SIGINT or SIGTERM. Each job's output goes to
 // <logs>/<job>.log (default a new temporary folder); stdout gets one line per job as it ends, then the failed jobs'
 // logs (indented) and the totals as Node's spec reporter prints them (ℹ tests, pass, fail, cancelled, todo). Exit 1
-// if any job failed.
+// if any job failed. Every job shares the run's facet build cache (`P4_FACET_CACHE`: a new folder removed when the
+// runner exits, however it ends but a SIGKILL; one the caller named is used as it is and kept), so the checkout's plugin
+// facets are built once a run.
 
 import { type ChildProcess, spawn } from "node:child_process";
-import { globSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { availableParallelism, tmpdir, totalmem } from "node:os";
+import {
+	globSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	renameSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import { availableParallelism, homedir, tmpdir, totalmem } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -46,19 +62,17 @@ import {
 	fileJobs,
 	groupJobs,
 	hasSlowCases,
+	isHeavy,
 	type Job,
-	mergeParts,
-	PARTS_FROM,
-	type Parts,
-	partsOf,
 	slowJobs,
 	type Timings,
 } from "./test-plan.ts";
 
 const P4 = fileURLToPath(new URL("..", import.meta.url));
 const TIMINGS = join(P4, "test", "timings.json");
+const A_DAY_MS = 24 * 60 * 60 * 1000;
 
-// Node's on-disk compile cache for every process the run starts (test files, their workers and children): a test
+// Node's on-disk compile cache for the test processes (session workers have their own, below): a test
 // process loads about 5,000 source files, and warm it starts in about half the time. Kept under the repository's
 // node_modules unless the environment names one.
 process.env.NODE_COMPILE_CACHE ??= join(P4, "..", "..", "node_modules", ".cache", "node-compile");
@@ -74,16 +88,24 @@ const { values, positionals } = parseArgs({
 		"browser-concurrency": { type: "string" },
 		"heavy-concurrency": { type: "string" },
 		groups: { type: "string" },
-		"split-above": { type: "string", default: "60" },
-		"no-split": { type: "boolean", default: false },
 		"file-timeout": { type: "string", default: "1800" },
 		logs: { type: "string" },
 		timings: { type: "string", default: TIMINGS },
 		record: { type: "boolean", default: false },
 		changed: { type: "boolean", default: false },
 		range: { type: "string" },
+		name: { type: "string", multiple: true, default: [] },
+		"node-arg": { type: "string", multiple: true, default: [] },
 	},
 });
+
+if (values.record && values.name.length > 0) {
+	console.error("p4 tests: --record times whole files, not the cases --name chooses");
+	process.exit(2);
+}
+
+/** What every test process gets before its job's own arguments: the caller's Node arguments and name patterns. */
+const CALLER_ARGS = [...values["node-arg"], ...values.name.map((name) => `--test-name-pattern=${name}`)];
 
 /** The Node arguments of every test process, before a job's own and its files. */
 const NODE_TEST = [
@@ -100,42 +122,68 @@ const PAGE_REGISTER = ["--import", "@earendil-works/p4/v1/testing/page"];
 
 const timings: Timings = readTimings(values.timings);
 const concurrency = pickConcurrency();
-const splitAbove = values["no-split"] || values.serial ? Number.POSITIVE_INFINITY : Number(values["split-above"]);
 const fileTimeoutMs = Number(values["file-timeout"]) * 1000;
 const logs = values.logs ?? mkdtempSync(join(tmpdir(), "p4-test-"));
 mkdirSync(logs, { recursive: true });
 
-const { files, browserFiles, pageFiles, slowFiles } = selectFiles();
+const { files, browserFiles, pageFiles, slowFiles, heavyFiles } = selectFiles();
+const heavyTests = new Set(heavyFiles);
 const browserTests = process.env.P4_BROWSER_TESTS === "1" && process.env.CHROMIUM_BIN !== undefined;
-// The serial run runs each file whole, its slow cases with the rest.
-const slow = new Set(values.serial ? [] : slowFiles);
+// The serial run and a run of cases by name run each file whole, its slow cases with the rest.
+const slow = new Set(values.serial || values.name.length > 0 ? [] : slowFiles);
 const browserRun = browserTests ? selectBrowserFiles() : [];
 const leftOut = browserFiles.filter((file) => !browserRun.includes(file));
 const filePool = [
-	...fileJobs(browserTests ? files : [...files, ...browserFiles], timings, splitAbove, slow),
+	...fileJobs(browserTests ? files : [...files, ...browserFiles], timings, slow, heavyTests),
 	// A browser file left out still runs its other cases, its browser cases skipped as without browser tests.
-	...fileJobs(browserTests ? leftOut : [], timings, splitAbove, slow).map((job) => ({
+	...fileJobs(browserTests ? leftOut : [], timings, slow, heavyTests).map((job) => ({
 		...job,
 		withoutBrowser: true as const,
 	})),
 ].sort((a, b) => (b.seconds ?? Number.POSITIVE_INFINITY) - (a.seconds ?? Number.POSITIVE_INFINITY));
-const browserJobs = fileJobs(browserRun, timings, splitAbove, slow);
+const browserJobs = fileJobs(browserRun, timings, slow, heavyTests);
 const slowPool = slowJobs([...slow], timings);
-/** How many jobs each file runs as when it is more than one (shards, its slow cases): recorded once all passed. */
-const shardCounts = new Map<string, number>();
+/** How many jobs a file runs as when it is more than one (its slow cases and the rest): recorded once all passed. */
+const partCounts = new Map<string, number>();
 for (const job of [...filePool, ...browserJobs, ...slowPool]) {
-	if (job.shardOf !== undefined) shardCounts.set(job.shardOf, (shardCounts.get(job.shardOf) ?? 0) + 1);
+	if (job.partOf !== undefined) partCounts.set(job.partOf, (partCounts.get(job.partOf) ?? 0) + 1);
 }
 const pagePool =
-	values.ungrouped || values.serial
-		? fileJobs(pageFiles, timings, Number.POSITIVE_INFINITY)
-		: groupJobs(pageFiles, timings, concurrency.groups);
+	values.ungrouped || values.serial ? fileJobs(pageFiles, timings) : groupJobs(pageFiles, timings, concurrency.groups);
 
 console.log(
 	`p4 tests: ${files.length + browserFiles.length} files (${slow.size} with slow cases), ${pageFiles.length} stand-in files; ` +
 		`${concurrency.files} at once (browser ${concurrency.browser}, heavy ${concurrency.heavy}, stand-in groups ` +
 		`${values.ungrouped || values.serial ? "none" : concurrency.groups}); logs in ${logs}`,
 );
+
+// The run's facet build cache (`P4_FACET_CACHE`, `src/api/v1/testing/facet-cache.ts`): a directory every job shares,
+// made for this run and removed when this process exits however it ends (its end, a stop, an error it did not catch;
+// not a SIGKILL), so no kept facet outlives the run; one the caller named is used as it is and left to the caller.
+if (process.env.P4_FACET_CACHE === undefined) {
+	const facetCache = mkdtempSync(join(tmpdir(), "p4-facet-cache-"));
+	process.env.P4_FACET_CACHE = facetCache;
+	process.on("exit", () => rmSync(facetCache, { recursive: true, force: true }));
+}
+
+// The tests' temporary folder (`TMPDIR`, `TEMP`, `TMP` of every process the run starts): a folder of this run's own in
+// the user's cache folder, removed when this process exits (as the facet cache), leftovers of runs killed hard removed
+// after a day. A system temporary folder holds whatever every program left there (35,000 entries on one machine), and
+// esbuild lists every ancestor folder of a file it bundles in full, once per build: a server building a test's copy of
+// the plugins under it spent a second or more per plugin reading it, against 30-100 ms elsewhere.
+const testsTemp = join(userCacheFolder(), "p4-tests");
+mkdirSync(testsTemp, { recursive: true });
+for (const entry of readdirSync(testsTemp)) {
+	const path = join(testsTemp, entry);
+	if (Date.now() - statSync(path).mtimeMs > A_DAY_MS) rmSync(path, { recursive: true, force: true });
+}
+const runTemp = mkdtempSync(join(testsTemp, "run-"));
+for (const name of ["TMPDIR", "TEMP", "TMP"]) process.env[name] = runTemp;
+process.on("exit", () => rmSync(runTemp, { recursive: true, force: true }));
+// Session workers start with a Pi's own compile cache. A test may share just that cache across its fresh servers
+// (`warmWorkers` in test/worker-cache.ts). A nested run, too, gets its own, removed with its temporary folder.
+process.env.P4_TEST_WORKER_CACHE = join(runTemp, "worker-cache");
+mkdirSync(process.env.P4_TEST_WORKER_CACHE, { mode: 0o700 });
 
 const running = new Set<ChildProcess>();
 const stopAll = (): void => {
@@ -148,7 +196,7 @@ process.on("SIGTERM", stopAll);
 const totals = { tests: 0, pass: 0, fail: 0, cancelled: 0, todo: 0 };
 const failed: Job[] = [];
 const recorded: Record<string, FileTiming> = {};
-const shardResults = new Map<string, { seconds: number; parts: Parts }[]>();
+const partSeconds = new Map<string, number[]>();
 
 // The slow cases and the stand-ins' groups beside the files from the start; the browser files after the others, fewer
 // at once. The slow cases wait out real bounds, idle: all of them at once (no more than the files' count).
@@ -198,7 +246,13 @@ function pickConcurrency(): Concurrency {
 }
 
 /** The files to run: the ones named, else every test file; the browser files apart, the stand-ins apart. */
-function selectFiles(): { files: string[]; browserFiles: string[]; pageFiles: string[]; slowFiles: string[] } {
+function selectFiles(): {
+	files: string[];
+	browserFiles: string[];
+	pageFiles: string[];
+	slowFiles: string[];
+	heavyFiles: string[];
+} {
 	const named = positionals.map((file) => (file.endsWith(".tsx") && !file.startsWith("./") ? `./${file}` : file));
 	const all =
 		named.length > 0
@@ -206,7 +260,15 @@ function selectFiles(): { files: string[]; browserFiles: string[]; pageFiles: st
 			: [
 					...(values.page
 						? []
-						: globSync(["test/*.test.ts", "test/things/*.test.ts", "plugins/*/test/*.test.ts"], { cwd: P4 })),
+						: globSync(
+								[
+									"test/*.test.ts",
+									"test/things/*.test.ts",
+									"test/plugin-sources/*.test.ts",
+									"plugins/*/test/*.test.ts",
+								],
+								{ cwd: P4 },
+							)),
 					...(values["no-page"]
 						? []
 						: globSync(["test/*.test.tsx", "test/things/*.test.tsx", "plugins/*/test/*.test.tsx"], {
@@ -223,6 +285,7 @@ function selectFiles(): { files: string[]; browserFiles: string[]; pageFiles: st
 		browserFiles: ts.filter(browser),
 		pageFiles: pageFiles.sort(),
 		slowFiles: ts.filter((file) => hasSlowCases(source.get(file) ?? "")),
+		heavyFiles: ts.filter((file) => isHeavy(source.get(file) ?? "")),
 	};
 }
 
@@ -283,7 +346,7 @@ function runJob(job: Job, extra: readonly string[]): Promise<void> {
 	return new Promise((resolve) => {
 		const start = performance.now();
 		const { P4_BROWSER_TESTS: _, ...withoutBrowser } = process.env;
-		const child = spawn(process.execPath, [...NODE_TEST, ...extra, ...job.args, ...job.files], {
+		const child = spawn(process.execPath, [...NODE_TEST, ...CALLER_ARGS, ...extra, ...job.args, ...job.files], {
 			cwd: P4,
 			env: job.withoutBrowser === true ? withoutBrowser : process.env,
 			stdio: ["ignore", "pipe", "pipe"],
@@ -299,6 +362,10 @@ function runJob(job: Job, extra: readonly string[]): Promise<void> {
 		const chunks: Buffer[] = [];
 		child.stdout?.on("data", (chunk: Buffer) => chunks.push(chunk));
 		child.stderr?.on("data", (chunk: Buffer) => chunks.push(chunk));
+		// A process that could not start (its `close` follows, with a code that fails the job) says why in its log.
+		child.on("error", (error) =>
+			chunks.push(Buffer.from(`✖ p4 tests: the job's process failed: ${error.message}\n`)),
+		);
 		child.on("close", (code, exitSignal) => {
 			clearTimeout(term);
 			clearTimeout(kill);
@@ -309,7 +376,7 @@ function runJob(job: Job, extra: readonly string[]): Promise<void> {
 			writeFileSync(logOf(job), output);
 			count(output);
 			const ok = code === 0 && !timedOut;
-			if (ok) note(job, seconds, output);
+			if (ok) note(job, seconds);
 			else failed.push(job);
 			const why = ok ? "" : `, exit ${code ?? exitSignal}${timedOut ? ", timed out" : ""}`;
 			console.log(`${ok ? "✔" : "✖"} ${job.name} (${seconds.toFixed(1)} s${why})`);
@@ -331,32 +398,20 @@ function count(output: string): void {
 }
 
 /**
- * Keeps a passed job's timing for --record: a file's seconds and parts; a shard's until every shard of its file passed
- * (then the file's parts are theirs merged, its seconds their sum). A group's files are not timed one by one.
+ * Keeps a passed job's timing for --record: a file's seconds; a file run as its slow cases and the rest, their sum once
+ * both passed. A group's files are not timed one by one.
  */
-function note(job: Job, seconds: number, output: string): void {
+function note(job: Job, seconds: number): void {
 	if (job.files.length !== 1) return;
 	const file = job.files[0];
-	const heavy = timings[file]?.heavy;
-	const timing = (total: number, parts: Parts): FileTiming => ({
-		seconds: Math.round(total * 10) / 10,
-		...(heavy === undefined ? {} : { heavy }),
-		...(total < PARTS_FROM || Object.keys(parts).length === 0 ? {} : { parts }),
-	});
-	if (job.shardOf === undefined) {
-		recorded[file] = timing(seconds, partsOf(output));
+	if (job.partOf === undefined) {
+		recorded[file] = { seconds: Math.round(seconds * 10) / 10 };
 		return;
 	}
-	const done = [...(shardResults.get(file) ?? []), { seconds, parts: partsOf(output) }];
-	shardResults.set(file, done);
-	if (done.length !== shardCounts.get(file)) return;
-	// The file's seconds are its cases' (its parts' sum), not its shards' processes': each shard starts a process and runs
-	// the file's hooks again, and a sum of those would grow the file's estimate, and so its shards, run after run.
-	const parts = mergeParts(done.map((each) => each.parts));
-	recorded[file] = timing(
-		Object.values(parts).reduce((sum, part) => sum + part.seconds, 0),
-		parts,
-	);
+	const done = [...(partSeconds.get(file) ?? []), seconds];
+	partSeconds.set(file, done);
+	if (done.length !== partCounts.get(file)) return;
+	recorded[file] = { seconds: Math.round(done.reduce((sum, each) => sum + each, 0) * 10) / 10 };
 }
 
 /** Writes the recorded timings into the file at `path`, over what it had for those files, sorted by path. */
@@ -381,4 +436,11 @@ function signal(child: ChildProcess, name: NodeJS.Signals): void {
 	} catch {
 		// It ended already.
 	}
+}
+
+/** The user's cache folder: %LOCALAPPDATA% on Windows, ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache elsewhere. */
+function userCacheFolder(): string {
+	if (process.platform === "win32") return process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
+	if (process.platform === "darwin") return join(homedir(), "Library", "Caches");
+	return process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache");
 }
