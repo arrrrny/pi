@@ -69,7 +69,10 @@ impl Request {
             Value::Null => DEFAULT_TIMEOUT,
             value => value
                 .as_f64()
-                .filter(|ms| ms.is_finite() && *ms > 0.0)
+                // Milliseconds are the unit: a value a u64 of them cannot name is out of range on
+                // every platform, not only on the ones whose clock (i64 seconds on Unix, u64 on
+                // Windows) cannot hold it.
+                .filter(|ms| ms.is_finite() && *ms > 0.0 && *ms <= u64::MAX as f64)
                 .and_then(|ms| Duration::try_from_secs_f64(ms / 1000.0).ok())
                 .ok_or_else(|| invalid("timeoutMs must be a positive number in range"))?,
         };

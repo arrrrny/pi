@@ -56,7 +56,8 @@ Over SSH the client knows the path it deployed to; on a Radius machine the agent
 - `timeoutMs` is one deadline for everything up to the final response head: the wait for the name, the connect, the
   proxy's tunnel, the TLS handshake, sending the request, and the head with any interim responses before it (default
   30 000). A head that drips in, or interim responses without end, end at the deadline too, with `ETIMEDOUT`. A value
-  that is not a positive number, or too large for the system's clock, is `EINVAL`. The body has no limit of its own.
+  that is not a positive number, more milliseconds than a 64-bit integer holds, or too large for the system's clock,
+  is `EINVAL`. The body has no limit of its own.
   Cancelling the request (type 5) aborts it at any point with `aborted`, closing its socket, also while the body
   arrives.
 - Redirects are not followed: a `3xx` is a response like any other.
