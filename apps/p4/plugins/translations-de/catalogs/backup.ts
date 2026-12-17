@@ -13,7 +13,6 @@ export const catalog = {
 	namespace: "pi.backup",
 	locale: "de",
 	messages: {
-		plugin: "Sicherung",
 		kindTitle: "Sicherung",
 		tickManage: "Verwalten",
 		enabled: "Dieses Pi sichern",
@@ -42,6 +41,10 @@ export const catalog = {
 		aSession: "Eine Sitzung",
 		noSession: "Diese Sitzung existiert nicht mehr.",
 		targetSuperseded: "Eine neuere Wahl, wohin Sicherungen gehen, wurde gespeichert.",
+		policyWaitsForTarget: "Wartet auf ein gültiges Ziel.",
+		policyNameOrganization: "Nenne die Organisation: Ein Radius-Ziel in einer Datei muss sagen, wessen Konto es ist.",
+		policyMachineByKey: 'Nenne den Rechner des Ordners per Schlüssel: { "thing": "<Art>:<Schlüssel>" }.',
+		policyTargetFailed: "Das Ziel ließ sich nicht öffnen.",
 		folder: "Ein Ordner",
 		radius: "Dein Radius-Konto",
 		useRadius: "In deinem Radius-Konto sichern",
