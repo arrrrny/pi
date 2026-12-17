@@ -5,7 +5,7 @@
 // language with no pick; clients and tokens are signed in as
 // the principal the test names (`client`, `token`), anything else is anonymous; `stop` keeps the data directory, runs
 // once and closes the server also when a client's close failed; `restart` starts on it again and hands it over;
-// `close` removes it; the roots of links it loads the tested plugins and the kept built-ins through are its own,
+// `close` removes it; it loads kept built-ins in place and the tested plugins through a root of links of its own,
 // removed at its stop, and a start that failed leaves none (a child process with a `TMPDIR` of its own: other test
 // files make such roots too); a `builtIn` copy is discovered again by each server, and its plugins build against its
 // own contracts (an edit of one marks the plugins that import it); a test process whose kept page base
@@ -17,8 +17,9 @@ import { execFile } from "node:child_process";
 import { access, appendFile, cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
-import { after, describe, it, mock } from "node:test";
+import { after, describe, it } from "node:test";
 import {
+	type Context,
 	BACKGROUND_CONTEXT as context,
 	LocaleChoice,
 	plugin as namesOf,
@@ -26,12 +27,13 @@ import {
 	str,
 	until,
 } from "@earendil-works/p4/v1";
-import { NotesKind } from "@earendil-works/p4/v1/notes";
+import { DocumentKind } from "@earendil-works/p4/v1/markdown-documents";
 import { ServerCommands, ServerRuntime, ThingKinds } from "@earendil-works/p4/v1/server";
 import { ids, testPlugin, testServer, within, workerScripts } from "@earendil-works/p4/v1/testing";
+import { INSTALLED_BASES } from "../src/base-code.ts";
 import { exchange, serverSocket } from "../src/local-socket.ts";
 import { Probe } from "./plugins/probe/contract.ts";
-import { AGENTS_PROBE, ANN, letIn, onlyBuiltIns, PROBE } from "./support.ts";
+import { AGENTS_PROBE, ANN, letIn, manifestOf, onlyBuiltIns, PROBE } from "./support.ts";
 import { collected } from "./until.ts";
 import { warmWorkers } from "./worker-cache.ts";
 
@@ -41,6 +43,12 @@ const Dir = namesOf("dir").local("dir", { version: 1, params: {}, members: { dir
 /** The plugin's facets: each serves `Dir` with its runtime's directory (the server's data directory, a worker's). */
 const PLUGIN = {
 	"package.json": JSON.stringify({ name: "dir", private: true, type: "module" }),
+	"plugin.json": JSON.stringify({
+		name: "dir",
+		version: "1.0.0",
+		title: "Dir",
+		description: "Its worker's directory.",
+	}),
 	"server.ts": [
 		'import { constant, defineFacet, plugin, str } from "@earendil-works/p4/v1";',
 		'import { ServerRuntime } from "@earendil-works/p4/v1/server";',
@@ -117,7 +125,7 @@ describe("testPlugin's directories", () => {
 
 /** Just two plugins for discovery: one to leave out, one to keep. */
 async function discoveryCopy(dir: string): Promise<void> {
-	for (const name of ["package.json", "chrome", "notes"]) {
+	for (const name of ["package.json", "chrome", "preferences"]) {
 		await cp(join("plugins", name), join(dir, name), {
 			recursive: true,
 			filter: (path) => !path.endsWith(`${sep}test`),
@@ -157,8 +165,11 @@ describe("testServer", () => {
 				await t.close(context);
 			}
 		};
-		assert.ok((await kinds({})).includes(NotesKind.name));
-		assert.ok(!(await kinds({ leaveOut: onlyBuiltIns("runner") })).includes(NotesKind.name));
+		assert.ok((await kinds({})).includes(DocumentKind.name));
+		assert.ok(
+			!(await kinds({ leaveOut: onlyBuiltIns("runner") })).includes(DocumentKind.name),
+			"the Markdown documents plugin was left out",
+		);
 		await assert.rejects(testServer({ leaveOut: ["chrom"] }, context), /leaveOut names no built-in plugin: chrom/);
 	});
 
@@ -175,10 +186,13 @@ describe("testServer", () => {
 
 	// Astra, ERNDL-1271 round 1, should 9: links relative to the temporary root, and any directory taken for a plugin.
 	it("leaves out of a root of its own (a relative path) as of the built-in one, and refuses a directory that is no plugin", async () => {
-		const relativeRoot = await testServer({ builtIn: "plugins", leaveOut: onlyBuiltIns("notes") }, context);
+		const relativeRoot = await testServer(
+			{ builtIn: "plugins", leaveOut: onlyBuiltIns("markdown-documents") },
+			context,
+		);
 		try {
 			const kinds = await relativeRoot.host.registry(ThingKinds, within("the things registry", context));
-			assert.ok(kinds.value.has(NotesKind.name));
+			assert.ok(kinds.value.has(DocumentKind.name));
 		} finally {
 			await relativeRoot.close(context);
 		}
@@ -189,18 +203,19 @@ describe("testServer", () => {
 			await assert.rejects(
 				testServer({ builtIn: copy, leaveOut: ["build-notes"] }, context),
 				/leaveOut names no built-in plugin: build-notes/,
+				"a directory with no plugin is refused",
 			);
 		} finally {
 			await rm(copy, { recursive: true, force: true });
 		}
 	});
 
-	it("leaves no root of links behind a closed server or a refused leaveOut", async () => {
+	it("selects built-ins without links and leaves no links after a close or a refused leaveOut", async () => {
 		const temp = await mkdtemp(join(tmpdir(), "p4-link-roots-"));
 		try {
 			const ended = await child("test/link-roots.ts", { TMPDIR: temp });
 			assert.equal(ended.code, 0, ended.stderr);
-			assert.deepEqual(JSON.parse(ended.stdout.trim().split("\n").at(-1)!), { left: [] });
+			assert.deepEqual(JSON.parse(ended.stdout.trim().split("\n").at(-1)!), { builtIn: [], left: [] });
 		} finally {
 			await rm(temp, { recursive: true, force: true });
 		}
@@ -325,22 +340,19 @@ describe("testServer", () => {
 		assert.equal(await exists(next.dataDir), false);
 	});
 
-	// ERNDL-1740: an apply over a minute under load told it still waited through `errors`, and every case ending with
-	// `errors` empty failed. The minute is the base's (`Applying`): the interval is mocked, ticked while the apply waits.
-	it("keeps an apply's note that it still waits in `waiting`, out of `errors`", async () => {
-		// The wait starts synchronously, before even an installed base's comparison answers. No base files change.
+	// Under load an apply can take over a minute. Reporting the wait through `errors` would fail every such case
+	// that checks for an empty error list, even when the apply succeeds.
+	it("keeps an apply's note that it still waits in `waiting`, out of `errors`", async ({ mock }) => {
 		const t = await testServer({ leaveOut: onlyBuiltIns(), bases: "installed" }, context);
 		try {
+			// Apply waits for its turn and reads the config first. Let the minute pass inside the comparison itself.
 			mock.timers.enable({ apis: ["setInterval"] });
-			let applied: Promise<unknown>;
-			try {
-				// `apply` reaches the base's apply path at once: its minute's interval is set before the bases' comparison.
-				applied = t.apply(context);
+			const compared = INSTALLED_BASES.compared;
+			mock.method(INSTALLED_BASES, "compared", (ctx: Context) => {
 				mock.timers.tick(60_000);
-			} finally {
-				mock.timers.reset();
-			}
-			await applied;
+				return compared(ctx);
+			});
+			await t.apply(context);
 			assert.equal(t.waiting.length, 1);
 			assert.match(t.waiting[0]!, /^an apply waits on comparing the bases since /);
 			assert.deepEqual(t.errors, []);
@@ -387,7 +399,9 @@ describe("workerScripts", () => {
 		after(() => rm(root, { recursive: true, force: true }));
 		await mkdir(join(root, "dir"));
 		for (const [name, text] of Object.entries(PLUGIN)) await writeFile(join(root, "dir", name), text);
-		await writeFile(join(root, "broken.worker.ts"), 'import "./missing.ts";\n');
+		await mkdir(join(root, "broken"));
+		await writeFile(join(root, "broken", "plugin.json"), manifestOf("broken"));
+		await writeFile(join(root, "broken", "worker.ts"), 'import "./missing.ts";\n');
 		const scripts = await workerScripts(root, context);
 		assert.deepEqual(
 			scripts.map(({ plugin, built }) => [plugin.name, built.kind]),
@@ -396,6 +410,15 @@ describe("workerScripts", () => {
 				["dir", "script"],
 			],
 		);
+	});
+
+	// Astra, final review of ERNDL-1838: a folder without a manifest was built here as a Pi never would.
+	it("judges its root as a test server's tested root: a folder the manifest's rules refuse rejects, naming it", async () => {
+		const root = await mkdtemp(join(tmpdir(), "p4-worker-scripts-refused-"));
+		after(() => rm(root, { recursive: true, force: true }));
+		await mkdir(join(root, "broken"));
+		await writeFile(join(root, "broken", "worker.ts"), "export default {};\n");
+		await assert.rejects(workerScripts(root, context), /broken .*plugin\.json/);
 	});
 
 	it("rejects a root discovery refuses, naming the problem", async () => {

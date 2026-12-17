@@ -55,7 +55,7 @@ export function conversationId(key: ConversationKey): ConversationId {
 
 /**
  * A conversation's tools allowlist (a subagent's, set by the main agent only): direct tool names (`read`, `bash`) and
- * code-mode namespaces (`pi__notes__notes`); `[]`: no tools but `subagent`, which every subagent keeps. `null` on a
+ * code-mode namespaces (`pi__markdown_documents__document`); `[]`: no tools but `subagent`, which every subagent keeps. `null` on a
  * setting: none of its own, everything the main agent has.
  */
 export const ToolsAllowlist = arr(str({ min: 1, max: 200 }));
@@ -89,14 +89,20 @@ export const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhig
 export const ThinkingLevel = oneOf(...THINKING_LEVELS);
 
 /**
- * A model choice: the model provider (its thing's id: a provider is registered under it), the model's id there, and
- * the thinking level.
+ * A model choice's fields (`ModelChoice`'s), bounds included: what another form of a choice builds on (a config file
+ * naming the provider by key keeps the provider's bound beside it).
  */
-export const ModelChoice = obj({
+export const MODEL_CHOICE_FIELDS = {
 	provider: str<ProviderId>({ max: 200 }),
 	model: str<ModelId>({ max: 200 }),
 	thinking: ThinkingLevel,
-});
+};
+
+/**
+ * A model choice: the model provider (its thing's id: a provider is registered under it), the model's id there, and
+ * the thinking level.
+ */
+export const ModelChoice = obj(MODEL_CHOICE_FIELDS);
 
 /** A model choice (see `ModelChoice`). */
 export type ModelChoice = Static<typeof ModelChoice>;

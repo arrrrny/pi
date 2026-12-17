@@ -24,8 +24,9 @@
 //   `concurrencyFor` picks from this machine's CPUs (as this process may use them) and memory.
 // - --changed (with browser tests asked for): run the browser files the change needs (`test-changes.ts`): every one
 //   when it changes the base, Chord, Durable, shared test code or p4's dependencies, else those of the plugins it
-//   changes and their importers; a browser file left out still runs its other cases. The change: --range <a..b>, else
-//   the merge base with origin/main to the working tree. It prints which browser files run and why.
+//   changes and their importers. The three hot-swap lanes run only for a change to hot swap. A browser file left out
+//   still runs its other cases. The change: --range <a..b>, else the merge base with origin/main to the working tree.
+//   It prints which browser files run and why.
 // - --record: write this run's timings of the files that passed back into the timings file (`npm run test:timings`
 //   records a whole run). The file is this checkout's own (gitignored): without it every file counts as unknown.
 //
@@ -40,20 +41,22 @@
 
 import { type ChildProcess, spawn } from "node:child_process";
 import {
+	appendFileSync,
+	closeSync,
 	globSync,
 	mkdirSync,
 	mkdtempSync,
-	readdirSync,
+	openSync,
 	readFileSync,
+	realpathSync,
 	renameSync,
 	rmSync,
-	statSync,
 	writeFileSync,
 } from "node:fs";
-import { availableParallelism, homedir, tmpdir, totalmem } from "node:os";
+import { availableParallelism, tmpdir, totalmem } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
+import { parseArgs, stripVTControlCharacters } from "node:util";
 import { browserSelection, changedFiles } from "./test-changes.ts";
 import {
 	type Concurrency,
@@ -64,13 +67,15 @@ import {
 	hasSlowCases,
 	isHeavy,
 	type Job,
+	STAND_IN_FILES,
 	slowJobs,
+	TEST_FILES,
 	type Timings,
 } from "./test-plan.ts";
+import { setTestTemp } from "./test-temp.ts";
 
 const P4 = fileURLToPath(new URL("..", import.meta.url));
 const TIMINGS = join(P4, "test", "timings.json");
-const A_DAY_MS = 24 * 60 * 60 * 1000;
 
 // Node's on-disk compile cache for the test processes (session workers have their own, below): a test
 // process loads about 5,000 source files, and warm it starts in about half the time. Kept under the repository's
@@ -107,11 +112,14 @@ if (values.record && values.name.length > 0) {
 /** What every test process gets before its job's own arguments: the caller's Node arguments and name patterns. */
 const CALLER_ARGS = [...values["node-arg"], ...values.name.map((name) => `--test-name-pattern=${name}`)];
 
-/** The Node arguments of every test process, before a job's own and its files. */
+/**
+ * Run a file directly: node:test runs it and the spec reporter in the same process. Only groups need `--test`,
+ * with `--test-isolation=none`. Otherwise Node starts another process and sends its events over a pipe: force exit
+ * can drop the last events before the reporter ever sees them, even with `--test-reporter-destination`.
+ */
 const NODE_TEST = [
 	"--conditions=source",
 	"--disable-warning=ExperimentalWarning",
-	"--test",
 	"--test-timeout=120000",
 	"--test-force-exit",
 	"--test-reporter=spec",
@@ -166,20 +174,7 @@ if (process.env.P4_FACET_CACHE === undefined) {
 	process.on("exit", () => rmSync(facetCache, { recursive: true, force: true }));
 }
 
-// The tests' temporary folder (`TMPDIR`, `TEMP`, `TMP` of every process the run starts): a folder of this run's own in
-// the user's cache folder, removed when this process exits (as the facet cache), leftovers of runs killed hard removed
-// after a day. A system temporary folder holds whatever every program left there (35,000 entries on one machine), and
-// esbuild lists every ancestor folder of a file it bundles in full, once per build: a server building a test's copy of
-// the plugins under it spent a second or more per plugin reading it, against 30-100 ms elsewhere.
-const testsTemp = join(userCacheFolder(), "p4-tests");
-mkdirSync(testsTemp, { recursive: true });
-for (const entry of readdirSync(testsTemp)) {
-	const path = join(testsTemp, entry);
-	if (Date.now() - statSync(path).mtimeMs > A_DAY_MS) rmSync(path, { recursive: true, force: true });
-}
-const runTemp = mkdtempSync(join(testsTemp, "run-"));
-for (const name of ["TMPDIR", "TEMP", "TMP"]) process.env[name] = runTemp;
-process.on("exit", () => rmSync(runTemp, { recursive: true, force: true }));
+const runTemp = setTestTemp();
 // Session workers start with a Pi's own compile cache. A test may share just that cache across its fresh servers
 // (`warmWorkers` in test/worker-cache.ts). A nested run, too, gets its own, removed with its temporary folder.
 process.env.P4_TEST_WORKER_CACHE = join(runTemp, "worker-cache");
@@ -220,7 +215,8 @@ for (const job of failed) {
 console.log("");
 for (const [name, value] of Object.entries(totals)) console.log(`ℹ ${name} ${value}`);
 console.log(`ℹ jobs failed ${failed.length}`);
-process.exit(failed.length === 0 ? 0 : 1);
+// Let stdout drain: a failed job's log can be larger than the pipe to the caller.
+process.exitCode = failed.length === 0 ? 0 : 1;
 
 /** The recorded timings at `path`; none when it is missing (every file then counts as unknown: first). */
 function readTimings(path: string): Timings {
@@ -258,20 +254,10 @@ function selectFiles(): {
 		named.length > 0
 			? named
 			: [
-					...(values.page
-						? []
-						: globSync(
-								[
-									"test/*.test.ts",
-									"test/things/*.test.ts",
-									"test/plugin-sources/*.test.ts",
-									"plugins/*/test/*.test.ts",
-								],
-								{ cwd: P4 },
-							)),
+					...(values.page ? [] : globSync([...TEST_FILES], { cwd: P4 })),
 					...(values["no-page"]
 						? []
-						: globSync(["test/*.test.tsx", "test/things/*.test.tsx", "plugins/*/test/*.test.tsx"], {
+						: globSync([...STAND_IN_FILES], {
 								cwd: P4,
 							}).map((file) => `./${file}`)),
 				];
@@ -302,16 +288,13 @@ function selectBrowserFiles(): string[] {
 			return undefined;
 		}
 	};
-	const selection = browserSelection(changedFiles(values.range), browserFiles, read);
-	if (selection.kind === "all") {
-		console.log(`p4 tests: every browser file (${browserFiles.length}): ${selection.why}`);
-		return browserFiles;
+	const { files, allExceptLanes } = browserSelection(changedFiles(values.range), browserFiles, read);
+	console.log(`p4 tests: ${files.size} of ${browserFiles.length} browser files:`);
+	if (allExceptLanes !== undefined) console.log(`  all ordinary browser files: ${allExceptLanes}`);
+	for (const [file, why] of files) {
+		if (why !== allExceptLanes) console.log(`  ${file}: ${why}`);
 	}
-	console.log(
-		`p4 tests: ${selection.files.size} of ${browserFiles.length} browser files, for the plugins the range changes:`,
-	);
-	for (const [file, why] of selection.files) console.log(`  ${file}: ${why}`);
-	return [...selection.files.keys()];
+	return [...files.keys()];
 }
 
 /**
@@ -345,13 +328,20 @@ async function runPool(jobs: readonly Job[], at: number, extra: readonly string[
 function runJob(job: Job, extra: readonly string[]): Promise<void> {
 	return new Promise((resolve) => {
 		const start = performance.now();
-		const { P4_BROWSER_TESTS: _, ...withoutBrowser } = process.env;
+		const env = { ...process.env };
+		if (job.withoutBrowser) delete env.P4_BROWSER_TESTS;
+		if (!job.args.includes("--test")) env.P4_TEST_ENTRY = realpathSync(join(P4, job.files[0]));
+		// Node writes stdout and stderr synchronously to a regular file. A pipe can still have writes queued
+		// when --test-force-exit ends the process, losing the end of the report.
+		const log = logOf(job);
+		const fd = openSync(log, "w");
 		const child = spawn(process.execPath, [...NODE_TEST, ...CALLER_ARGS, ...extra, ...job.args, ...job.files], {
 			cwd: P4,
-			env: job.withoutBrowser === true ? withoutBrowser : process.env,
-			stdio: ["ignore", "pipe", "pipe"],
+			env,
+			stdio: ["ignore", fd, fd],
 			detached: process.platform !== "win32",
 		});
+		closeSync(fd);
 		running.add(child);
 		let timedOut = false;
 		const term = setTimeout(() => {
@@ -359,23 +349,17 @@ function runJob(job: Job, extra: readonly string[]): Promise<void> {
 			signal(child, "SIGTERM");
 		}, fileTimeoutMs);
 		const kill = setTimeout(() => signal(child, "SIGKILL"), fileTimeoutMs + 10_000);
-		const chunks: Buffer[] = [];
-		child.stdout?.on("data", (chunk: Buffer) => chunks.push(chunk));
-		child.stderr?.on("data", (chunk: Buffer) => chunks.push(chunk));
 		// A process that could not start (its `close` follows, with a code that fails the job) says why in its log.
-		child.on("error", (error) =>
-			chunks.push(Buffer.from(`✖ p4 tests: the job's process failed: ${error.message}\n`)),
-		);
+		child.on("error", (error) => appendFileSync(log, `✖ p4 tests: the job's process failed: ${error.message}\n`));
 		child.on("close", (code, exitSignal) => {
 			clearTimeout(term);
 			clearTimeout(kill);
 			running.delete(child);
 			const seconds = (performance.now() - start) / 1000;
-			const stopped = timedOut ? `\n✖ p4 tests: the job ran past ${fileTimeoutMs / 1000} s and was stopped\n` : "";
-			const output = Buffer.concat(chunks).toString() + stopped;
-			writeFileSync(logOf(job), output);
-			count(output);
+			if (timedOut)
+				appendFileSync(log, `\n✖ p4 tests: the job ran past ${fileTimeoutMs / 1000} s and was stopped\n`);
 			const ok = code === 0 && !timedOut;
+			count(stripVTControlCharacters(readFileSync(log, "utf8")), ok ? "pass" : "fail");
 			if (ok) note(job, seconds);
 			else failed.push(job);
 			const why = ok ? "" : `, exit ${code ?? exitSignal}${timedOut ? ", timed out" : ""}`;
@@ -385,13 +369,13 @@ function runJob(job: Job, extra: readonly string[]): Promise<void> {
 	});
 }
 
-/** Adds the spec reporter's totals in `output` to the run's; output with none counts as one failed test. */
-function count(output: string): void {
+/** Adds the spec reporter's totals. Without a report (a file that exits itself), count the file as `node --test` does. */
+function count(output: string, result: "pass" | "fail"): void {
 	const read = (name: string): number =>
 		Number(output.match(new RegExp(`^ℹ ${name} (\\d+)$`, "m"))?.[1] ?? Number.NaN);
 	if (Number.isNaN(read("tests"))) {
 		totals.tests += 1;
-		totals.fail += 1;
+		totals[result] += 1;
 		return;
 	}
 	for (const name of Object.keys(totals) as (keyof typeof totals)[]) totals[name] += read(name);
@@ -436,11 +420,4 @@ function signal(child: ChildProcess, name: NodeJS.Signals): void {
 	} catch {
 		// It ended already.
 	}
-}
-
-/** The user's cache folder: %LOCALAPPDATA% on Windows, ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache elsewhere. */
-function userCacheFolder(): string {
-	if (process.platform === "win32") return process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
-	if (process.platform === "darwin") return join(homedir(), "Library", "Caches");
-	return process.env.XDG_CACHE_HOME ?? join(homedir(), ".cache");
 }
