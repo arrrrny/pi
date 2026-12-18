@@ -94,6 +94,22 @@ const MUTATIONS: readonly Mutation[] = [
 		tests: [`${C}/test/plugins-object.test.ts`],
 	},
 	{
+		rule: "ERNDL-1893: the agents' object binds on the base before the restart check (in a copy)",
+		file: `${C}/agent-plugins.ts`,
+		find: "started: constant(STARTED),",
+		replace: "started: constant(STARTED + runtime.value.failedStarts.length),",
+		tests: [`${C}/test/older-base.test.ts`],
+		fails: "the agents' object binds",
+	},
+	{
+		rule: "ERNDL-1893: a restart on the base before the restart check is refused, saying to restart with pi-roam restart (in a browser)",
+		file: `${C}/restart.ts`,
+		find: "if (ServerRuntime.version < CHECKED_BASE) {",
+		replace: "if (false) {",
+		tests: [`${C}/test/agent-e2e.test.ts`],
+		fails: "the restart refused, saying why",
+	},
+	{
 		rule: "a restart restarts a supervised server",
 		file: `${C}/restart.ts`,
 		find: "setImmediate(() => runtime.restart());",
@@ -183,8 +199,8 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1666: a switch's answer keeps a switched plugin whose folder is refused now, with that state",
 		file: "plugins/control/plugin-list.ts",
-		find: '??\n\t\tjudged.find(({ row }) => row.verdict.kind === "refused" && row.manifest?.name === name);',
-		replace: ";",
+		find: "return judged.find(({ row }) => row.plugin === winner.plugin && row.root === winner.root);",
+		replace: 'return judged.find(({ row }) => row.verdict.kind === "chosen" && row.manifest?.name === name);',
 		tests: ["plugins/control/test/switches.test.ts"],
 		fails: "the switched plugin kept, refused",
 	},

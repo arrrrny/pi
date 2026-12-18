@@ -2,53 +2,23 @@
 
 import {
 	type Ctx,
-	KindName,
-	obj,
+	invalid,
+	type KindName,
 	type P4Principal,
 	type PersonId,
-	type Static,
-	str,
 	type TableItem,
 	type ThingId,
 	type Tx,
-	WorkspaceId,
+	type WorkspaceId,
 } from "@earendil-works/p4/v1";
 import type { InterfaceEntry, RegisteredKind } from "./contract.server.ts";
-import { Source } from "./contract.ts";
 import { implementedName } from "./interface.ts";
 import { type MakeStore, make, treeMakeWrite } from "./make.ts";
-import { thingsPlugin } from "./plugin.ts";
-import { RequestFields, type RequestOutcome, RequestValue, ThingRequestTarget } from "./request-contract.ts";
-import { viewer } from "./rungs.ts";
-import { NAME_MAX } from "./workspace.ts";
+import type { ThingRequestAnswer } from "./request-builtins.ts";
+import type { RequestOutcome, ThingRequestTarget } from "./request-contract.ts";
+import { makePrefillSchema } from "./request-thing-input.ts";
 
-const Target = obj({ kind: KindName });
-const Choice = { kind: KindName, name: str({ min: 1, max: NAME_MAX }) };
-
-/** A completion carries Make input, but the request only records the choice, not potentially secret input. */
-export const ThingRequestAnswer = obj({ ...Choice, input: RequestValue });
-export type ThingRequestAnswer = Static<typeof ThingRequestAnswer>;
-
-/** Trusted local raise only: neither Workspace.raise nor a worker can create a Make request yet. */
-export const RaiseThingRequest = obj({
-	workspace: WorkspaceId,
-	by: Source,
-	input: Target,
-	why: RequestFields.why,
-	key: RequestFields.key,
-	lasts: RequestFields.lasts,
-	to: RequestFields.to,
-});
-export type RaiseThingRequest = Static<typeof RaiseThingRequest>;
-
-/** Built-in form kept out of the public request registry until there is a way to answer it. */
-export const ThingRequest = thingsPlugin.request("thing", {
-	version: 1,
-	input: ThingRequestTarget,
-	answer: obj(Choice),
-	// The fixed electorate and the current right to answer both come from Make, not a single rung.
-	answeredBy: { atLeast: viewer },
-});
+export { ThingRequestAnswer, ThingRequestForm } from "./request-builtins.ts";
 
 /** The choices for a concrete kind or interface name, using the same matching as ordinary Make offers. */
 export function thingRequestKinds(
@@ -56,10 +26,14 @@ export function thingRequestKinds(
 	interfaces: () => ReadonlyMap<KindName, TableItem<InterfaceEntry>>,
 ) {
 	return {
-		target(kind: KindName): ThingRequestTarget | undefined {
-			if (kinds().has(kind)) return { kind, category: "kind" };
-			if (interfaces().has(kind)) return { kind, category: "interface" };
-			return undefined;
+		target(kind: KindName) {
+			const concrete = kinds().get(kind)?.value;
+			if (concrete === undefined && !interfaces().has(kind))
+				throw invalid("args", `things: no thing kind or interface ${kind}`);
+			return {
+				category: concrete === undefined ? "interface" : "kind",
+				schema: makePrefillSchema(concrete?.make === undefined ? undefined : concrete.input),
+			} as const;
 		},
 		choices(target: ThingRequestTarget): readonly RegisteredKind[] {
 			const registered = kinds();

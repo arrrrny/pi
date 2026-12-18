@@ -1,10 +1,11 @@
-// Internal role raises and the real Request answer path. Separate worlds keep permission changes and clocks independent.
+// Worker role raises and the real Request answer path. Separate worlds keep permission changes and clocks independent.
 
 import assert from "node:assert/strict";
 import { type TestContext, test } from "node:test";
 import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
+	epochPlus,
 	isChordError,
 	type P4Principal,
 	Request,
@@ -14,23 +15,42 @@ import {
 	type Rung,
 	type SessionId,
 	SessionRequests,
+	SessionRequestWrites,
 	sessionOf,
+	type WorkspaceId,
 	withTicks,
 } from "@earendil-works/p4/v1";
 import { People, raiseAsServer, Things } from "@earendil-works/p4/v1/server";
 import { ids, thingsStore } from "@earendil-works/p4/v1/testing";
 import { refusalKey } from "../../src/things/messages.ts";
-import { AskRole, raiseRoleRequestFromWorker } from "../../src/things/request-role.ts";
+import { REQUEST_RETENTION_MS } from "../../src/things/request-deadlines.ts";
+import { AskRole } from "../../src/things/request-role.ts";
 import { RoleWrites } from "../../src/things/role-rows.ts";
 import { eventually } from "../until.ts";
 import { TestArea, TestSession } from "./kinds.ts";
-import { world } from "./world.ts";
+import { type World, world } from "./world.ts";
 
 const BY = { kind: "plugin", plugin: ids.plugin("test.request-role") } as const;
-const WHY = "Set up the release workspace";
+const ask = {
+	type: AskRole.name,
+	why: "Set up the release workspace",
+	origin: { conversation: "2", toolCall: "call_role" },
+};
 const denied = (error: unknown) => isChordError(error, "forbidden");
 const invalid = (error: unknown) => isChordError(error, "invalid");
 type Person = Extract<P4Principal, { kind: "person" }>;
+type Attempt = { readonly invocation: string; readonly origin: typeof ask.origin };
+
+function raiseRole(w: World, session: SessionId, workspace: WorkspaceId, role: Rung, attempt: Attempt) {
+	return w.host.root(
+		async (ctx) => {
+			const writes = await ctx.get(SessionRequestWrites, { session });
+			return writes.raise({ ...ask, workspace, input: { role }, ...attempt }, ctx);
+		},
+		context,
+		{ principal: { kind: "worker", session } },
+	);
+}
 
 async function setup(t: TestContext) {
 	const w = await world(context);
@@ -61,10 +81,13 @@ async function setup(t: TestContext) {
 	};
 	const as = <T>(principal: P4Principal, fn: (ctx: Ctx<P4Principal>) => Promise<T>) =>
 		w.host.root(fn, context, { principal });
-	const raise = (at = workspace, role: Rung = "editor", asking: SessionId = session) =>
-		as({ kind: "worker", session: asking }, (ctx) =>
-			raiseRoleRequestFromWorker({ workspace: at, role, why: WHY }, ctx),
-		);
+	let attempts = 0;
+	const raise = (
+		at = workspace,
+		role: Rung = "editor",
+		asking: SessionId = session,
+		attempt: Attempt = { invocation: String(++attempts), origin: ask.origin },
+	) => raiseRole(w, asking, at, role, attempt);
 	const respond = <R>(
 		who: Person,
 		request: RequestId,
@@ -108,12 +131,11 @@ async function responder(request: RequestId, ctx: Ctx<P4Principal>) {
 	return held;
 }
 
-test("only the internal context of a worker can raise, and its own session supplies the beneficiary", async (t) => {
+test("only the worker can hold role raises, and its authenticated session supplies the beneficiary", async (t) => {
 	const { w, as, owner, workspace, session, raise, makeSession, answer, store } = await setup(t);
-	const ask = { workspace, role: "editor", why: WHY } as const;
 	for (const principal of [owner, { kind: "server" }] as const) {
 		await assert.rejects(
-			as(principal, (ctx) => raiseRoleRequestFromWorker(ask, ctx)),
+			as(principal, (ctx) => ctx.get(SessionRequestWrites, { session })),
 			denied,
 			"only the worker may raise",
 		);
@@ -124,8 +146,8 @@ test("only the internal context of a worker can raise, and its own session suppl
 			AskRole,
 			{
 				workspace,
-				input: { role: ask.role },
-				why: WHY,
+				input: { role: "editor" },
+				why: ask.why,
 				by: { kind: "agent", session },
 			},
 			context,
@@ -150,16 +172,52 @@ test("only the internal context of a worker can raise, and its own session suppl
 	);
 });
 
-test("a role raise requires a live strict ancestor and a rung not already inherited there", async (t) => {
+test("a role raise requires a live strict ancestor, regardless of the role already held", async (t) => {
 	const { w, store, session, workspace, parent, agents, place, raise } = await setup(t);
 	const unrelated = await place("Elsewhere");
-	await assert.rejects(raise(unrelated), invalid, "off-path role raise is refused");
+	await store.setRole({ workspace: unrelated, party: agents, role: "participant", source: BY, by: BY }, context);
+	await assert.rejects(
+		raise(unrelated),
+		invalid,
+		"off-path role raise is refused even where the agents hold Participant",
+	);
 	await assert.rejects(raise(session, "admin"), invalid, "the asking session cannot be the target");
 	await assert.rejects(raise(workspace, "editor", ids.session("missing")), denied);
-	await store.setRole({ workspace: parent, party: agents, role: "editor", source: BY, by: BY }, context);
-	await assert.rejects(raise(workspace, "participant"), invalid, "an inherited rung satisfies a lower ask");
 	assert.deepEqual(w.rows("requests"), []);
-	assert.equal((await raise(workspace, "admin")).status, "open");
+	await store.setRole({ workspace: parent, party: agents, role: "editor", source: BY, by: BY }, context);
+	for (const role of ["participant", "editor", "admin"] as const)
+		assert.equal((await raise(workspace, role)).status, "open", `can request ${role} while inheriting Editor`);
+});
+
+test("role raises do not take explicit recipients", async (t) => {
+	const { w, as, worker, workspace, session, person } = await setup(t);
+	const ada = await person("An eligible Admin");
+	await as(worker, async (ctx) => {
+		const writes = await ctx.get(SessionRequestWrites, { session });
+		await assert.rejects(
+			() => writes.raise({ ...ask, workspace, input: { role: "editor" }, invocation: "1", to: [ada.person] }, ctx),
+			invalid,
+			"a role request cannot override its Admin recipients",
+		);
+	});
+	assert.deepEqual(w.rows("requests"), []);
+});
+
+test("role raises require a reason of 1 to 500 characters", async (t) => {
+	const { w, as, worker, workspace, session } = await setup(t);
+	await as(worker, async (ctx) => {
+		const writes = await ctx.get(SessionRequestWrites, { session });
+		const role = { ...ask, workspace, input: { role: "editor" }, invocation: "1" };
+		for (const why of ["", "x".repeat(501)]) {
+			await assert.rejects(
+				() => writes.raise({ ...role, why }, ctx),
+				invalid,
+				"a role reason outside its bounds is refused",
+			);
+		}
+		assert.deepEqual(w.rows("requests"), []);
+		assert.equal((await writes.raise({ ...role, why: "x".repeat(500) }, ctx)).status, "open");
+	});
 });
 
 test("pending role asks coalesce by session, workspace and rung, not by attempt; closed requests don't capture new asks", async (t) => {
@@ -175,9 +233,71 @@ test("pending role asks coalesce by session, workspace and rung, not by attempt;
 	assert.notEqual((await raise()).request, one.request, "a decline does not pin the key forever");
 });
 
+test("each invocation that created or joined a Role ask recovers its decline after reopening the store", async (t) => {
+	const { w, session, workspace, owner, respond } = await setup(t);
+	const first = { invocation: "11", origin: ask.origin };
+	const joined = { invocation: "12", origin: { ...ask.origin, conversation: "3" } };
+	const { request } = await raiseRole(w, session, workspace, "editor", first);
+	assert.deepEqual(await raiseRole(w, session, workspace, "editor", joined), { request, status: "open" });
+	assert.equal(w.runs("pi.things.place-request"), 2, "each joined conversation keeps its own card job");
+	await respond(owner, request, (held, ctx) => held.decline({}, ctx));
+	assert.equal(w.runs("pi.things.place-request"), 4, "each joined conversation keeps its own notice job");
+	await w.stop(context);
+	const reopened = await world(context, [], { at: w.path });
+	try {
+		const fresh = await raiseRole(reopened, session, workspace, "editor", { ...first, invocation: "13" });
+		assert.notEqual(fresh.request, request, "a new invocation can ask after a decline");
+		for (const attempt of [first, joined]) {
+			assert.deepEqual(
+				await raiseRole(reopened, session, workspace, "editor", attempt),
+				{ request, status: "declined" },
+				"an exact Role retry returns the prior decline instead of joining the replacement",
+			);
+		}
+		assert.equal(reopened.rows("requests").length, 2);
+	} finally {
+		await reopened.close(context);
+	}
+});
+
+test("an exact Role retry returns the approval even when the agents now hold the role", async (t) => {
+	const { w, session, workspace, owner, answer } = await setup(t);
+	const attempt = { invocation: "11", origin: ask.origin };
+	const { request } = await raiseRole(w, session, workspace, "editor", attempt);
+	assert.equal((await answer(owner, request))?.kind, "resolved");
+	assert.deepEqual(await raiseRole(w, session, workspace, "editor", attempt), { request, status: "resolved" });
+	const fresh = await raiseRole(w, session, workspace, "editor", { ...attempt, invocation: "12" });
+	assert.equal(fresh.status, "open");
+	assert.notEqual(fresh.request, request, "a new invocation can ask for the same direct role");
+	assert.equal(w.rows("requests").length, 2);
+});
+
+test("Role invocation receipts are purged with the request", async (t) => {
+	const { w, raise, owner, respond } = await setup(t);
+	const { request } = await raise();
+	await raise();
+	const outcome = await respond(owner, request, (held, ctx) => held.decline({}, ctx));
+	assert.ok(outcome);
+	assert.equal(w.rows("role-request-invocations").length, 2);
+	await w.stop(context);
+	t.mock.method(Date, "now", () => epochPlus(outcome.at, REQUEST_RETENTION_MS));
+	const reopened = await world(context, [], { at: w.path });
+	try {
+		await eventually(
+			() => reopened.rows("requests"),
+			(rows) => rows.length === 0,
+		);
+		assert.deepEqual(reopened.rows("role-request-invocations"), [], "purge leaves no Role retry links");
+		assert.deepEqual(reopened.rows("request-conversations"), [], "purge leaves no delivery destinations");
+	} finally {
+		await reopened.close(context);
+	}
+});
+
 test("a role raise replaces an expired pending ask without waiting for the deadline loop", async (t) => {
-	const { w, raise, status } = await setup(t);
-	const first = await raise();
+	const { w, session, workspace, raise, status } = await setup(t);
+	const attempt = { invocation: "11", origin: ask.origin };
+	const first = await raiseRole(w, session, workspace, "editor", attempt);
 	const { expiresAt } = await status(first.request);
 	assert.equal((await status(first.request)).status, "open");
 	t.mock.method(Date, "now", () => expiresAt);
@@ -185,6 +305,10 @@ test("a role raise replaces an expired pending ask without waiting for the deadl
 	const replacement = await raise();
 	assert.notEqual(replacement.request, first.request, "an expired ask does not capture another raise");
 	assert.equal((await status(first.request)).status, "expired");
+	assert.deepEqual(await raiseRole(w, session, workspace, "editor", attempt), {
+		request: first.request,
+		status: "expired",
+	});
 	assert.equal((await status(replacement.request)).status, "open");
 	assert.equal(w.rows("requests").length, 2);
 });
@@ -258,7 +382,9 @@ test("approval commits the person's manual grant, Privacy and the first settleme
 		expiresAt: receipt.expiresAt,
 		closedAt: receipt.closedAt,
 	});
-	assert.equal(w.runs("pi.things.deliver-request"), 0);
+	assert.partialDeepStrictEqual(w.rows("request-conversations"), [
+		{ request, ...ask.origin, card: "pending", delivery: "pending" },
+	]);
 });
 
 test("a frozen Admin without Share at the granted place sees only settlement status", async (t) => {
@@ -320,13 +446,51 @@ test("an answer won't grant after the session moves off the asked path", async (
 	assert.equal((await status(request)).status, "open");
 });
 
-test("an answer cannot replace a stronger grant that landed after the raise", async (t) => {
-	const { store, workspace, agents, owner, raise, answer, grants, status } = await setup(t);
-	const { request } = await raise();
+test("approval sets the requested direct role even if a stronger grant landed while the request was open", async (t) => {
+	const { store, session, workspace, agents, owner, raise, answer, grants, status } = await setup(t);
+	await store.setRole({ workspace, party: agents, role: "editor", source: BY, by: BY }, context);
+	const { request } = await raise(workspace, "viewer");
 	await store.setRole({ workspace, party: agents, role: "admin", source: BY, by: BY }, context);
-	await assert.rejects(answer(owner, request), invalid, "the already-held rung is checked again for the grant");
-	assert.partialDeepStrictEqual(await grants(), [{ at: workspace, role: "admin", source: BY, by: BY }]);
-	assert.equal((await status(request)).status, "open");
+	assert.partialDeepStrictEqual(await answer(owner, request, workspace, "viewer"), {
+		kind: "resolved",
+		result: { workspace, role: "viewer" },
+	});
+	assert.partialDeepStrictEqual(await grants(), [
+		{ at: workspace, role: "viewer", source: { kind: "manual" }, by: { kind: "person", person: owner.person } },
+	]);
+	assert.equal((await status(request)).status, "resolved");
+	assert.equal(
+		(await store.workspace(session, context))?.private,
+		true,
+		"changing a role does not reopen the session",
+	);
+});
+
+test("approving the same direct role settles without rewriting the existing grant", async (t) => {
+	const { store, session, workspace, agents, owner, raise, answer, grants, status } = await setup(t);
+	await store.setRole({ workspace, party: agents, role: "editor", source: BY, by: BY }, context);
+	const before = await grants();
+	const wasPrivate = (await store.workspace(session, context))?.private;
+	const { request } = await raise(workspace, "editor");
+	assert.equal((await answer(owner, request))?.kind, "resolved");
+	assert.equal((await status(request)).status, "resolved");
+	assert.deepEqual(await grants(), before, "identical approval keeps the old grant and its author");
+	assert.equal((await store.workspace(session, context))?.private, wasPrivate);
+});
+
+test("approving an inherited role sets a direct row at the chosen ancestor", async (t) => {
+	const { store, parent, workspace, agents, owner, raise, answer, grants } = await setup(t);
+	await store.setRole({ workspace: parent, party: agents, role: "editor", source: BY, by: BY }, context);
+	const { request } = await raise(workspace, "editor");
+	assert.equal((await answer(owner, request))?.kind, "resolved");
+	assert.partialDeepStrictEqual(
+		(await grants()).find(({ at }) => at === workspace),
+		{
+			at: workspace,
+			role: "editor",
+			source: { kind: "manual" },
+		},
+	);
 });
 
 test("racing answers can commit only one grant at one of their chosen ancestors", async (t) => {
@@ -354,7 +518,9 @@ test("decline closes the ask without a grant or a Private transition", async (t)
 		closedAt: receipt.closedAt,
 	});
 	await noGrant();
-	assert.equal(w.runs("pi.things.deliver-request"), 0);
+	assert.partialDeepStrictEqual(w.rows("request-conversations"), [
+		{ request, ...ask.origin, card: "pending", delivery: "pending" },
+	]);
 });
 
 test("expiry at the committing turn rolls back the staged grant, Privacy and response", async (t) => {

@@ -125,10 +125,11 @@ export class SelectionHook {
 		const judged = await this.#selection.judge(found, context).catch((error: unknown) => {
 			throw unread(error);
 		});
-		// A root required as a whole runs every folder of it or none: a refused folder may hold no name the required set
-		// could name. Pi's own plugins are named: the required set (`required-plugins.ts`) judges a refused one by its name.
+		// A test's own root runs every folder of it or none: a refused folder may hold no name the required set could
+		// name. Pi's own plugins are named, and an admin's folder of repositories is named by its source: the required set
+		// (`required-plugins.ts`) judges a refused one, by its name or its source and the device policy's file.
 		const at = judged.rows.findIndex(
-			(row) => row.rootRequired && row.origin !== "earendil" && row.verdict.kind === "refused",
+			(row) => row.rootRequired && row.origin === "yours" && row.verdict.kind === "refused",
 		);
 		const refused = judged.rows[at];
 		// A refusal the start reports by name (`StartFailure` plugins): the name it claims, else its folder.
@@ -149,7 +150,7 @@ export class SelectionHook {
 		const changed = captured === undefined ? undefined : changedIdentity(captured, sourced);
 		if (changed !== undefined)
 			throw new CaptureMoved(
-				`p4: ${targetWords(changed)} is not in the folder the change was made for any more: Apply delivers what the folders hold now`,
+				`pi-roam: ${targetWords(changed)} is not in the folder the change was made for any more: Apply delivers what the folders hold now`,
 			);
 		const switches = selectionOf(claimedPlugins(sourced), { ...this.#inputs, required });
 		const snapshot = { ...sourced, rows: sourced.rows.map((row) => withSwitch(row, switches)) };
@@ -163,7 +164,10 @@ export class SelectionHook {
 		return this.#judged.get(choices);
 	}
 
-	/** Takes `snapshot`'s claims as the folders' last (`PluginSelection.adopt`): its discovery is the installed one. */
+	/**
+	 * Takes `snapshot`, the judgement `of` answered for the installed discovery, as the last: its claims as the folders'
+	 * (`PluginSelection.adopt`), its discovery the object judged (Chord installs a copy).
+	 */
 	adopt(snapshot: SelectionSnapshot): void {
 		this.#selection.adopt(snapshot);
 		this.#installed = requiredHolders(snapshot.rows);

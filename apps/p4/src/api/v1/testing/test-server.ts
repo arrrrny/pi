@@ -39,6 +39,7 @@ import {
 import type { ApplyResult, ServerRuntime, WorkerState } from "@earendil-works/p4/v1/server";
 import { createNodePiImages } from "@earendil-works/pi-durable/images/pi-images/node";
 import type { ImageProcessor } from "@earendil-works/pi-durable/tools";
+import { InMemoryTelemetryContext } from "@earendil-works/pi-telemetry";
 import { WebSocket } from "ws";
 import { callerKey, KINDS, type P4Principal, SERVER, workerPrincipal } from "../../../app.ts";
 import { type ConfigReader, openConfig } from "../../../config/config-reader.ts";
@@ -65,16 +66,17 @@ import { startCheck } from "../../../start-check.ts";
 import thingsServer from "../../../things/server.ts";
 import { WORKER_MODULES, workerCoreFacet, workerRuntime } from "../../../worker.ts";
 import { FACET_CACHE } from "./facet-cache.ts";
+import { HOST_EXPORTS } from "./host-exports.ts";
 import { testSignIns } from "./identities.ts";
 import { testAdmin } from "./test-config.ts";
 import { TEST_MODEL_PROVIDER } from "./test-model-provider.ts";
 import { TEST_PLACES } from "./test-places.ts";
 
 /**
- * Chord's `LocaleChoice` with no pick, served for a test server whose chrome a test left out. Every page holds it from
- * its start and only the chrome serves it (the chrome is on every Pi: the page renders only the `PageRoot` it fills),
- * so without the chrome the hold would wait unbound and Chord report it after 5 s. Here the page follows the browser's
- * languages.
+ * Chord's `LocaleChoice` with no pick, served for a test server whose chrome a test left out (with no copy of it among
+ * `shipped`, which serves it itself). Every page holds it from its start and only the chrome serves it (the chrome is
+ * on every Pi: the page renders only the `PageRoot` it fills), so without the chrome the hold would wait unbound and
+ * Chord report it after 5 s. Here the page follows the browser's languages.
  */
 const NO_LANGUAGE_PICK = defineFacet((host) => {
 	host.serve(LocaleChoice, () => ({
@@ -149,6 +151,7 @@ export async function testPlugin(
 				platform: KINDS[facet.kind].platform,
 				stubs: facet.stubs ?? [],
 				...(FACET_CACHE === undefined ? {} : { cache: FACET_CACHE }),
+				hostExports: HOST_EXPORTS,
 				hostStubs: (tested, store) => {
 					if (worker === undefined) return serverStubs(tested, store, dirs, home, reader, context);
 					if (worker.facet.server !== undefined)
@@ -332,6 +335,7 @@ export async function workerScripts(
 			api: PLUGIN_API,
 			kinds: KINDS,
 			...(FACET_CACHE === undefined ? {} : { cache: FACET_CACHE }),
+			hostExports: HOST_EXPORTS,
 			onError: () => {},
 		},
 		context,
@@ -371,13 +375,18 @@ export type TestServerOptions = {
 	 * `plugins` load so too: they are named `pi.test-model-provider` and `pi.test-places`.
 	 */
 	readonly shipped?: readonly string[];
-	/** A copy of the built-in plugins that the test edits and applies; p4's own by default. */
+	/** A copy of the built-in plugins that the test edits and applies; Pi Roam's own by default. */
 	readonly builtIn?: string;
 	/**
 	 * A checkout records its bases by default. For applies that only exercise plugins, "installed" skips recording
 	 * and comparing base files, as in a release. A release always skips it. A restart keeps this choice.
 	 */
 	readonly bases?: "recorded" | "installed";
+	/**
+	 * How its host records telemetry: every measurement in memory (`recorded`: counted work, read with `count`), or not
+	 * at all (`none`, the default). A restart records anew.
+	 */
+	readonly recording?: "recorded" | "none";
 	/**
 	 * Built-in plugins left out, by name (their directory's): a component test whose plugin brings its own page root
 	 * leaves out the chrome (the server then serves the page's `LocaleChoice` with no pick in its place). A name that is
@@ -403,13 +412,14 @@ export type TestServerOptions = {
 	readonly admin?: { readonly folder: string };
 	/**
 	 * A shared plugin root of the test's own, the family folder's `plugins/` (`~/.config/pi/plugins`) every Pi of a
-	 * machine loads: given, it and the Pi's own root (`userRoot`) are one stack, the Pi's own first, as `p4 server` lays
-	 * them out (of two copies of a plugin's name, the Pi's own loads and the shared one is shadowed); none by default.
+	 * machine loads: given, it and the Pi's own root (`userRoot`) are one stack, the Pi's own first, as `pi-roam server`
+	 * lays them out (of two copies of a plugin's name, the Pi's own loads and the shared one is shadowed); none by
+	 * default.
 	 */
 	readonly sharedRoot?: string;
 };
 
-/** A test's server: p4's real one, on its own data directory. */
+/** A test's server: Pi Roam's real one, on its own data directory. */
 export type TestServer = {
 	readonly dataDir: string;
 	/** This device's home on this server (the server option `home`): a folder in its own temporary root. */
@@ -450,8 +460,13 @@ export type TestServer = {
 	/** Each session's worker as the runner the base uses sees it (the one runner with the wraps over it). */
 	workers(context: Context): Promise<Readonly<Record<SessionId, WorkerState>>>;
 	/**
-	 * Builds the changed plugins and rolls them out through the base's one apply path, as `p4 apply` does: the rollout,
-	 * the base files that need a restart, whether every base was compared, and the apply's record.
+	 * The sum of metric `name` so far (`chord.query.runs`, a plugin's own counter, ...), on a server started with
+	 * `recording: "recorded"`; one without the recorder throws.
+	 */
+	count(name: string): number;
+	/**
+	 * Builds the changed plugins and rolls them out through the base's one apply path, as `pi-roam apply` does: the
+	 * rollout, the base files that need a restart, whether every base was compared, and the apply's record.
 	 */
 	apply(context: Context): Promise<ApplyResult>;
 	/**
@@ -469,7 +484,7 @@ export type TestServer = {
 };
 
 /**
- * Starts p4's real server in this process on a new temporary data directory (or on `options.dataDir`): the built-in
+ * Starts Pi Roam's real server in this process on a new temporary data directory (or on `options.dataDir`): the built-in
  * plugins, the plugins under test and the data directory's user root, built as a Pi builds them; its session workers
  * forked as real processes. This device's home is a folder in a temporary root of its own (kept across a restart),
  * so its sessions never work in the real home; its close removes that root and the data directory, nothing beside
@@ -531,6 +546,7 @@ async function startTestServer(
 	const errors: Exclude<ServerError, { readonly kind: "apply_waiting" }>[] = [];
 	const waiting: string[] = [];
 	const signIns = testSignIns();
+	const recorder = options.recording === "recorded" ? new InMemoryTelemetryContext() : undefined;
 	try {
 		const ours = new Set(await Promise.all(BASE_TEST_PLUGINS.map((dir) => realpath(dir))));
 		for (const plugin of options.plugins ?? []) {
@@ -538,7 +554,13 @@ async function startTestServer(
 			if (ours.has(await realpath(dir))) await linkShipped(dir, shippedLinks);
 			else await symlink(dir, join(tested, basename(dir)), "dir");
 		}
-		for (const plugin of options.shipped ?? []) await linkShipped(await pluginDirectory(plugin), shippedLinks);
+		// Whether a copy of the chrome is among them, judged by the copy's own manifest (a folder reached by any name).
+		let chromeShipped = false;
+		for (const plugin of options.shipped ?? []) {
+			const dir = await pluginDirectory(plugin);
+			await linkShipped(dir, shippedLinks);
+			if ((await manifestName(dir)) === CHROME) chromeShipped = true;
+		}
 		const plugins = await builtInRoot(builtIn, options.leaveOut, context);
 		const omitted = await omittedNames(builtIn, options.leaveOut ?? []);
 		const api = options.builtIn === undefined ? undefined : await copyApi(builtIn);
@@ -575,12 +597,15 @@ async function startTestServer(
 				version: version(),
 				worker: WORKER,
 				workerIdleMs: idleMs,
+				...(recorder === undefined ? {} : { telemetry: recorder }),
 				memo: MEMO,
 				...(FACET_CACHE === undefined ? {} : { facetCache: FACET_CACHE }),
 				...(api === undefined ? {} : { api }),
+				hostExports: HOST_EXPORTS,
 				facets: [
 					{ name: "pi.test-sign-in", facet: signIns.facet },
-					...(options.leaveOut?.includes("chrome") === true
+					// A copy of the chrome among `shipped` serves it itself.
+					...(options.leaveOut?.includes("chrome") === true && !chromeShipped
 						? [{ name: "pi.test-locale-choice", facet: NO_LANGUAGE_PICK }]
 						: []),
 				],
@@ -642,6 +667,13 @@ async function startTestServer(
 			},
 			token: (principal) => signIns.issue(principal),
 			workers: async (ctx) => (await server.runner.now(ctx))?.state() ?? {},
+			count: (name) => {
+				if (recorder === undefined) throw new Error("testServer: a server without the recorder counts nothing");
+				return recorder
+					.getMetrics()
+					.filter((metric) => metric.name === name)
+					.reduce((sum, metric) => sum + metric.value, 0);
+			},
 			apply: (ctx) => server.runtime.apply(ctx),
 			restart: async (ctx) => {
 				await stop(ctx);
@@ -744,6 +776,21 @@ async function copyApi(builtIn: string): Promise<AppApi | undefined> {
 	const own = JSON.parse(await readFile(manifest, "utf8").catch(() => "{}")) as Record<string, unknown>;
 	await writeFile(manifest, `${JSON.stringify({ ...own, exports }, null, "\t")}\n`);
 	return { ...PLUGIN_API, files: { ...PLUGIN_API_FILES, dir } };
+}
+
+/** The chrome's declared name: a shipped copy of it serves `LocaleChoice` itself. */
+const CHROME = "pi.chrome";
+
+/** The name plugin folder `dir`'s manifest declares (`undefined`: none, or one that isn't JSON with a name). */
+async function manifestName(dir: string): Promise<string | undefined> {
+	const text = await readFile(join(dir, "plugin.json"), "utf8").catch(() => undefined);
+	if (text === undefined) return undefined;
+	try {
+		const { name } = JSON.parse(text) as { readonly name?: unknown };
+		return typeof name === "string" ? name : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 /**

@@ -70,7 +70,7 @@ describe("the owner's switch", () => {
 		await until(plugins.toApply, (count) => count === 0, within("applied: nothing to apply", context));
 	});
 
-	it("answers a switched plugin whose folder is refused now with that state", async (t) => {
+	it("answers a switched plugin whose folder is refused now with that state, a manifest unread too", async (t) => {
 		// A server of its own: the switch stays owed (a refused folder runs nowhere), which the shared one must not keep.
 		let own = await testServer({ plugins: [], leaveOut: onlyBuiltIns("control"), bases: "installed" }, context);
 		t.after(() => own.close(context));
@@ -78,10 +78,12 @@ describe("the owner's switch", () => {
 		await mkdir(dir, { recursive: true });
 		const manifest = { name: "acme.maker", version: "1.0.0", title: "Maker", description: "M.", default: "off" };
 		await writeFile(join(dir, "plugin.json"), JSON.stringify(manifest));
-		await writeFile(
-			join(dir, "server.ts"),
-			'import { defineFacet } from "@earendil-works/p4/v1";\nexport default defineFacet(() => {});\n',
-		);
+		const facet = 'import { defineFacet } from "@earendil-works/p4/v1";\nexport default defineFacet(() => {});\n';
+		await writeFile(join(dir, "server.ts"), facet);
+		const blank = { ...manifest, name: "acme.blank", title: "Blank" };
+		await mkdir(join(own.userRoot, "blank"));
+		await writeFile(join(own.userRoot, "blank", "plugin.json"), JSON.stringify(blank));
+		await writeFile(join(own.userRoot, "blank", "server.ts"), facet);
 		own = await own.restart(context);
 		// Its maker renamed since (not applied): the same folder still claims the name, refused now.
 		await writeFile(join(dir, "plugin.ts"), 'export const other = plugin("acme.other");\n');
@@ -91,6 +93,14 @@ describe("the owner's switch", () => {
 			answer.kind === "refused" ? answer : answer.states,
 			[{ plugin: "acme.maker", state: "refused" }],
 			"the switched plugin kept, refused",
+		);
+		// A manifest no longer whole (no description): none read, the same folder still claims the name, refused now.
+		await writeFile(join(own.userRoot, "blank", "plugin.json"), JSON.stringify({ ...blank, description: undefined }));
+		const unread = await plugins.switch({ plugins: ["acme.blank"], on: true }, context);
+		assert.deepEqual(
+			unread.kind === "refused" ? unread : unread.states,
+			[{ plugin: "acme.blank", state: "refused" }],
+			"kept by the folder claiming it, with no manifest read",
 		);
 	});
 
@@ -148,7 +158,7 @@ describe("the server's reports", () => {
 	});
 });
 
-describe("p4 plugin's commands", () => {
+describe("pi-roam plugin's commands", () => {
 	it("refuses a plugin others need, saying what to add to the same command; --only switches it alone", async () => {
 		const refused = await command<SwitchAnswer>("plugin-switch", { plugins: ["acme.files"], on: false });
 		assert.deepEqual(refused, {
@@ -171,7 +181,7 @@ describe("p4 plugin's commands", () => {
 	it("refuses arguments that are no switch at the socket's boundary", async () => {
 		const answer = await command<SwitchAnswer>("plugin-switch", { plugins: [], on: false });
 		assert.equal(answer.ok, false, "refused at the socket's boundary");
-		assert.match(answer.lines[0] ?? "", /^p4: not a switch: /);
+		assert.match(answer.lines[0] ?? "", /^pi-roam: not a switch: /);
 	});
 
 	it("lists each plugin with its switch, its state, what it requires and what of that is off", async () => {

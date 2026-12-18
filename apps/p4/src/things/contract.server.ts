@@ -107,6 +107,7 @@ import {
 	RequestInboxFields,
 	RequestOutcome,
 	RequestPageFields,
+	RequestReadAt,
 	RequestValue,
 	RequestWhy,
 	ServerRequestFields,
@@ -120,7 +121,6 @@ import {
 	StoredRequestPage,
 	StoredRequestView,
 } from "./request-contract.ts";
-import { RaiseThingRequest } from "./request-thing.ts";
 import type { RolePlacesSource } from "./role-places.ts";
 import { Role, Rung } from "./rungs.ts";
 import type { Selection } from "./selection-spec.ts";
@@ -436,23 +436,24 @@ const PUSH_MEMBERS = {
 	/** Each seeded kind's seeded thing, once made (what a pusher and a conversion wait on). */
 	seeds: map(ThingId),
 	/**
-	 * A step of kind `kind`'s pusher at `generation` begins: the answers kept from earlier steps written first, then the
-	 * kind's records by field (the file value last pushed to each, a removed field's older record absent) and the step's
-	 * number (`endPushStep`); `null` when `generation` isn't the installed one (a newer step follows).
+	 * A step of kind `kind`'s pusher at `generation` begins, under claim `claim` (its caller's own name for it), once the
+	 * kind's step running now ended: the answers kept from earlier steps written first, then the kind's records by field
+	 * (the file value last pushed to each, a removed field's older record absent); `null` when `generation` isn't the
+	 * installed one (a newer step follows). The caller ends the claim (`endPushStep`) whatever came of this call.
 	 */
 	pushStep: method(
-		obj({ kind: KindName, generation: int() }),
-		union([nul(), obj({ step: int(), records: map(unknown()) })]),
+		obj({ kind: KindName, generation: int(), claim: str() }),
+		union([nul(), obj({ records: map(unknown()) })]),
 	),
-	/** Step `step` of kind `kind`'s pusher ended. */
-	endPushStep: method(obj({ kind: KindName, step: int() })),
+	/** Claim `claim` on kind `kind` ended: the kind's next step may begin (one never taken, or ended already: nothing). */
+	endPushStep: method(obj({ kind: KindName, claim: str() })),
 	/** Clears kind `kind`'s records of `fields` (before their push). */
 	clearPushed: method(obj({ kind: KindName, fields: arr(str()) })),
 	/**
-	 * Records `value` pushed to kind `kind`'s `field` by a step of `generation`, kept at once and written then (a failed
-	 * write is written at the next step); refused past the field's removal.
+	 * Records `values` (by field) pushed to kind `kind` by a step of `generation`: all kept at once, then each written (a
+	 * failed write is written at the next step); a field removed after the step dropped, its siblings kept.
 	 */
-	setPushed: method(obj({ kind: KindName, field: str(), value: unknown(), generation: int() })),
+	setPushed: method(obj({ kind: KindName, values: map(unknown()), generation: int() })),
 	/**
 	 * Binds kind `kind`'s lock request `serial` to its seed and the converted values of its locked fields, gating it again
 	 * first when it was released or held closed.
@@ -495,9 +496,6 @@ const PUSH_MEMBERS = {
 export type RestoreId = Brand<string, "pi.things.restore">;
 export const RestoreId = str<RestoreId>();
 
-/** The internal role raise has no caller-supplied beneficiary or conversation. */
-export const RoleRequestRaise = obj({ workspace: WorkspaceId, role: Rung, why: str({ min: 1, max: 500 }) });
-
 /** The things layer's store: every table's rows as named queries (each a key or index search), and every write. */
 export const ThingsStore = thingsPlugin.local("store", {
 	// 6: `makeWorkspace` takes no starter things. 7: a group member row says whether `removeMember` takes it. 8: the
@@ -512,8 +510,11 @@ export const ThingsStore = thingsPlugin.local("store", {
 	// kinds' pushes and locks (`PUSH_MEMBERS`). 24: `reportPush`, `policyValues`. 25: raising and responding to requests.
 	// 26: the actionable Inbox page. 27: the worker's request reads and writes. 28: the internal role raise.
 	// 29: the internal Make request raise and the Make target in request heads. 30: a push step's begin and end, a
-	// settle by what was read, a lock's expiry.
-	version: 30,
+	// settle by what was read, a lock's expiry. 31: one typed worker raise replaces the Question-only worker raise
+	// and the two internal Role and Make raises (no stored changes).
+	// 32: `setPushed` takes every field a step answered at once. 33: `readRequest` can select an exact card. 34: a push
+	// step's claim is its caller's (`pushStep`, `endPushStep` by `claim`).
+	version: 34,
 	params: {},
 	members: {
 		...RUNS_MEMBERS,
@@ -854,15 +855,13 @@ export const ThingsStore = thingsPlugin.local("store", {
 		sessionRequestPage: method(obj({ session: SessionId, page: SessionRequestPageArgs }), SessionRequestPage),
 		readSessionRequest: method(obj({ session: SessionId, request: RequestId }), SessionRequestRow),
 		raiseSessionRequest: method(obj({ session: SessionId, ask: SessionRequestRaise }), SessionRequestReceipt),
-		raiseRoleRequest: method(obj({ session: SessionId, ask: RoleRequestRaise }), SessionRequestReceipt),
 		withdrawSessionRequest: method(obj({ session: SessionId, request: RequestId }), SessionRequestReceipt),
 		inboxChanges: queries(str(), { latest: obj({ person: PersonId }) }),
 		requestAccessRevision: str(),
 		requestRecipients: queries(bool(), { one: obj({ request: RequestId, person: PersonId }) }),
 		requestHeads: queries(RequestHead, { one: obj({ request: RequestId }) }),
 		raise: method(obj({ ...ServerRequestFields, caller: opt(Caller) }), RaisedRequest),
-		raiseThingRequest: method(RaiseThingRequest, RaisedRequest),
-		readRequest: method(obj({ request: RequestId, person: PersonId }), StoredRequestView),
+		readRequest: method(obj({ request: RequestId, person: PersonId, at: opt(RequestReadAt) }), StoredRequestView),
 		answerRequest: method(
 			obj({ request: RequestId, person: PersonId, answer: RequestValue }),
 			union([RequestOutcome, nul()]),
