@@ -919,6 +919,21 @@ class ModelChangeEntry extends SessionTreeEntry {
   /// New model identifier.
   final String modelId;
 
+  /// Base URL of the OpenAI-compatible API, when recorded.
+  final String? baseUrl;
+
+  /// Maximum context window in tokens, when recorded.
+  final int? contextWindow;
+
+  /// Whether the model supports image inputs, when recorded.
+  final bool? supportsVision;
+
+  /// Whether the model supports extended thinking, when recorded.
+  final bool? supportsThinking;
+
+  /// Whether the model supports tool/function calling, when recorded.
+  final bool? supportsTools;
+
   /// Creates a model change entry.
   const ModelChangeEntry({
     required super.id,
@@ -926,7 +941,27 @@ class ModelChangeEntry extends SessionTreeEntry {
     required super.timestamp,
     required this.provider,
     required this.modelId,
+    this.baseUrl,
+    this.contextWindow,
+    this.supportsVision,
+    this.supportsThinking,
+    this.supportsTools,
   });
+
+  /// The model descriptor this entry restores.
+  ///
+  /// Fields the entry does not carry fall back to [Model]'s defaults; the
+  /// context window defaults to 128k for entries written before the
+  /// descriptor was persisted.
+  Model toModel() => Model(
+        provider: provider,
+        modelId: modelId,
+        contextWindow: contextWindow ?? 128000,
+        baseUrl: baseUrl,
+        supportsVision: supportsVision ?? false,
+        supportsThinking: supportsThinking ?? false,
+        supportsTools: supportsTools ?? true,
+      );
 }
 
 /// A compaction summary entry.

@@ -272,6 +272,38 @@ void main() {
       expect(entries[2], isA<ModelChangeEntry>());
     });
 
+    // pi#200: the descriptor must survive the JSONL round-trip, or resume
+    // rebuilds an OpenAI-default model even when it was persisted.
+    test('round-trips a model change descriptor', () async {
+      await storage.appendEntry(ModelChangeEntry(
+        id: 'e1',
+        parentId: '',
+        timestamp: DateTime.now(),
+        provider: 'subq',
+        modelId: 'subq-large',
+        baseUrl: 'https://api.subq.example/v1',
+        contextWindow: 200000,
+        supportsVision: true,
+        supportsThinking: true,
+        supportsTools: false,
+      ));
+      await storage.close();
+
+      final storage2 = JsonlSessionStorage(tempPath);
+      await storage2.init();
+      final entries = await storage2.loadEntries();
+      await storage2.close();
+
+      final entry = entries.single as ModelChangeEntry;
+      expect(entry.provider, 'subq');
+      expect(entry.modelId, 'subq-large');
+      expect(entry.baseUrl, 'https://api.subq.example/v1');
+      expect(entry.contextWindow, 200000);
+      expect(entry.supportsVision, isTrue);
+      expect(entry.supportsThinking, isTrue);
+      expect(entry.supportsTools, isFalse);
+    });
+
     test('handles compaction entries', () async {
       await storage.appendEntry(CompactionEntry(
         id: 'e1',

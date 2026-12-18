@@ -53,7 +53,19 @@ class Session {
   }
 
   /// Appends a model change entry.
-  Future<String> appendModelChange(String provider, String modelId) async {
+  ///
+  /// The optional descriptor fields travel with the entry so a resumed
+  /// conversation restores the endpoint, context window and capabilities
+  /// instead of rebuilding an OpenAI-default model.
+  Future<String> appendModelChange(
+    String provider,
+    String modelId, {
+    String? baseUrl,
+    int? contextWindow,
+    bool? supportsVision,
+    bool? supportsThinking,
+    bool? supportsTools,
+  }) async {
     final leafId = await _storage.getLeafId();
     final id = _createId();
     final entry = ModelChangeEntry(
@@ -62,6 +74,11 @@ class Session {
       timestamp: DateTime.now(),
       provider: provider,
       modelId: modelId,
+      baseUrl: baseUrl,
+      contextWindow: contextWindow,
+      supportsVision: supportsVision,
+      supportsThinking: supportsThinking,
+      supportsTools: supportsTools,
     );
     await _storage.appendEntry(entry);
     await _storage.setLeafId(id);
@@ -156,9 +173,8 @@ class Session {
           messages.add(msg);
         case ThinkingLevelChangeEntry(level: final lvl):
           thinkingLevel = lvl;
-        case ModelChangeEntry(:final provider, :final modelId):
-          model = Model(
-              provider: provider, modelId: modelId, contextWindow: 128000);
+        case final ModelChangeEntry entry:
+          model = entry.toModel();
         case CompactionEntry():
           break;
         case BranchSummaryEntry():
