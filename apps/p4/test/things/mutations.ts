@@ -1292,6 +1292,38 @@ const RESHAPED: Mutation[] = [
 		tests: [WORKSPACE_OBJECT],
 	},
 	{
+		rule: "target §8: a child's own access leaves out the viewer",
+		file: "src/things/world-views.ts",
+		find: 'if (row.role === "none" || row.partyKey === state.key) continue;',
+		replace: 'if (row.role === "none") continue;',
+		tests: [WORKSPACE_OBJECT],
+		fails: "Kid:false:2,Other:false:0,Secret:true:0",
+	},
+	{
+		rule: "target §8: a child's own access leaves out owners",
+		file: "src/things/world-views.ts",
+		find: '(row.party.kind === "person" && !this.#w.isOwner(row.party.person))',
+		replace: 'row.party.kind === "person"',
+		tests: [WORKSPACE_OBJECT],
+		fails: "Kid:false:2,Other:false:0,Secret:true:0",
+	},
+	{
+		rule: "target §8: a role row at a child tells its own access to every viewer of the level",
+		file: "src/things/world-views.ts",
+		find: "if (line !== undefined) this.#ownAccessOf(line, touch);\n\t\t}\n\t\tfor (const person of b.persons) {",
+		replace: "}\n\t\tfor (const person of b.persons) {",
+		tests: [WORKSPACE_OBJECT],
+		fails: "a row given at Other",
+	},
+	{
+		rule: "target §8: an owner flag given or taken tells the own access of the places with the person's rows",
+		file: "src/things/world-views.ts",
+		find: "for (const person of b.persons) {",
+		replace: "for (const person of [] as PersonId[]) {",
+		tests: [WORKSPACE_OBJECT],
+		fails: "Zed an owner",
+	},
+	{
 		rule: 'target §8: `Workspace { workspace: "" }` is Pi',
 		file: "src/things/world.ts",
 		find: 'return workspace === "" ? this.pi : workspace;',
@@ -3528,6 +3560,36 @@ const ARCHIVE: readonly Mutation[] = [
 	},
 ];
 
+/** The agents' `move` and `preview-move` tools (`move-tool.ts`, `parent-move.ts`). */
+const MOVE_TOOL = "plugins/harness/test/move-tool.test.ts";
+
+const MOVE: readonly Mutation[] = [
+	{
+		rule: "move needs Move in `to`",
+		file: "plugins/harness/move-tool.ts",
+		find: "\tif (move === undefined) {\n",
+		replace: "\tif (move === null) {\n",
+		tests: [MOVE_TOOL],
+		fails: "no Move in `to` refused",
+	},
+	{
+		rule: "move needs Move where the thing lives",
+		file: "plugins/harness/move-tool.ts",
+		find: '\tawait moveAt(from, thing, "move", ctx);\n',
+		replace: "",
+		tests: [MOVE_TOOL],
+	},
+	{
+		rule: "move and preview-move read the move's report under its own check",
+		file: "plugins/harness/move-tool.ts",
+		find: "\t\treturn { ...parent, report: taken(preview.report.value) };",
+		replace:
+			"\t\treturn { ...parent, report: taken({ things: [], unseenThings: 0, parties: [], unseenParties: 0, groupUses: { roles: 0, invites: 0 }, choices: [], archivedLeftOut: false }) };",
+		tests: [MOVE_TOOL],
+		fails: "the document at From is lost",
+	},
+];
+
 /** `RolePlaces` with `activity`: each row's made, touched and attention, live (`role-places.ts`). */
 const ROLE_PLACES_ACTIVITY: readonly Mutation[] = [
 	{
@@ -4922,7 +4984,7 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "the invite sheet says the agents' read was refused (page audit, M2b review)",
 		file: "plugins/things/invite-dialog.tsx",
-		find: "\t\t\t\t<HoldError hold={agents} />\n",
+		find: "\t\t\t<HoldError hold={agents} />\n",
 		replace: "",
 		tests: [READ_STATES],
 		fails: "the invite preview's two reads, each in words",
@@ -5699,8 +5761,8 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "a session's agent is labelled by name only for a reader present in that session",
 		file: "src/things/labels.ts",
-		find: "return r.rules.presentAt(party.session, who) ? labelled(line) : UNNAMED;",
-		replace: "return labelled(line);",
+		find: "return rules.presentAt(line.workspace, who) ? { label: line.name, unnamed: false, sort: line.sort } : UNNAMED;",
+		replace: "return { label: line.name, unnamed: false, sort: line.sort };",
 		tests: ["test/things/picker.test.ts", "test/things/list-objects.test.ts"],
 	},
 	{
@@ -7099,8 +7161,8 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "ERNDL-1346 s4: the store installs the owners anew when an owner registers, goes or changes",
 		file: "src/things/store.ts",
-		find: "\t\tself.on(interfaces, () => {\n\t\t\tinstallKinds();\n",
-		replace: "\t\tself.on(interfaces, () => {\n",
+		find: "\t\tself.on(interfaces, () => void installKinds());",
+		replace: "\t\tself.on(interfaces, () => {});",
 		tests: ["test/things/thing-as.test.ts"],
 	},
 	{
@@ -7386,8 +7448,8 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "an agent is named only for a reader present in its session",
 		file: "src/things/labels.ts",
-		find: "return r.rules.presentAt(party.session, who) ? labelled(line) : UNNAMED;",
-		replace: "return labelled(line);",
+		find: "return rules.presentAt(line.workspace, who) ? { label: line.name, unnamed: false, sort: line.sort } : UNNAMED;",
+		replace: "return { label: line.name, unnamed: false, sort: line.sort };",
 		tests: ["test/things/list-objects.test.ts", "test/things/locate.test.ts"],
 	},
 	{
@@ -7900,6 +7962,7 @@ const MUTATIONS: readonly Mutation[] = [
 	...RENAME,
 	...REMOVE,
 	...ARCHIVE,
+	...MOVE,
 	...ROLE_PLACES_ACTIVITY,
 	...KEPT,
 	...PEOPLE,
@@ -8216,6 +8279,14 @@ const MUTATIONS: readonly Mutation[] = [
 		tests: [MAKE_POLICY],
 	},
 	{
+		rule: "policy: an entry on an interface its owner lets no policy restrict is reported not applied",
+		file: "src/things/policy-store.ts",
+		find: "\t\t\t\t: unrestrictable.has(name)\n",
+		replace: "\t\t\t\t: false\n",
+		tests: ["test/things/policy-store.test.ts"],
+		fails: "an entry on an unrestrictable interface reported not applied",
+	},
+	{
 		rule: "policy: an entry on an interface policy can't restrict binds none of its kinds",
 		file: "src/things/policy-compile.ts",
 		find: "const bound = viaInterface ? shared : NO_ENTRIES;",
@@ -8482,6 +8553,14 @@ const MUTATIONS: readonly Mutation[] = [
 		fails: "a request past due at commit cannot make a thing",
 	},
 	{
+		rule: "Make suggestions must match the requested kind before storage",
+		file: "src/things/request-store.ts",
+		find: "const problem = checkValue(schema, prefill);",
+		replace: "const problem = undefined;",
+		tests: ["test/things/request-thing.test.ts"],
+		fails: "Missing expected rejection",
+	},
+	{
 		rule: "Make requests keep the original target category after a reload",
 		file: "src/things/request-thing.ts",
 		find: 'if (target.category === "kind") {',
@@ -8614,6 +8693,89 @@ const MUTATIONS: readonly Mutation[] = [
 		fails: "an answer expiring at commit is refused",
 	},
 	{
+		rule: "A registered request type must opt in to worker raises",
+		file: "src/things/request-store.ts",
+		find: "if (this.#declaration(ask.type)?.workerRaise !== true) throw unavailableType();",
+		replace: "",
+		tests: ["test/things/request-session.test.ts"],
+		fails: "Missing expected rejection",
+	},
+	{
+		rule: "Worker raises require Participant at an explicit ordinary target",
+		file: "src/things/store.ts",
+		find: 'return target !== "none" && reaches(target, participant);',
+		replace: "return true;",
+		tests: ["test/things/request-session.test.ts"],
+		fails: "Missing expected rejection",
+	},
+	{
+		rule: "Every admitted worker request records its conversation origin",
+		file: "src/things/request-store.ts",
+		find: "const receipt = await this.#raise(tx, { ...ask, workspace, by, key }, origin);",
+		replace:
+			"const receipt = await this.#raise(tx, { ...ask, workspace, by, key }, ask.type === Question.name ? origin : undefined);",
+		tests: ["test/things/request-session.test.ts"],
+		fails: "an admitted worker raise records its origin",
+	},
+	{
+		rule: "A worker retry reuses its pre-delivery request even without an origin",
+		file: "src/things/request-store.ts",
+		find: "} else if (type !== ThingRequestForm && (existing.origin !== undefined || type === Question)) {",
+		replace: "} else if (type !== ThingRequestForm) {",
+		tests: ["test/things/request-session.test.ts"],
+		fails: "a pre-delivery retry returns the original receipt",
+	},
+	{
+		rule: "Worker request notices do not depend on the plugin still being registered",
+		file: "src/things/request-store.ts",
+		find: "row.origin !== undefined &&\n\t\t\trow.type !== Question.name",
+		replace:
+			"row.origin !== undefined &&\n\t\t\trow.type !== Question.name &&\n\t\t\tthis.#declaration(row.type) !== undefined",
+		tests: ["test/things/request-session.test.ts"],
+		fails: "a notice is delivered without consulting the type registry",
+	},
+	{
+		rule: "A worker cannot narrow the Role request electorate",
+		file: "src/things/request-store.ts",
+		find: 'if (ask.to !== undefined) throw invalid("args", "A role request must use the workspace\'s Admins.");',
+		replace: "",
+		tests: ["test/things/request-role.test.ts"],
+		fails: "a role request cannot override its Admin recipients",
+	},
+	{
+		rule: "Version 1 worker raises adapt to Question",
+		file: "src/things/request-objects.ts",
+		find: "accepts: { 1: { methods: { raise: { args: (ask) => ({ ...ask, type: Question.name }) } } } },",
+		replace: 'accepts: { 1: { methods: { raise: { args: (ask) => ({ ...ask, type: "unknown" }) } } } },',
+		tests: ["test/things/request-worker-compat.test.ts"],
+		fails: "The request type is unavailable.",
+	},
+	{
+		rule: "Approving a Role request for the same direct rung leaves the grant untouched",
+		file: "src/things/request-store.ts",
+		find: "\t\tif (current?.role === role) return;\n",
+		replace: "",
+		tests: ["test/things/request-role.test.ts"],
+		fails: "identical approval keeps the old grant and its author",
+	},
+	{
+		rule: "An exact replay retrieves the settled Role request instead of looking for a pending one",
+		file: "src/things/request-store.ts",
+		find: "if (match !== undefined) {\n\t\t\t\tconst { request, status } = await this.readSession(tx, session, match.request);",
+		replace:
+			"if (false && match !== undefined) {\n\t\t\t\tconst { request, status } = await this.readSession(tx, session, match.request);",
+		tests: ["test/things/request-role.test.ts"],
+		fails: "an exact Role retry returns the prior decline instead of joining the replacement",
+	},
+	{
+		rule: "Purging a Role request removes its invocation receipts",
+		file: "src/things/request-store.ts",
+		find: "if (row.type === AskRole.name) tx.deleteWhere(this.#roleInvocations, (r) => eq(r.request, row.request));",
+		replace: "",
+		tests: ["test/things/request-role.test.ts"],
+		fails: "purge leaves no Role retry links",
+	},
+	{
 		rule: "A worker may only hold its own session request history",
 		file: "src/things/request-objects.ts",
 		find: 'session !== NO_WORKSPACE && principal.kind === "worker" && principal.session === session',
@@ -8632,28 +8794,47 @@ const MUTATIONS: readonly Mutation[] = [
 	{
 		rule: "A request id raised by another session looks missing to its reader",
 		file: "src/things/request-store.ts",
-		find: 'if (row?.by.kind !== "agent" || row.by.session !== session) throw requestNotGiven();',
-		replace: 'if (row?.by.kind !== "agent") throw requestNotGiven();',
+		find: `if (row?.by.kind !== "agent" || row.by.session !== session) throw requestNotGiven();
+		return sessionRequestStatus(row);`,
+		replace: `if (row?.by.kind !== "agent") throw requestNotGiven();
+		return sessionRequestStatus(row);`,
 		tests: ["test/things/request-session.test.ts"],
 		fails: "another session's request looks missing",
 	},
 	{
-		rule: "A worker may withdraw only its own session's Question",
+		rule: "A worker may withdraw only its own session's request",
 		file: "src/things/request-store.ts",
-		find: 'if (row?.by.kind !== "agent" || row.by.session !== session || row.type !== Question.name) throw requestNotGiven();',
-		replace: 'if (row?.by.kind !== "agent" || row.type !== Question.name) throw requestNotGiven();',
+		find: `if (row?.by.kind !== "agent" || row.by.session !== session) throw requestNotGiven();
+		// Preserve withdrawal of built-ins from before conversation membership was stored.`,
+		replace: `if (row?.by.kind !== "agent") throw requestNotGiven();
+		// Preserve withdrawal of built-ins from before conversation membership was stored.`,
 		tests: ["test/things/request-session.test.ts"],
 		fails: "another session's request looks missing to withdraw",
 	},
 	{
+		rule: "A coalesced Role request keeps each conversation's delivery job",
+		file: "src/things/request-delivery.ts",
+		find: `return delivery.kind === "card" || delivery.kind === "notice" ? \`\${key}:\${delivery.conversation}\` : key;`,
+		replace: "return key;",
+		tests: ["test/things/request-role.test.ts"],
+		fails: "each joined conversation keeps its own card job",
+	},
+	{
 		rule: "A request delivery rechecks retention after the bridge comes back",
 		file: "src/things/request-delivery.ts",
-		find: `					// The bridge can be absent until after retention purged the request.
-					if (!(await store.available(args, once))) return;
-`,
-		replace: "",
+		find: `					const delivery = await store.resolve(args, once);
+					if (delivery === undefined) return;`,
+		replace: "\t\t\t\t\tconst delivery = (await store.resolve(args, once)) ?? args.delivery;",
 		tests: ["test/things/request-session.test.ts"],
 		fails: "only the request retained when the bridge returns may be sent",
+	},
+	{
+		rule: "Legacy Question delivery jobs retire their answer-bearing records without a bridge",
+		file: "src/things/request-delivery.ts",
+		find: "\t\tfor (const { id } of blocked) await retired.abort(id, ctx);\n",
+		replace: "",
+		tests: ["test/things/request-session.test.ts"],
+		fails: "no legacy copy remains without the bridge",
 	},
 	{
 		rule: "The actionable Inbox cursor requires another eligible row",
@@ -8811,6 +8992,111 @@ const MUTATIONS: readonly Mutation[] = [
 		replace: "return request;",
 		tests: [POLICY_LOCKS],
 		fails: "an older request: fenced",
+	},
+	{
+		rule: "seed-bound-asks-access: binding a lock's seed drops the access memos (it comes down through quiet places)",
+		file: "src/things/policy-locks.ts",
+		find: "if (a === undefined || b === undefined || a.seed !== b.seed) {",
+		replace: "if (a === undefined || b === undefined) {",
+		tests: ["test/things/world.test.ts"],
+		fails: "the quiet project gives the seed, Edit withheld",
+	},
+	{
+		rule: "kinds-with-their-policy: the World answers a new registration under the policy installed with it",
+		file: "src/things/store.ts",
+		find: "\t\t\tconst change = ownersChanged ? policy.interfacesChanged() : policy.resolveAgain();\n\t\t\tlookup = undefined;\n\t\t\tworld?.kindsChanged();\n",
+		replace:
+			"\t\t\tlookup = undefined;\n\t\t\tworld?.kindsChanged();\n\t\t\tconst change = ownersChanged ? policy.interfacesChanged() : policy.resolveAgain();\n",
+		tests: ["test/things/world.test.ts"],
+		fails: "the quiet project gives the seed, Edit withheld",
+	},
+	{
+		rule: "push-answer-outlives-pusher: a push answered after its pusher ended is still recorded",
+		file: "src/things/policy-push.ts",
+		find: "withAbortSignal(giveUp.signal, withoutAbortSignal(ctx)),",
+		replace: "withAbortSignal(giveUp.signal, ctx),",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "pushed once, never again by the new registration",
+	},
+	{
+		rule: "push-record-outlives-pusher: a late answer is recorded through the server's root, not the pusher's references",
+		file: "src/things/policy-push.ts",
+		find: "await atStore(host, (things, scoped) => things.setPushed({ kind: this.#kind, values, generation }, scoped), ctx);",
+		replace: "await this.#s.store.setPushed({ kind: this.#kind, values, generation }, withoutAbortSignal(ctx));",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "the late answer recorded: pushed once",
+	},
+	{
+		rule: "push-unanswered-given-up: a push not answered within the deadline after its pusher ended frees the kind",
+		file: "src/things/policy-push.ts",
+		find: '.addEventListener("abort", () => giveUp.abort(UNANSWERED), { once: true });',
+		replace: '.addEventListener("abort", () => {}, { once: true });',
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "pushed again by the new registration",
+	},
+	{
+		rule: "push-given-up-sealed: a given-up apply's root is cancelled, so its write after the give-up can't land",
+		file: "src/things/policy-push.ts",
+		find: "withAbortSignal(giveUp.signal, withoutAbortSignal(ctx)),",
+		replace: "withoutAbortSignal(ctx),",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "the given-up apply's scope sealed",
+	},
+	{
+		rule: "push-claim-ended-in-its-turn: a waiting claim ended in the turn its kind is freed isn't taken",
+		file: "src/things/policy-records.ts",
+		find: "\t\t\tif (stopped) throw CLAIM_ENDED;",
+		replace: "",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "isn't taken",
+	},
+	{
+		rule: "cancelled-write-refused-at-commit: a value write whose call was cancelled by its commit doesn't commit",
+		file: "src/things/policy.ts",
+		find: "\tctx.abortSignal?.throwIfAborted();\n\tconst now = policyNow(policy);",
+		replace: "\tconst now = policyNow(policy);",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "a given-up write never lands, queued or not",
+	},
+	{
+		rule: "push-steps-one-at-a-time: a kind's next step begins once its running step ended",
+		file: "src/things/policy-records.ts",
+		find: "\t\t\t\tawait awaitWithContext(Promise.race([running.promise, ended.promise]), context);",
+		replace: "\t\t\t\tbreak;",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "the kind's next step waits for the running one",
+	},
+	{
+		rule: "push-claim-ended-while-waiting: a claim ended while it waits for its turn stops its wait",
+		file: "src/things/policy-records.ts",
+		find: "\t\t\twaiting(CLAIM_ENDED);",
+		replace: "",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "a claim ended while it waits stops its wait",
+	},
+	{
+		rule: "missed-seed-wakes: a seed made while the conversion that found it missing ran wakes the next step",
+		file: "src/things/policy-push.ts",
+		find: "if (waits.some((kind) => this.#available(kind, seeds) !== undefined)) this.#s.missed();",
+		replace: "",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "the reference pushed without another file event",
+	},
+	{
+		rule: "waits-on-available-seeds: a seed whose kind's plugin went is no seed to wake on",
+		file: "src/things/policy-push.ts",
+		find: "return this.#s.seedName(kind) === undefined ? undefined : seeds[kind];",
+		replace: "return seeds[kind];",
+		tests: ["test/things/policy-push-lifetime.test.ts"],
+		fails: "the independent field pushed",
+	},
+	{
+		rule: "a link to share waits for the Pi's public origin",
+		file: "src/things/public-href.ts",
+		find: 'const origin = hold.kind === "ready" ? hold.held.data.origin : undefined;',
+		replace: 'const origin = hold.kind === "ready" ? hold.held.data.origin : null;',
+		tests: ["test/public-href.test.tsx"],
+		fails: "nothing before the public origin answered",
 	},
 ];
 

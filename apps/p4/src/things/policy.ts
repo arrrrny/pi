@@ -10,6 +10,7 @@ import {
 	ChordError,
 	type Context,
 	forbidden,
+	isChordError,
 	type JsonValue,
 	type KindName,
 	lit,
@@ -30,7 +31,7 @@ import type { ConfigGeneration, ConfigLayer } from "../api/v1/shared/config-laye
 import type { Block } from "./block.ts";
 import type { RegisteredKind } from "./contract.server.ts";
 import type { KindFacts } from "./kind-facts.ts";
-import { messages } from "./messages.ts";
+import { messages, refusalKey } from "./messages.ts";
 import {
 	atLeast,
 	type CompiledPolicy,
@@ -357,16 +358,31 @@ export function lockRefusal(
 	});
 }
 
+/** Whether `error` is a lock's refusal of a write (`lockRefusal`, `checkLocks`): what a writer falls back on. */
+export function isLockRefusal(error: unknown): boolean {
+	return isChordError(error, "forbidden") && refusalKey(error) === "policyLocked";
+}
+
+/** Whether `error` is the refusal of a thing's removal while a lock keeps it (`keptRefusal`'s, the thing itself). */
+export function isKeptRefusal(error: unknown): boolean {
+	return isChordError(error, "forbidden") && refusalKey(error) === "policyKept";
+}
+
 /**
  * `lockRefusal` over each change of thing `thing` of kind `kind`, for a store write's `tx.check`, through the factory's
- * handle `policy`: throws the first refusal, and `policyUnavailable` while the things store isn't open.
+ * handle `policy`: throws the first refusal, and `policyUnavailable` while the things store isn't open. A write whose
+ * call `ctx` was cancelled by its commit is refused too (its cancellation's reason): a write queued before its caller
+ * went (a person's page gone, a push given up) never lands after the caller was told it failed.
  */
 export function checkLocks(
 	policy: Pick<NativeWatchable<PolicyNow | undefined>, "value">,
 	kind: KindName,
 	thing: ThingId,
 	changes: readonly { readonly field: string; readonly from: JsonValue; readonly to: JsonValue }[],
+	ctx: Pick<Context, "abortSignal">,
 ): void {
+	// Chord drops a transaction's cancellation once it is queued: the commit's check is where a cancelled call stops.
+	ctx.abortSignal?.throwIfAborted();
 	const now = policyNow(policy);
 	for (const { field, from, to } of changes) {
 		const refused = lockRefusal(now, kind, thing, field, from, to);

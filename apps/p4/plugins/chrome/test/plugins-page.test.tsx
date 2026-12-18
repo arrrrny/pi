@@ -176,7 +176,8 @@ describe("the owner's Plugins page", () => {
 	let details: (key: PluginRowKey) => Promise<PluginDetails> = async () => NO_DETAILS;
 	let file: (key: PluginRowKey, file: PluginFileRef) => Promise<PluginText> = async () => ({ kind: "none" });
 	let rechecked: RecheckAnswer = { kind: "applied", seq: 1 };
-	// What `more` waits for after it loaded its window, each call (none: it answers at once).
+	// What `more` waits for before and after it loaded its window, each call (none: it answers at once).
+	let beforeMore: () => Promise<void> = async () => {};
 	let afterMore: () => Promise<void> = async () => {};
 	let topics: (key: PluginRowKey, after: string | null) => Promise<{ topics: TopicRow[]; more: boolean }> =
 		async () => ({
@@ -201,6 +202,7 @@ describe("the owner's Plugins page", () => {
 		sent = [];
 		answer = async () => DELIVERED;
 		rechecked = { kind: "applied", seq: 1 };
+		beforeMore = async () => {};
 		afterMore = async () => {};
 	});
 
@@ -233,6 +235,7 @@ describe("the owner's Plugins page", () => {
 								return rechecked;
 							},
 							more: async (ctx) => {
+								await beforeMore();
 								const loaded = await listed.more(ctx);
 								await afterMore();
 								return loaded;
@@ -448,7 +451,7 @@ describe("the owner's Plugins page", () => {
 		assert.deepEqual(reads, [], "nothing read for the list");
 		const moves = page.log.moves.length;
 		// A plugin with a switch: the row's press turns it, its ⋯ opens its view.
-		await page.user.click(document.querySelector<HTMLElement>('[data-chrome-plugin-more="polls"]')!);
+		await page.user.click(document.querySelector('[data-chrome-plugin="polls"]')!.closest("li")!.querySelector("a")!);
 		const at = pluginsPath({ kind: "view", id: { kind: "plugin", name: ids.plugin("acme.polls") } });
 		await waitFor(() => assert.equal(page.history.url, at));
 		assert.deepEqual(page.log.moves.slice(moves), [{ kind: "push", to: at }], "one push");
@@ -628,6 +631,28 @@ describe("the owner's Plugins page", () => {
 		assert.deepEqual(page.errors, []);
 	});
 
+	// Astra, recheck of ERNDL-1838's final review: a failed ask's Retry stood after the list ended, the row removed.
+	it("says a plugin gone, not a failed ask, once the list ends after the ask failed", async () => {
+		plugins.set(
+			Array.from({ length: 201 }, (_, i) =>
+				i === 200 ? named("p200", "acme.last") : row(`p${String(i).padStart(3, "0")}`),
+			),
+		);
+		let calls = 0;
+		beforeMore = async () => {
+			calls += 1;
+			throw new Error("unavailable");
+		};
+		const page = await open(pluginsPath({ kind: "view", id: { kind: "plugin", name: ids.plugin("acme.last") } }));
+		await waitFor(() => assert.ok(document.querySelector("[data-chrome-plugin-retry]") !== null));
+		// The row goes: the list loaded so far is all of it now.
+		plugins.set(Array.from({ length: 200 }, (_, i) => row(`p${String(i).padStart(3, "0")}`)));
+		await waitFor(() => assert.ok(document.querySelector("[data-chrome-plugin-gone]") !== null));
+		assert.ok(document.querySelector("[data-chrome-plugin-retry]") === null);
+		assert.equal(calls, 1);
+		assert.deepEqual(page.errors, []);
+	});
+
 	it("finds a plugin past the rows loaded so far, and says one gone isn't here any more", async () => {
 		plugins.set(
 			Array.from({ length: 201 }, (_, i) =>
@@ -747,7 +772,7 @@ describe("the owner's Plugins page", () => {
 		await waitFor(() =>
 			assert.equal(
 				document.querySelector("[data-chrome-plugins-own-folder]")?.textContent,
-				"Your plugin folders (p4 paths: plugins) aren't loaded: set by device policy (/etc/pi/pi.json)",
+				"Your plugin folders (pi-roam paths: plugins) aren't loaded: set by device policy (/etc/pi/pi.json)",
 			),
 		);
 		policy.set(NO_POLICY);
@@ -923,7 +948,9 @@ describe("the owner's Plugins page", () => {
 				pluginsPath({ kind: "view", id: { kind: "plugin", name: ids.plugin("acme.chrome") } }),
 				"a required row: a link to its view",
 			);
-			await page.user.click(document.querySelector<HTMLElement>('[data-chrome-plugin-more="notes"]')!);
+			await page.user.click(
+				document.querySelector('[data-chrome-plugin="notes"]')!.closest("li")!.querySelector("a")!,
+			);
 			await waitFor(() =>
 				assert.equal(
 					document.querySelector("[data-chrome-plugin-view]")?.getAttribute("data-chrome-plugin-view"),
