@@ -62,6 +62,21 @@ class Conversation {
   }) async {
     await storage.init();
     final session = Session(storage);
+    if (model != null) {
+      // Persist the initial descriptor so resume restores the endpoint,
+      // context window and capabilities instead of an OpenAI default.
+      await session.appendModelChange(
+        model.provider,
+        model.modelId,
+        name: model.name,
+        baseUrl: model.baseUrl,
+        contextWindow: model.contextWindow,
+        supportsVision: model.supportsVision,
+        supportsThinking: model.supportsThinking,
+        supportsTools: model.supportsTools,
+        extra: model.extra,
+      );
+    }
     final agent = Agent(
       model: model,
       systemPrompt: systemPrompt,
@@ -83,9 +98,11 @@ class Conversation {
   /// model, and thinking level from the persisted entries (crash recovery).
   ///
   /// The host still supplies the [systemPrompt] and [tools] the agent needs;
-  /// everything conversational comes from storage.
+  /// everything conversational comes from storage. Pass [model] to override
+  /// the model restored from the session tree.
   static Future<Conversation> resume(
     SessionStorage storage, {
+    Model? model,
     String? systemPrompt,
     List<AgentTool<dynamic, dynamic>>? tools,
     LoopStreamFn? loopStreamFn,
@@ -101,7 +118,7 @@ class Conversation {
     final session = Session(storage);
     final context = await session.buildContext();
     final agent = Agent(
-      model: context.model,
+      model: model ?? context.model,
       systemPrompt: systemPrompt ?? '',
       thinkingLevel: context.thinkingLevel,
       tools: tools,

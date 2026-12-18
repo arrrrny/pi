@@ -185,6 +185,149 @@ void main() {
       expect(captured!.last, isA<UserMessage>());
     });
 
+    // pi#200: resume must restore the whole model descriptor (endpoint,
+    // window, capabilities), not rebuild a 128k OpenAI default.
+    test('resume restores the model descriptor and reaches the LLM call',
+        () async {
+      final dir = await Directory.systemTemp.createTemp('pi_harness_');
+      final path = '${dir.path}/session.jsonl';
+      addTearDown(() => dir.delete(recursive: true));
+
+      const endpoint = 'https://api.subq.example/v1';
+      const model = Model(
+        provider: 'subq',
+        modelId: 'subq-large',
+        contextWindow: 200000,
+        baseUrl: endpoint,
+        supportsVision: true,
+        supportsThinking: true,
+        supportsTools: false,
+      );
+
+      final first = await Conversation.create(
+        JsonlSessionStorage(path),
+        model: model,
+        systemPrompt: 'sys',
+        loopStreamFn: scriptedStream((_) => [
+              _assistant(AssistantMessage(
+                  content: [const TextBlock('first reply')],
+                  stopReason: StopReason.endTurn)),
+            ]),
+      );
+      await first.prompt('hello');
+      await first.close();
+
+      Model? seen;
+      final resumed = await Conversation.resume(
+        JsonlSessionStorage(path),
+        systemPrompt: 'sys',
+        loopStreamFn: ({
+          required context,
+          required config,
+          required apiKey,
+          required abortSignal,
+        }) {
+          seen = config.model;
+          return Stream<AgentEvent>.fromIterable([
+            _assistant(AssistantMessage(
+                content: [const TextBlock('second reply')],
+                stopReason: StopReason.endTurn)),
+          ]);
+        },
+      );
+      addTearDown(resumed.close);
+
+      final restored = resumed.agent.state.model;
+      expect(restored.provider, 'subq');
+      expect(restored.modelId, 'subq-large');
+      expect(restored.baseUrl, endpoint);
+      expect(restored.contextWindow, 200000);
+      expect(restored.supportsVision, isTrue);
+      expect(restored.supportsThinking, isTrue);
+      expect(restored.supportsTools, isFalse);
+
+      // The real endpoint reaches the call with no streamFn override.
+      await resumed.prompt('again');
+      expect(seen, isNotNull);
+      expect(seen!.baseUrl, endpoint);
+      expect(seen!.contextWindow, 200000);
+    });
+
+    test('resume accepts an explicit model override', () async {
+      final storage = InMemorySessionStorage();
+      final seed = Session(storage);
+      await seed.appendMessage(UserMessage.text('q'));
+
+      const override = Model(
+        provider: 'subq',
+        modelId: 'subq-small',
+        contextWindow: 64000,
+        baseUrl: 'https://api.subq.example/v1',
+      );
+      final conv = await Conversation.resume(
+        storage,
+        model: override,
+        loopStreamFn: scriptedStream((_) => [
+              _assistant(AssistantMessage(
+                  content: [const TextBlock('a')],
+                  stopReason: StopReason.endTurn)),
+            ]),
+      );
+      addTearDown(conv.close);
+
+      expect(conv.agent.state.model.provider, 'subq');
+      expect(conv.agent.state.model.baseUrl, 'https://api.subq.example/v1');
+      expect(conv.agent.state.model.contextWindow, 64000);
+    });
+
+    // pi#200: after a compaction the descriptor sits before the cut point, so
+    // resume must still restore it instead of the OpenAI default.
+    test('resume restores the model descriptor after a compaction', () async {
+      final dir = await Directory.systemTemp.createTemp('pi_harness_');
+      final path = '${dir.path}/session.jsonl';
+      addTearDown(() => dir.delete(recursive: true));
+
+      const endpoint = 'https://api.subq.example/v1';
+      const model = Model(
+        provider: 'subq',
+        modelId: 'subq-large',
+        contextWindow: 200000,
+        baseUrl: endpoint,
+      );
+      final first = await Conversation.create(
+        JsonlSessionStorage(path),
+        model: model,
+        systemPrompt: 'sys',
+        loopStreamFn: scriptedStream((turn) => [
+              _assistant(AssistantMessage(
+                  content: [TextBlock('reply $turn')],
+                  stopReason: StopReason.endTurn,
+                  usage: const Usage(inputTokens: 190000, outputTokens: 100))),
+            ]),
+      );
+      await first.prompt('one');
+      await first.prompt('two');
+
+      final compacted = await first.compact(
+        settings: const CompactionSettings(keepRecentTokens: 1),
+        summarize: (messages, model) async => 'summary of earlier turns',
+      );
+      expect(compacted, isTrue);
+      await first.close();
+
+      final resumed = await Conversation.resume(
+        JsonlSessionStorage(path),
+        systemPrompt: 'sys',
+      );
+      addTearDown(resumed.close);
+
+      final restored = resumed.agent.state.model;
+      expect(restored.provider, 'subq');
+      expect(restored.modelId, 'subq-large');
+      expect(restored.baseUrl, endpoint);
+      expect(restored.contextWindow, 200000);
+    });
+
     test('fork branches the conversation at an earlier entry', () async {
       final storage = InMemorySessionStorage();
       final conv = await Conversation.create(

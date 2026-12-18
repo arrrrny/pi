@@ -212,11 +212,29 @@ Map<String, dynamic> _entryToJson(SessionTreeEntry entry) {
         'type': 'thinkingLevelChange',
         'level': level.name,
       },
-    ModelChangeEntry(:final provider, :final modelId) => {
+    ModelChangeEntry(
+      :final provider,
+      :final modelId,
+      :final name,
+      :final baseUrl,
+      :final contextWindow,
+      :final supportsVision,
+      :final supportsThinking,
+      :final supportsTools,
+      :final extra
+    ) =>
+      {
         ...base,
         'type': 'modelChange',
         'provider': provider,
         'modelId': modelId,
+        if (name != null) 'name': name,
+        if (baseUrl != null) 'baseUrl': baseUrl,
+        if (contextWindow != null) 'contextWindow': contextWindow,
+        if (supportsVision != null) 'supportsVision': supportsVision,
+        if (supportsThinking != null) 'supportsThinking': supportsThinking,
+        if (supportsTools != null) 'supportsTools': supportsTools,
+        if (extra != null) 'extra': extra,
       },
     CompactionEntry(
       :final summary,
@@ -286,6 +304,13 @@ SessionTreeEntry? _entryFromJson(Map<String, dynamic> json) {
         timestamp: timestamp,
         provider: json['provider'] as String,
         modelId: json['modelId'] as String,
+        name: json['name'] as String?,
+        baseUrl: json['baseUrl'] as String?,
+        contextWindow: json['contextWindow'] as int?,
+        supportsVision: json['supportsVision'] as bool?,
+        supportsThinking: json['supportsThinking'] as bool?,
+        supportsTools: json['supportsTools'] as bool?,
+        extra: (json['extra'] as Map<String, dynamic>?),
       ),
     'compaction' => CompactionEntry(
         id: id,

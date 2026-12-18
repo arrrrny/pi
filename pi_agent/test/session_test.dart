@@ -168,6 +168,64 @@ void main() {
         final ctx = await session.buildContext();
         expect(ctx.model.modelId, 'claude-3');
       });
+
+      // pi#200: a model change must restore the whole descriptor, not only
+      // provider and model id, or a resumed conversation talks to the wrong
+      // endpoint with the wrong window and capabilities.
+      test('restores the full model descriptor from a model change', () async {
+        await session.appendModelChange(
+          'subq',
+          'subq-large',
+          baseUrl: 'https://api.subq.example/v1',
+          contextWindow: 200000,
+          supportsVision: true,
+          supportsThinking: true,
+          supportsTools: false,
+        );
+
+        final ctx = await session.buildContext();
+        expect(ctx.model.provider, 'subq');
+        expect(ctx.model.modelId, 'subq-large');
+        expect(ctx.model.baseUrl, 'https://api.subq.example/v1');
+        expect(ctx.model.contextWindow, 200000);
+        expect(ctx.model.supportsVision, isTrue);
+        expect(ctx.model.supportsThinking, isTrue);
+        expect(ctx.model.supportsTools, isFalse);
+      });
+
+      test('a model change without a descriptor keeps the defaults', () async {
+        await session.appendModelChange('anthropic', 'claude-3');
+
+        final ctx = await session.buildContext();
+        expect(ctx.model.contextWindow, 128000);
+        expect(ctx.model.baseUrl, isNull);
+      });
+
+      // pi#200: a compaction summarizes messages; it must not hide the model
+      // or thinking level recorded earlier in the branch.
+      test('keeps model and thinking level across a compaction', () async {
+        await session.appendModelChange(
+          'subq',
+          'subq-large',
+          baseUrl: 'https://api.subq.example/v1',
+          contextWindow: 200000,
+        );
+        await session.appendThinkingLevelChange(ThinkingLevel.high);
+        await session.appendMessage(UserMessage.text('old'));
+        final kept = await session.appendMessage(UserMessage.text('new'));
+        await session.appendCompaction('summary', kept, 1000);
+
+        final ctx = await session.buildContext();
+        expect(ctx.model.provider, 'subq');
+        expect(ctx.model.modelId, 'subq-large');
+        expect(ctx.model.baseUrl, 'https://api.subq.example/v1');
+        expect(ctx.model.contextWindow, 200000);
+        expect(ctx.thinkingLevel, ThinkingLevel.high);
+
+        // The compaction still cuts the summarized messages.
+        expect(ctx.messages.first, isA<CustomMessage>());
+        expect(ctx.messages.whereType<UserMessage>(), hasLength(1));
+      });
     });
 
     group('getBranch', () {
