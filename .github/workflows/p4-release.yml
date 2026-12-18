@@ -8,9 +8,8 @@
 # `contents: read` at least: the jobs here ask for no more, and a called workflow can't have more than its caller gave.
 #
 #   daemons  every system's pi-env daemon, built from the commit (env-daemons.yml): what an npm release of it ships in
-#            pi-env's bin/, and what release-local.ts refuses to build without. build-binaries.yml builds them once for
-#            the whole run (its publish-npm takes the same artifacts), and p4-mac-release.yml once with its build's
-#            version (the app and dl's pieces ship them); both pass `daemons-built`: none built again.
+#            pi-env's bin/, and what release-local.ts refuses to build without. p4-mac-release.yml builds them once with
+#            its build's version (the app and dl's pieces ship them) and passes `daemons-built`: none built again.
 #   release  the checkout installed with model data, the daemons in packages/env/bin/ with mode 755 again (artifacts
 #            lose it), then release:p4:local, which builds p4 and the workspace packages it ships, installs the tarballs
 #            in a temporary folder and runs the release test against it, its device policy case included

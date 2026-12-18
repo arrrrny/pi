@@ -36,7 +36,6 @@
 #               channel's next appcast and the deltas from its builds and checks them, publish.sh uploads them to
 #               dl.earendil.com. It runs only Sparkle's tools (sparkle-tools.sh, pinned), Apple's and this checkout's
 #               scripts on files it checked first: nothing of the app.
-#   p4-build    p4-build.yml (its header), after p4-release, every channel; no key, no environment.
 #   publish-roam  the nightly only; the environment's OIDC claim for dl, none of its secrets: channel.sh asks
 #               pi-roam's nightly under its lock, publish-pieces.sh uploads the pieces, then the manifest. It runs only
 #               this workflow revision's scripts, curl and jq, on p4-build's tar, checked by its sha256 and its entries.

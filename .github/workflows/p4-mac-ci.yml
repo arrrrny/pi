@@ -181,11 +181,15 @@ jobs:
           path: ${{ runner.temp }}/in
           skip-decompress: true
 
+      # The app's path as app-zip.sh unpacked it, which the steps below take.
       - name: Unpack the app
+        id: unpack
         env:
           ZIP: ${{ needs.build.outputs.artifact }}
           SHA256: ${{ needs.build.outputs.sha256 }}
-        run: ./scripts/app-zip.sh unpack "$RUNNER_TEMP/in/$ZIP" "$SHA256" "$RUNNER_TEMP/app"
+        run: |
+          app="$(./scripts/app-zip.sh unpack "$RUNNER_TEMP/in/$ZIP" "$SHA256" "$RUNNER_TEMP/app")"
+          echo "path=$app" >> "$GITHUB_OUTPUT"
 
       - name: Download pi-env's daemons
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -197,7 +201,9 @@ jobs:
         run: chmod -R 755 "$RUNNER_TEMP/pi-env/bin"
 
       - name: Sign the app ad hoc
-        run: ./scripts/sign-app.sh "$RUNNER_TEMP/app/Pi Roam.app" "$RUNNER_TEMP/pi-env"
+        env:
+          APP: ${{ steps.unpack.outputs.path }}
+        run: ./scripts/sign-app.sh "$APP" "$RUNNER_TEMP/pi-env"
 
       - name: Read the payload's Node version
         id: node
@@ -221,7 +227,11 @@ jobs:
           npm run build:offline
 
       - name: Run the app's Pi
-        run: ./scripts/smoke-app.sh "$RUNNER_TEMP/app/Pi Roam.app"
+        env:
+          APP: ${{ steps.unpack.outputs.path }}
+        run: ./scripts/smoke-app.sh "$APP"
 
       - name: Make the DMG
-        run: ./scripts/dmg.sh "$RUNNER_TEMP/app/Pi Roam.app"
+        env:
+          APP: ${{ steps.unpack.outputs.path }}
+        run: ./scripts/dmg.sh "$APP"
