@@ -45,7 +45,14 @@ export interface OAuthCallbackServer<T> {
 }
 
 function sendPage(response: ServerResponse, status: number, html: string): void {
-	response.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+	// This server lives for one sign-in: the page is its last answer, and close() drops every connection
+	// right after it. Without `connection: close` the browser's pool keeps the socket as reusable until it
+	// processes the close, and a later sign-in on the same port can send its callback through the dead one.
+	response.writeHead(status, {
+		"content-type": "text/html; charset=utf-8",
+		"cache-control": "no-store",
+		connection: "close",
+	});
 	response.end(html);
 }
 
