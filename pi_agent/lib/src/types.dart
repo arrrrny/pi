@@ -919,6 +919,12 @@ class ModelChangeEntry extends SessionTreeEntry {
   /// New model identifier.
   final String modelId;
 
+  /// Human-readable model name, when recorded.
+  final String? name;
+
+  /// Additional provider-specific configuration, when recorded.
+  final Map<String, dynamic>? extra;
+
   /// Base URL of the OpenAI-compatible API, when recorded.
   final String? baseUrl;
 
@@ -941,6 +947,8 @@ class ModelChangeEntry extends SessionTreeEntry {
     required super.timestamp,
     required this.provider,
     required this.modelId,
+    this.name,
+    this.extra,
     this.baseUrl,
     this.contextWindow,
     this.supportsVision,
@@ -956,11 +964,13 @@ class ModelChangeEntry extends SessionTreeEntry {
   Model toModel() => Model(
         provider: provider,
         modelId: modelId,
+        name: name,
         contextWindow: contextWindow ?? 128000,
         baseUrl: baseUrl,
         supportsVision: supportsVision ?? false,
         supportsThinking: supportsThinking ?? false,
         supportsTools: supportsTools ?? true,
+        extra: extra,
       );
 }
 

@@ -281,11 +281,13 @@ void main() {
         timestamp: DateTime.now(),
         provider: 'subq',
         modelId: 'subq-large',
+        name: 'SubQ Large',
         baseUrl: 'https://api.subq.example/v1',
         contextWindow: 200000,
         supportsVision: true,
         supportsThinking: true,
         supportsTools: false,
+        extra: {'reasoning': 'high'},
       ));
       await storage.close();
 
@@ -297,11 +299,13 @@ void main() {
       final entry = entries.single as ModelChangeEntry;
       expect(entry.provider, 'subq');
       expect(entry.modelId, 'subq-large');
+      expect(entry.name, 'SubQ Large');
       expect(entry.baseUrl, 'https://api.subq.example/v1');
       expect(entry.contextWindow, 200000);
       expect(entry.supportsVision, isTrue);
       expect(entry.supportsThinking, isTrue);
       expect(entry.supportsTools, isFalse);
+      expect(entry.extra, {'reasoning': 'high'});
     });
 
     test('handles compaction entries', () async {

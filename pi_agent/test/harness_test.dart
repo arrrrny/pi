@@ -280,6 +280,54 @@ void main() {
       expect(conv.agent.state.model.contextWindow, 64000);
     });
 
+    // pi#200: after a compaction the descriptor sits before the cut point, so
+    // resume must still restore it instead of the OpenAI default.
+    test('resume restores the model descriptor after a compaction', () async {
+      final dir = await Directory.systemTemp.createTemp('pi_harness_');
+      final path = '${dir.path}/session.jsonl';
+      addTearDown(() => dir.delete(recursive: true));
+
+      const endpoint = 'https://api.subq.example/v1';
+      const model = Model(
+        provider: 'subq',
+        modelId: 'subq-large',
+        contextWindow: 200000,
+        baseUrl: endpoint,
+      );
+      final first = await Conversation.create(
+        JsonlSessionStorage(path),
+        model: model,
+        systemPrompt: 'sys',
+        loopStreamFn: scriptedStream((turn) => [
+              _assistant(AssistantMessage(
+                  content: [TextBlock('reply $turn')],
+                  stopReason: StopReason.endTurn,
+                  usage: const Usage(inputTokens: 190000, outputTokens: 100))),
+            ]),
+      );
+      await first.prompt('one');
+      await first.prompt('two');
+
+      final compacted = await first.compact(
+        settings: const CompactionSettings(keepRecentTokens: 1),
+        summarize: (messages, model) async => 'summary of earlier turns',
+      );
+      expect(compacted, isTrue);
+      await first.close();
+
+      final resumed = await Conversation.resume(
+        JsonlSessionStorage(path),
+        systemPrompt: 'sys',
+      );
+      addTearDown(resumed.close);
+
+      final restored = resumed.agent.state.model;
+      expect(restored.provider, 'subq');
+      expect(restored.modelId, 'subq-large');
+      expect(restored.baseUrl, endpoint);
+      expect(restored.contextWindow, 200000);
+    });
+
     test('fork branches the conversation at an earlier entry', () async {
       final storage = InMemorySessionStorage();
       final conv = await Conversation.create(

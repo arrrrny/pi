@@ -60,11 +60,13 @@ class Session {
   Future<String> appendModelChange(
     String provider,
     String modelId, {
+    String? name,
     String? baseUrl,
     int? contextWindow,
     bool? supportsVision,
     bool? supportsThinking,
     bool? supportsTools,
+    Map<String, dynamic>? extra,
   }) async {
     final leafId = await _storage.getLeafId();
     final id = _createId();
@@ -74,11 +76,13 @@ class Session {
       timestamp: DateTime.now(),
       provider: provider,
       modelId: modelId,
+      name: name,
       baseUrl: baseUrl,
       contextWindow: contextWindow,
       supportsVision: supportsVision,
       supportsThinking: supportsThinking,
       supportsTools: supportsTools,
+      extra: extra,
     );
     await _storage.appendEntry(entry);
     await _storage.setLeafId(id);
@@ -143,8 +147,10 @@ class Session {
   /// Reconstructs the session context from the current branch.
   ///
   /// When the branch contains a compaction entry, only its summary plus the
-  /// entries from its `firstKeptEntryId` onward are returned — the summarized
-  /// older entries are dropped from the context.
+  /// entries from its `firstKeptEntryId` onward are returned as messages. The
+  /// model and thinking level are branch-wide state, read from the whole
+  /// branch: a compaction summarizes messages, it does not change the model
+  /// the conversation is running on.
   Future<SessionContext> buildContext() async {
     final branch = await getBranch(); // leaf → root
     final chronological = branch.reversed.toList(); // root → leaf
@@ -167,10 +173,10 @@ class Session {
       start = keptIndex >= 0 ? keptIndex : chronological.length;
     }
 
-    for (var i = start; i < chronological.length; i++) {
+    for (var i = 0; i < chronological.length; i++) {
       switch (chronological[i]) {
         case MessageEntry(message: final msg):
-          messages.add(msg);
+          if (i >= start) messages.add(msg);
         case ThinkingLevelChangeEntry(level: final lvl):
           thinkingLevel = lvl;
         case final ModelChangeEntry entry:

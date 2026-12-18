@@ -68,11 +68,13 @@ class Conversation {
       await session.appendModelChange(
         model.provider,
         model.modelId,
+        name: model.name,
         baseUrl: model.baseUrl,
         contextWindow: model.contextWindow,
         supportsVision: model.supportsVision,
         supportsThinking: model.supportsThinking,
         supportsTools: model.supportsTools,
+        extra: model.extra,
       );
     }
     final agent = Agent(

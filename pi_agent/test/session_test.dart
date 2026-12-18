@@ -200,6 +200,32 @@ void main() {
         expect(ctx.model.contextWindow, 128000);
         expect(ctx.model.baseUrl, isNull);
       });
+
+      // pi#200: a compaction summarizes messages; it must not hide the model
+      // or thinking level recorded earlier in the branch.
+      test('keeps model and thinking level across a compaction', () async {
+        await session.appendModelChange(
+          'subq',
+          'subq-large',
+          baseUrl: 'https://api.subq.example/v1',
+          contextWindow: 200000,
+        );
+        await session.appendThinkingLevelChange(ThinkingLevel.high);
+        await session.appendMessage(UserMessage.text('old'));
+        final kept = await session.appendMessage(UserMessage.text('new'));
+        await session.appendCompaction('summary', kept, 1000);
+
+        final ctx = await session.buildContext();
+        expect(ctx.model.provider, 'subq');
+        expect(ctx.model.modelId, 'subq-large');
+        expect(ctx.model.baseUrl, 'https://api.subq.example/v1');
+        expect(ctx.model.contextWindow, 200000);
+        expect(ctx.thinkingLevel, ThinkingLevel.high);
+
+        // The compaction still cuts the summarized messages.
+        expect(ctx.messages.first, isA<CustomMessage>());
+        expect(ctx.messages.whereType<UserMessage>(), hasLength(1));
+      });
     });
 
     group('getBranch', () {

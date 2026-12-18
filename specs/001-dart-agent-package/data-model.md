@@ -234,7 +234,7 @@ class Session {
 
   Future<String> appendMessage(AgentMessage message);
   Future<String> appendThinkingLevelChange(ThinkingLevel level);
-  Future<String> appendModelChange(String provider, String modelId);
+  Future<String> appendModelChange(String provider, String modelId, {String? name, String? baseUrl, int? contextWindow, bool? supportsVision, bool? supportsThinking, bool? supportsTools, Map<String, dynamic>? extra});
   Future<String> appendCompaction(String summary, String firstKeptEntryId, int tokensBefore, {Map<String, dynamic>? details, bool fromHook = false});
   Future<String> appendLabel(String targetId, {String? label});
   Future<SessionContext> buildContext();
@@ -271,6 +271,13 @@ class ThinkingLevelChangeEntry extends SessionTreeEntry {
 class ModelChangeEntry extends SessionTreeEntry {
   final String provider;
   final String modelId;
+  final String? name;
+  final String? baseUrl;
+  final int? contextWindow;
+  final bool? supportsVision;
+  final bool? supportsThinking;
+  final bool? supportsTools;
+  final Map<String, dynamic>? extra;
 }
 
 class CompactionEntry extends SessionTreeEntry {
