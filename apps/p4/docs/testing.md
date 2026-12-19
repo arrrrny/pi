@@ -255,7 +255,8 @@ the store itself.
 **Switching plugins in a test**: a test turns a plugin off or on as the owner's surfaces do, through the server's one
 change queue: `(await t.host.registry(ServerRuntime, ctx)).value.plugins.change({ kind: "switch", request: { plugins:
 ["acme.x"], on: false } }, ctx)` answers `refused`, `delivered` or `owed` (`test/plugin-changes.test.ts`, "switches on
-p4's server"); the owner's `ControlPlugins.switch` adds each plugin's state after (`plugins/control/test/switches.test.ts`).
+Pi Roam's server"); the owner's `ControlPlugins.switch` adds each plugin's state after
+(`plugins/control/test/switches.test.ts`).
 A plugin off from the start goes into the Pi's `pi.json` before the server starts (`{ "plugins": { "off": ["acme.x"] }
 }` in `t.dataDir`), or `leaveOut` drops a built-in's folder altogether. `test/optional-off.test.ts` keeps every optional
 built-in removable: each left out, and each switched off with `others: "leave"`, the owner's page still draws the shell,
@@ -541,7 +542,7 @@ function opened(viewport: Viewport, ticks: StandInPlace["ticks"] = undefined): P
   that doesn't clean up show in the case, and a case that fails under it has its bug in the component, fixed there;
   under the page's host, its Markdown engines and the code colors' Shiki, one Shiki as the page's, and its page holds: a
   page test drawing a tool step's code or a transcript loads Shiki and its grammars in jsdom; `rendered` counts commits,
-  so a render counts once), `screen` (Testing Library's queries over the page), `user` (`user-event`), `behavior` (the setters:
+  so a render counts once), `screen` (Testing Library's queries over the page), `user` (`user-event`; each action waits for a check phase first, so React's effects of a commit its scheduler deferred under load have run: a just-drawn element has its listeners), `behavior` (the setters:
   `setFacts`, `setMark`, `setTicks` (a place's: a tick list, `"inert"` or `"none"`, denied; a thing's `[]`: not let in,
   out of the things list, bare in the management listing), `setMakes` (what the person may make at a place; it and a seed's `makes` sorted as the server sorts them), `rename`,
   `addChild`, `removeChild`, `setThings` (marks given
@@ -701,7 +702,8 @@ direction and the phone's real drawer), at the one width its browser-only step n
   `openPage({ …, allowWarnings: "<why>" })` or `browser.allowWarnings(why)`); `browser.leave()` takes the page to
   `about:blank`, so what its mounted components read and never used is reported before the last look (`paging` and
   the hooks world's `closeChecked` do it). A test server's `errors` holds its failures only: an apply's note that it
-  still waits (every minute it goes on, as under load) is no failure and goes to `waiting`. `onPages(component, runs,
+  still waits (every minute it goes on, as under load) is no failure and goes to `waiting`, and the log's line of an
+  error a page hit (the page's own, in its browser's errors) to `pageErrors`. `onPages(component, runs,
   check)` (`test/page-tools.ts`) runs a component on the things probe without the chrome, one case per run of `runs`
   (`EVERY_ROLE`: the owner, an Editor and a guest at `DESKTOP_LIGHT`; or the one run its case needs), each leaving the
   page before its checks; an app opens its page with `openPage` at the look it needs (`LOOKS`).

@@ -6,7 +6,7 @@
 // the server, the plugins switched, the source, the new plugin), where it stands, and Plugins, the owner's Plugins
 // page; what it answered is its step's, in the steps view.
 
-import { FileCard, IconButton } from "@earendil-works/elanor-react";
+import { FileCard, IconButton, Tooltip } from "@earendil-works/elanor-react";
 import type { MessageData } from "@earendil-works/p4/v1";
 import {
 	homePath,
@@ -65,6 +65,13 @@ export const LIST_CARD: ToolCard = {
 	summary: (count) => ({ message: messages.message("cardLists", count), count }),
 };
 
+/** The errors tool's card: reading, read, or failed. */
+export const ERRORS_CARD: ToolCard = {
+	describe: (call) => ({ kind: "tool", verb: errorsWords(call) }),
+	running: () => ({ kind: "tool", verb: messages.message("cardErrorsReading") }),
+	summary: (count) => ({ message: messages.message("cardErrorsReads", count), count }),
+};
+
 /** A switch's words: which plugin (or how many) it turns on or off, then turned, or failed. */
 function switchWords(call: CardCall): MessageData {
 	if (failed(call)) return messages.message("cardSwitchFailed");
@@ -86,6 +93,13 @@ function switchOf(call: CardCall): { readonly plugins: readonly string[]; readon
 	if (!Array.isArray(plugins) || typeof on !== "boolean") return undefined;
 	const names = plugins.filter((name) => typeof name === "string");
 	return names.length === 0 ? undefined : { plugins: names, on };
+}
+
+/** The errors tool's words: reading, read, or failed. */
+function errorsWords(call: CardCall): MessageData {
+	return messages.message(
+		failed(call) ? "cardErrorsFailed" : call.status === "done" ? "cardErrorsRead" : "cardErrorsReading",
+	);
 }
 
 /** A list's words: listing, listed, or failed. */
@@ -275,6 +289,7 @@ function ControlItem({
 	readonly state: string;
 }) {
 	const { t } = useMessages(messages);
+	const label = t("itemOpenPlugins");
 	const description = failed(call)
 		? (firstLine(call.error ?? call.output) ?? t("itemFailed"))
 		: call.status === "done"
@@ -291,9 +306,20 @@ function ControlItem({
 			</FileCard.Title>
 			<FileCard.Description>{description}</FileCard.Description>
 			<FileCard.Actions>
-				<IconButton aria-label={t("itemPlugins")} hierarchy="tertiary" onClick={() => navigate(PLUGINS_PAGE)}>
-					<OpenInFullIcon />
-				</IconButton>
+				<Tooltip.Root>
+					<Tooltip.Trigger
+						render={
+							<IconButton aria-label={label} hierarchy="tertiary" onClick={() => navigate(PLUGINS_PAGE)}>
+								<OpenInFullIcon />
+							</IconButton>
+						}
+					/>
+					<Tooltip.Portal>
+						<Tooltip.Positioner>
+							<Tooltip.Popup>{label}</Tooltip.Popup>
+						</Tooltip.Positioner>
+					</Tooltip.Portal>
+				</Tooltip.Root>
 			</FileCard.Actions>
 		</FileCard.Root>
 	);

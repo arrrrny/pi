@@ -43,7 +43,7 @@ the target is decides (each tool is refused, saying why, where it gives no right
 - `rename({ name, workspace?, thing? })`: the session itself (neither given), a place or a thing living at a place
   (Rename). Name your session once, when its topic is clear.
 - `move({ to, workspace? | thing? })` and `preview_move({ workspace, to })`: move a place with everything in it, or a
-  thing, into `to` (Move where it is and in `to`). Read the preview first; when the move takes anything (things,
+  thing, into `to` (Move where it is and in `to`, and Admin of what moves: what you made). Read the preview first; when the move takes anything (things,
   people's roles), tell the person and ask before moving. A moved session keeps its location and model.
 - `archive({ workspace })` and `restore({ workspace })`: archive a place with everything in it, or bring an archived
   one back (Move in its parent). Never your own session or a place above it.
@@ -63,10 +63,10 @@ the target is decides (each tool is refused, saying why, where it gives no right
 - `withdraw({ request })`: closes an open request this session raised, answering its status.
 
 `pi__harness__codemode` (behind code mode): `make({ workspace?, enabled?, maxOutputTokens?, disabled? })`,
-`config({ codemode })`, `switch({ codemode, tool?, on })` and `configure({ codemode, maxOutputTokens? })`, as the coding
-tools' (Edit: Admin for agents). Switched off, code mode leaves every conversation there and below, these tools with
-it: only a person switches it on again, in Settings. `switch` with `tool: "manage"` flips Agents pick their own tools
-instead: off, the agents there lack these four tools.
+`config({ thing })`, `switch({ thing, tool?, on })` and `configure({ thing, maxOutputTokens? })` (make answers
+`{ thing, applies }`), as the coding tools' (Edit: Admin for agents). Switched off, code mode leaves every conversation
+there and below, these tools with it: only a person switches it on again, in Settings. `switch` with `tool: "manage"`
+flips Agents pick their own tools instead: off, the agents there lack these four tools.
 
 ```ts
 const places = await tools.pi__things__workspace__workspaces({ kind: "pi__coding__project" });

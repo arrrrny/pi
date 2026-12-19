@@ -309,10 +309,10 @@ function workerStubs(
 /**
  * The worker scripts of the plugins in `root` (a directory of plugins, as a Pi's roots are), built as a Pi builds them:
  * what a runner's start and reload ship, for a runner's or a wrap's tests without a server. The root is judged as a
- * test server's tested root is (required as a whole, `origin` its plugins' origin: `"earendil"` for p4's own): a folder
- * the manifest's rules refuse (no `plugin.json`, a name it may not take) rejects, naming it. A root that does not exist
- * or holds a plugin discovery refuses rejects, naming the problems; a plugin whose build fails is in the set as its
- * failed build, as a Pi ships it.
+ * test server's tested root is (required as a whole, `origin` its plugins' origin: `"earendil"` for Pi Roam's own): a
+ * folder the manifest's rules refuse (no `plugin.json`, a name it may not take) rejects, naming it. A root that does
+ * not exist or holds a plugin discovery refuses rejects, naming the problems; a plugin whose build fails is in the set
+ * as its failed build, as a Pi ships it.
  */
 export async function workerScripts(
 	root: string,
@@ -439,11 +439,14 @@ export type TestServer = {
 	readonly plugins: Watchable<PluginsState>;
 	/**
 	 * The failures the server reported in the background: a case ends with none. An apply's note that it still waits
-	 * (every minute it goes on, as under load) is no failure: it is in `waiting`.
+	 * (every minute it goes on, as under load) is no failure: it is in `waiting`; nor is the log's line of an error a
+	 * page hit (the page's own, which its browser's errors hold): it is in `pageErrors`.
 	 */
-	readonly errors: readonly Exclude<ServerError, { readonly kind: "apply_waiting" }>[];
+	readonly errors: readonly Exclude<ServerError, { readonly kind: "apply_waiting" | "page_error" }>[];
 	/** The notes of an apply still in flight after another minute, each what it waits on and since when. */
 	readonly waiting: readonly string[];
+	/** The log's lines of the errors people's pages hit (`pi.page-errors`), each new one once. */
+	readonly pageErrors: readonly string[];
 	/** How long its workers idle before they stop themselves. */
 	readonly idleMs: number;
 	/**
@@ -543,7 +546,8 @@ async function startTestServer(
 	const builtIn = options.builtIn ?? PLUGINS;
 	const userRoot = join(dataDir, "plugins");
 	const idleMs = options.idleMs ?? TEST_IDLE_MS;
-	const errors: Exclude<ServerError, { readonly kind: "apply_waiting" }>[] = [];
+	const errors: Exclude<ServerError, { readonly kind: "apply_waiting" | "page_error" }>[] = [];
+	const pageErrors: string[] = [];
 	const waiting: string[] = [];
 	const signIns = testSignIns();
 	const recorder = options.recording === "recorded" ? new InMemoryTelemetryContext() : undefined;
@@ -615,6 +619,7 @@ async function startTestServer(
 				modelCatalogOrigin: options.modelCatalogOrigin ?? null,
 				onError: (error) => {
 					if (error.kind === "apply_waiting") waiting.push(error.error);
+					else if (error.kind === "page_error") pageErrors.push(error.error);
 					else errors.push(error);
 				},
 			},
@@ -655,6 +660,7 @@ async function startTestServer(
 			plugins: server.plugins,
 			errors,
 			waiting,
+			pageErrors,
 			idleMs,
 			client: async (principal, ctx, { host } = {}) => {
 				const headers = {
@@ -755,11 +761,11 @@ export async function omittedNames(builtIn: string, leaveOut: readonly string[])
 }
 
 /**
- * The API a server whose built-in root is `builtIn` builds against: p4's, with the built-in contracts
- * (`@earendil-works/p4/v1/<plugin>`, `/v1/<facet>/<plugin>`) resolved in `builtIn` instead of p4's own `plugins/`. Its
- * `package.json` gets p4's contract patterns rebased onto it (`./plugins/*` becomes `./*`), so a copy's plugins import
- * the copy's contracts: an edit of one reaches its importers, and every build finds them in the root it was given
- * (watched from the start). p4's own built-in root keeps p4's API.
+ * The API a server whose built-in root is `builtIn` builds against: Pi Roam's, with the built-in contracts
+ * (`@earendil-works/p4/v1/<plugin>`, `/v1/<facet>/<plugin>`) resolved in `builtIn` instead of Pi Roam's own
+ * `plugins/`. Its `package.json` gets Pi Roam's contract patterns rebased onto it (`./plugins/*` becomes `./*`), so a
+ * copy's plugins import the copy's contracts: an edit of one reaches its importers, and every build finds them in the
+ * root it was given (watched from the start). Pi Roam's own built-in root keeps Pi Roam's API.
  */
 async function copyApi(builtIn: string): Promise<AppApi | undefined> {
 	const dir = await realpath(builtIn);

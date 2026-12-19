@@ -35,6 +35,7 @@ import {
 import {
 	ControlPlugins,
 	FailingOrder,
+	PageErrorOrder,
 	type PluginDetails,
 	PluginEntryOrder,
 	ProblemOrder,
@@ -43,7 +44,7 @@ import {
 } from "./contract.ts";
 import { controlPlugin } from "./plugin.ts";
 import { switchedAnswer } from "./plugin-list.ts";
-import { entryRows, failingRows, needsOf, pluginsStatus, toApplyOf } from "./plugin-states.ts";
+import { applyChangesOf, entryRows, failingRows, needsOf, pluginsStatus, toApplyOf } from "./plugin-states.ts";
 import { restartSupervised } from "./restart.ts";
 import { SourcesObject } from "./sources-object.ts";
 
@@ -55,9 +56,10 @@ const NO_SUPERVISOR = "control: no supervisor would start the server again";
  * values it is made of, and lets them go with its last window; see the file's head).
  */
 const PluginLists = controlPlugin.local("plugin-lists", {
-	version: 2,
+	// 3: the errors pages hit (`pageErrors`).
+	version: 3,
 	params: {},
-	members: { plugins: PluginEntryOrder, problems: ProblemOrder, failing: FailingOrder },
+	members: { plugins: PluginEntryOrder, problems: ProblemOrder, failing: FailingOrder, pageErrors: PageErrorOrder },
 });
 
 /** How many plugin folders a holder of `plugins` gets at first, and each `more` adds. */
@@ -94,6 +96,10 @@ export function servePluginsObject(host: FacetHost<P4Principal>): void {
 			failing: self.ordered(
 				spliced([view().failures] as const, ([failures]) => failingRows(failures), FailingOrder),
 			),
+			// The base's entries, oldest first: the order's.
+			pageErrors: self.ordered(
+				spliced([view().pageErrors] as const, ([errors]) => [...errors.errors], PageErrorOrder),
+			),
 		};
 	});
 	host.serve(
@@ -125,11 +131,15 @@ export function servePluginsObject(host: FacetHost<P4Principal>): void {
 				plugins: plugins.value,
 				problems: self.list("problems", lists.problems).value,
 				failing: self.list("failing", lists.failing).value,
+				// Whole: at most 20 a plugin.
+				pageErrors: self.list("page-errors", lists.pageErrors).value,
 				marks,
 				lastApply: self.follow((observer, ctx) => view().lastApply(observer, ctx)),
 				supervised: constant(runtime.value.supervised),
 				policy,
 				apply: async (_args, ctx) => ({ seq: (await runtime.value.apply(ctx)).record.seq }),
+				// The same values `toApply` counts, read now.
+				changes: async () => applyChangesOf(discovery.value.plugins, marks.value, owed.value),
 				restart: async (_args, ctx) => restartSupervised(runtime.value, NO_SUPERVISOR, ctx),
 				switch: async (request, ctx) =>
 					switchedAnswer(runtime.value, await runtime.value.plugins.change({ kind: "switch", request }, ctx), ctx),

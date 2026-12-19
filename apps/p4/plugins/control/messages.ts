@@ -32,6 +32,11 @@ export const messages = controlPlugin.messages({
 		cardListed: "Listed the plugins",
 		cardListFailed: "Listing the plugins failed",
 		cardLists: (count: number) => (count === 1 ? "Listed the plugins" : `Listed the plugins ${count} times`),
+		cardErrorsReading: "Reading the page errors",
+		cardErrorsRead: "Read the page errors",
+		cardErrorsFailed: "Reading the page errors failed",
+		cardErrorsReads: (count: number) =>
+			count === 1 ? "Read the page errors" : `Read the page errors ${count} times`,
 		cardTurningOn: (plugin: string, count: number) =>
 			count === 1 ? `Turning on ${plugin}` : `Turning on ${count} plugins`,
 		cardTurningOff: (plugin: string, count: number) =>
@@ -99,6 +104,7 @@ export const messages = controlPlugin.messages({
 		itemWorking: "Working on it",
 		itemFailed: "Failed",
 		itemPlugins: "Plugins",
+		itemOpenPlugins: "Open Plugins",
 		// Its tools kind's title in Settings (`switchesPage`).
 		toolsTitle: "Plugin tools",
 		// Its tools kind's Settings (`switchesPage`): the note, what hiding it means, a row per switch.
@@ -110,6 +116,8 @@ export const messages = controlPlugin.messages({
 		toolRestart: "Restart the server",
 		toolRestartLine: "Every session's work pauses for a moment.",
 		toolConfig: "Read the config files",
+		toolErrors: "Read page errors",
+		toolErrorsLine: "What people's pages hit, with who sent it.",
 		toolList: "List plugins",
 		toolSwitch: "Turn plugins on and off",
 		toolSources: "List plugin sources",

@@ -47,7 +47,9 @@ small file:
   depends on (`apps/p4/package.json`), for the platform. No npm yet: Pi Roam starts every process of its own with
   `process.execPath` (the supervisor in `src/bin.ts`, the workers in `plugins/runner/worker-process.ts`). The
   Node version is the one `apps/p4-mac/scripts/pins/pins.env` pins with each platform's hashes (the unsuffixed ones
-  darwin-arm64's, the Mac app's): the Mac app and the command run one Node.
+  darwin-arm64's, the Mac app's): the Mac app and the command run one Node. It pins Windows x64's and arm64's too
+  (`_WINDOWS_X64`, `_WINDOWS_ARM64`: the official `.zip` and its `node.exe`), ahead of their Node piece, so a version
+  moves for every platform at once (`nodePins` refuses a pins.env without them).
 - **Plugin sources** (target-api §21) run npm from beside Node (`lib/node_modules/npm` or `node_modules/npm` next to
   its binary), git and tar from the system. Until the Node piece ships npm ([ERNDL-1375 Node and p4 in the desktop
   apps (bundling)](https://linear.app/earendil/issue/ERNDL-1375)), an installed Pi Roam refuses npm sources ("npm isn't
@@ -138,10 +140,10 @@ Node piece, often no `python3` or `jq`); dl serves the manifest byte for byte, s
 installer reads. Any other reader parses it as JSON.
 
 `format` changes when a reader must know: format 1 named the build's piece `p4` (`p4-<build>.tar.gz`), format 2 names
-it `pi-roam`. The installer reads both (the key by the format) and refuses any other with "run the current one"; dl
-takes both, as CI may still publish a commit's build from before the renaming (`p4-mac-release.yml` picks the newest
-commit that passed CI, and its publish job runs the workflow's own revision of `publish-pieces.sh`, which reads either
-key).
+it `pi-roam`. Format 1 is no longer published: the channel holds a build of format 2, and a commit CI publishes is
+newer than the channel's, so `publish-pieces.sh` and `p4-build.yml` read only format 2 (`publish-pieces.sh` refuses any
+other). The installer, in pi.dev's repository, still reads both (the key by the format) and refuses any other with "run
+the current one"; dl still takes both.
 
 ## dl.earendil.com
 

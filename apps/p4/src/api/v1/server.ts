@@ -21,6 +21,7 @@ import type { P4Principal } from "../../app.ts";
 import type { AppliedFolder, AppliedIdentity } from "../../applied-plugins.ts";
 import type { ServerConfig } from "../../config/config-file.ts";
 import type { FailedStart } from "../../files.ts";
+import type { PageErrorsView } from "../../page-errors-store.ts";
 import type { NameScope, PluginRows } from "../../plugin-rows.ts";
 import type { PluginSources } from "../../plugin-sources/plugin-sources.ts";
 import type { StartCheck } from "../../start-check.ts";
@@ -209,7 +210,10 @@ export { completeStaged, type FailedStart, stagedDir, unmarkStaged } from "../..
 // The one minting point of a placed folder (`FolderPath`): a typed path as its machine spells it, through its env.
 export { placedFolder } from "../../placed-folder.ts";
 // The plugins' rows as server code looks them up (`ServerRuntime.plugins.rows()`), and which folder each kind runs.
-export type { AppliedFolder, AppliedIdentity, NameScope, PluginRows };
+export type { AppliedFolder, AppliedIdentity, NameScope, PageErrorsView, PluginRows };
+// Where Pi Roam's code is on this machine (the built-in plugins, the API, Chord's, Durable's and pi-ai's types), for
+// the docs plugin.
+export { PI_ROAM_CODE, type PiRoamCode } from "../../pi-roam-code.ts";
 // The one reader of a plugin's own files (its README, CHANGELOG and `docs/` topics), at a location `rows()` gives.
 export {
 	type FileStat,
@@ -505,10 +509,10 @@ export type ServerRuntime = {
 	/** The background server's log file: its output and its supervisor's lines (`pi-roam paths`' `log`). */
 	readonly log: string;
 	/**
-	 * Writes a plugin repository on the server's machine against this p4 (`pi-roam plugin new`'s scaffold, the control
-	 * plugin's `plugin-new` and the agents' `new`): its folder new, outside every plugin root of every Pi of this machine
-	 * (`~/…` read in `home`), its name no plugin's of this Pi. Refused (`invalid`) as the scaffold refuses, all or
-	 * nothing; answers the folder's real path and the files written.
+	 * Writes a plugin repository on the server's machine against the Pi Roam that runs (`pi-roam plugin new`'s
+	 * scaffold, the control plugin's `plugin-new` and the agents' `new`): its folder new, outside every plugin root of
+	 * every Pi of this machine (`~/…` read in `home`), its name no plugin's of this Pi. Refused (`invalid`) as the
+	 * scaffold refuses, all or nothing; answers the folder's real path and the files written.
 	 */
 	newPlugin(request: NewPluginArgs, context: Context): Promise<MadePlugin>;
 	/**
@@ -536,6 +540,12 @@ export type PluginsView = {
 	readonly applied: FollowAttach<AppliedIdentity>;
 	/** Each host that runs, with its plugins failing there now. */
 	readonly failures: FollowAttach<HostFailures[]>;
+	/**
+	 * The errors signed-in people's pages hit, each attributed to its plugin (`PageError`, oldest first: the newest 20 a
+	 * plugin, its own cleared when an apply's page step publishes its script anew), and how many errors pages or their
+	 * bounds dropped. In the server's memory: a restart forgets them.
+	 */
+	readonly pageErrors: FollowAttach<PageErrorsView>;
 	/** The last settled apply (`null` until the first), the record `apply` answers. */
 	readonly lastApply: FollowAttach<ApplyRecord | null>;
 	/** What committed changes still owe (`OwedState`), apart from the plugins' pending edits: a new value per change. */
@@ -643,7 +653,7 @@ export type WorkerPluginsReport =
 // config file through `configFile`); version 11: `plugins.policy`; version 12: `excluded`; version 13:
 // `plugins.projection`; version 14: `plugins.recheck`; version 15: `newPlugin`; version 16: `startCheck` may answer
 // `policy` (a reader of the older union would take it for ready and restart into a refused start); version 17: a listed
-// source's `needs_p4` state says the p4 that runs (`runs`).
+// source's `needs_p4` state says the Pi Roam version that runs (`runs`).
 export const ServerRuntime = defineRegistry<never, ServerRuntime>("pi.server-runtime", { version: 17 });
 
 /**
