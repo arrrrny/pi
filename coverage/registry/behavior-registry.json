@@ -50456,6 +50456,1139 @@
       "behavior_kind": "test"
     },
     {
+      "description": "api behavior in packages/ai/src/api/google-interactions.lazy.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/api/google-interactions.lazy.ts",
+      "export": "googleInteractionsApi",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-api-google-interactions.lazy.ts.googleInteractionsApi.api"
+    },
+    {
+      "description": "Gemini model ID heuristics: thinking-level detection (Gemini 3 Pro/Flash, Gemini 4+, latest aliases, Gemma 4), Gemini 3+ detection and major-version parsing.",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": "packages/ai/test/google-thinking-level-map.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/google_model_id.dart",
+      "dart_test": "pi_agent/test/ai/google_model_id_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/google_model_id_test.dart",
+        "note": "Dart test passes; ports packages/ai/src/api/google-model-id.ts at c7b378863ce470e8224c479f6f8eb3f8df391dc1."
+      },
+      "divergence": null,
+      "issue": "arrrrny/pi#206",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/api/google-model-id.ts",
+      "export": null,
+      "internal": true,
+      "behavior_kind": "validation",
+      "id": "ai.packages-ai-src-api-google-model-id.ts.internal.validation"
+    },
+    {
+      "description": "Google compat decisions: thinkingConfig selects thinkingLevel vs token budget, and requiresToolCallId / supportsStrictMode read compat before falling back to the model ID.",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": "packages/ai/test/google-shared-gemini3-unsigned-tool-call.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/google_compat.dart",
+      "dart_test": "pi_agent/test/ai/google_compat_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/google_compat_test.dart",
+        "note": "Dart test passes; ports the pure decisions of packages/ai/src/api/google-shared.ts at c7b378863ce470e8224c479f6f8eb3f8df391dc1."
+      },
+      "divergence": null,
+      "issue": "arrrrny/pi#206",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/api/google-shared.ts",
+      "export": null,
+      "internal": true,
+      "behavior_kind": "validation",
+      "id": "ai.packages-ai-src-api-google-shared.ts.internal.validation"
+    },
+    {
+      "description": "api behavior in packages/ai/src/auth/types.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/auth/types.ts",
+      "export": "AuthRedirect",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-auth-types.ts.AuthRedirect.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/auth/types.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/auth/types.ts",
+      "export": "AuthRedirectAccepts",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-auth-types.ts.AuthRedirectAccepts.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/auth/types.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/auth/types.ts",
+      "export": "AuthRedirectRequest",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-auth-types.ts.AuthRedirectRequest.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/classifier-api-registry.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/classifier-api-registry.ts",
+      "export": "ClassifierApiFunction",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-classifier-api-registry.ts.ClassifierApiFunction.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/classifier-api-registry.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/classifier-api-registry.ts",
+      "export": "ClassifierApiProvider",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-classifier-api-registry.ts.ClassifierApiProvider.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/classifier-api-registry.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/classifier-api-registry.ts",
+      "export": "getClassifierApiProvider",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-classifier-api-registry.ts.getClassifierApiProvider.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/classifier-api-registry.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/classifier-api-registry.ts",
+      "export": "registerClassifierApiProvider",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-classifier-api-registry.ts.registerClassifierApiProvider.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "GoogleInteractionsOptions",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.GoogleInteractionsOptions.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "PiDecisionOptions",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.PiDecisionOptions.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "PiDecisionRequest",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.PiDecisionRequest.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "PiDecisionResponse",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.PiDecisionResponse.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "PiImageOptions",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.PiImageOptions.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "PiImageRequest",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.PiImageRequest.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/index.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/index.ts",
+      "export": "PiImageResponse",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-index.ts.PiImageResponse.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/models.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/models.ts",
+      "export": "mergeHeaders",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-models.ts.mergeHeaders.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/providers/classifiers/register-builtins.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/providers/classifiers/register-builtins.ts",
+      "export": "registerBuiltInClassifierApiProviders",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-providers-classifiers-register-builtins.ts.registerBuiltInClassifierApiProviders.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/providers/images/register-builtins.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/providers/images/register-builtins.ts",
+      "export": "generateChatImagesOpenRouter",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-providers-images-register-builtins.ts.generateChatImagesOpenRouter.api"
+    },
+    {
+      "description": "api behavior in packages/ai/src/utils/identity.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/src/utils/identity.ts",
+      "export": "getClientName",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "ai.packages-ai-src-utils-identity.ts.getClientName.api"
+    },
+    {
+      "description": "test behavior in packages/ai/test/anthropic-claude-code-tool-names.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/anthropic-claude-code-tool-names.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-anthropic-claude-code-tool-names.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/bedrock-user-agent.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/bedrock-user-agent.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-bedrock-user-agent.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/catalog-import-boundary.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/catalog-import-boundary.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-catalog-import-boundary.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/claude-model-generation.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/claude-model-generation.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-claude-model-generation.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/google-ai-ultra-oauth.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/google-ai-ultra-oauth.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-google-ai-ultra-oauth.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/google-interactions-errors.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/google-interactions-errors.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-google-interactions-errors.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/google-interactions-replay.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/google-interactions-replay.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-google-interactions-replay.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/google-interactions.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/google-interactions.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-google-interactions.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/google-model-generation.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/google-model-generation.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-google-model-generation.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/google-stream-errors.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/google-stream-errors.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-google-stream-errors.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/openai-completions-reasoning-opaque.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/openai-completions-reasoning-opaque.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-openai-completions-reasoning-opaque.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/openai-completions-reasoning.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/openai-completions-reasoning.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-openai-completions-reasoning.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/openai-responses-tool-call-replay.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/openai-responses-tool-call-replay.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-openai-responses-tool-call-replay.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/openrouter-chat-images.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/openrouter-chat-images.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-openrouter-chat-images.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/pi-decision.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/pi-decision.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-pi-decision.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/pi-image.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/pi-image.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-pi-image.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/provider-error-response.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/provider-error-response.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-provider-error-response.test.ts.internal.test"
+    },
+    {
+      "description": "test behavior in packages/ai/test/sse.test.ts: (scaffolded; needs human review).",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": null,
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/llm_client.dart",
+      "dart_impl": "pi_agent/lib/src/llm_client.dart",
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "Scaffolded by build-registry; not yet assessed for parity.",
+        "approved_by": null
+      },
+      "issue": "#65",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/sse.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test",
+      "id": "ai.packages-ai-test-sse.test.ts.internal.test"
+    },
+    {
       "description": "example behavior in packages/agent/examples/mcp-codemode/main.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/agent/README.md",

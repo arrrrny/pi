@@ -9,6 +9,8 @@ library;
 export 'package:pi/pi.dart' show AssistantMessage, StopReason, Usage;
 
 export 'src/ai/anthropic_stream.dart';
+export 'src/ai/google_compat.dart';
+export 'src/ai/google_model_id.dart';
 export 'src/ai/google_stream.dart';
 export 'src/ai/mistral_stream.dart';
 export 'src/ai/openai_stream.dart';
