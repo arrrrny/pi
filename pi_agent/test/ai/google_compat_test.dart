@@ -23,6 +23,16 @@ void main() {
       );
     });
 
+    test('treats an explicitly null thinkingConfig as present', () {
+      // Upstream: `format !== undefined ? format === "level" : byModelId`, so
+      // a present null answers false instead of falling back to the ID.
+      expect(
+        usesGoogleThinkingLevel('gemini-3-pro-preview',
+            compat: const <String, Object?>{'thinkingConfig': null}),
+        isFalse,
+      );
+    });
+
     test('falls back to the model ID without compat', () {
       expect(usesGoogleThinkingLevel('gemini-3-pro-preview'), isTrue);
       expect(usesGoogleThinkingLevel('gemini-2.5-flash'), isFalse);

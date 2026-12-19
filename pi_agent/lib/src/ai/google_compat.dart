@@ -14,11 +14,14 @@ import 'google_model_id.dart';
 typedef GoogleCompat = Map<String, Object?>;
 
 /// Whether [modelId] uses Gemini's discrete `thinkingLevel` control instead of
-/// the token-based `thinkingBudget` control: `compat.thinkingConfig`, else the
-/// model ID.
+/// the token-based `thinkingBudget` control: a present `compat.thinkingConfig`
+/// decides (an explicit null answers false, matching upstream's
+/// `!== undefined`), else the model ID.
 bool usesGoogleThinkingLevel(String modelId, {GoogleCompat? compat}) {
-  final format = compat?['thinkingConfig'];
-  return format != null ? format == 'level' : usesThinkingLevelById(modelId);
+  if (compat != null && compat.containsKey('thinkingConfig')) {
+    return compat['thinkingConfig'] == 'level';
+  }
+  return usesThinkingLevelById(modelId);
 }
 
 /// Whether function calls and responses must carry the tool call ID:
