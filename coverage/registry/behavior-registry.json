@@ -85013,6 +85013,151 @@
       "behavior_kind": "test"
     },
     {
+      "description": "The RADIUS easter egg in the interactive TUI: prism frames morphing from the pi logo, colors, tilt, and the caption order.",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/easter-egg-radius.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": null,
+      "dart_impl": null,
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "The Dart port has no interactive TUI, so the RADIUS easter-egg animation (frames, captions, prism outline) has no Dart counterpart to port.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#208",
+      "id": "coding-agent.packages-coding-agent-test-easter-egg-radius.test.ts.internal.test",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/test/easter-egg-radius.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
+      "description": "The grep tool does not spawn ripgrep when an abort arrives while it looks up the path's spellings.",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/grep-abort-before-spawn.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": null,
+      "dart_impl": null,
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "The Dart port has no grep tool (pi_agent/lib/src/tools.dart defines only the tool base types and argument validation), so the abort-before-spawn path is unported.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#208",
+      "id": "coding-agent.packages-coding-agent-test-grep-abort-before-spawn.test.ts.internal.test",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/test/grep-abort-before-spawn.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
+      "description": "ModelRuntime routes a chat model to the base provider that lists its API, also before that provider has a model, and keeps the old routing when it lists none.",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/provider-composer-routing.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": null,
+      "dart_impl": null,
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "The Dart port has no ModelRuntime or provider composer; model-to-provider routing is not implemented.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#208",
+      "id": "coding-agent.packages-coding-agent-test-provider-composer-routing.test.ts.internal.test",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/test/provider-composer-routing.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
+      "description": "SessionManager.getSessionName keeps its answer and walks only newly appended entries, clears on an empty name, and starts over when the session is replaced.",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/session-manager/session-name.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": null,
+      "dart_impl": null,
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "The Dart session storage exposes session metadata only; SessionManager's incremental session-name cache is unported.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#208",
+      "id": "coding-agent.packages-coding-agent-test-session-manager-session-name.test.ts.internal.test",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/test/session-manager/session-name.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
+      "description": "cacheShellConfig on Windows looks up once while the found shell exists, looks up again once it is gone, keeps no failed lookup, keeps a Store (MSIX) alias, and looks up every call elsewhere.",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/shell-config-cache.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": null,
+      "dart_impl": null,
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "pi_agent/lib/src/coding_agent/shell.dart ports getShellConfig and ShellConfig only; cacheShellConfig is unported.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#208",
+      "id": "coding-agent.packages-coding-agent-test-shell-config-cache.test.ts.internal.test",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/test/shell-config-cache.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
       "description": "api behavior in packages/tui/src/index.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/tui/README.md",
