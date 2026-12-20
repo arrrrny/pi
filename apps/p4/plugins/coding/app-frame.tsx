@@ -25,7 +25,6 @@ import {
 	type CSSProperties,
 	createContext,
 	type ReactNode,
-	type RefObject,
 	useCallback,
 	useEffect,
 	useLayoutEffect,
@@ -56,9 +55,6 @@ const hidden = { kind: "hidden" } as const;
 const expandedSidebar = { kind: "sidebar", collapsed: false } as const;
 export const RailDisplay = createContext<RailFootProps["frame"] | typeof hidden>(expandedSidebar);
 
-/** The visible rail's scroller, so the search disclosure can return to the browse position. */
-export const RailScroll = createContext<RefObject<HTMLDivElement | null> | null>(null);
-
 /**
  * Whether the main area shows without the rail beside it (a phone, its drawer open or not; a collapsed sidebar): its
  * screens then name what they show in the title bar.
@@ -69,19 +65,21 @@ export const RailHidden = createContext(false);
 export function AppFrame({
 	drawer: sheet,
 	rail,
+	compact,
 	foot,
 	children,
 }: {
 	/** The phone drawer's sheet (`rail`), the app's frame's: the rail's Archive of the shown session closes it too. */
 	readonly drawer: Sheet;
 	readonly rail: ReactNode;
+	/** What the collapsed sidebar shows at its top in the rail's place (`rail-compact-top.tsx`). */
+	readonly compact: ReactNode;
 	/** The rail's foot gets the drawer's close action or the sidebar's collapsed state. */
 	readonly foot: (frame: RailFootProps["frame"]) => ReactNode;
 	readonly children: ReactNode;
 }) {
 	const narrow = useNarrowViewport();
 	const [collapsed, setCollapsed] = usePageSlot(Collapsed);
-	const drawerScroll = useRef<HTMLDivElement>(null);
 	const { t } = useMessages(messages);
 	const drawerOpen = sheet.isOpen("rail");
 	const drawer = useMemo(() => ({ kind: "drawer" as const, close: sheet.close }), [sheet.close]);
@@ -132,7 +130,15 @@ export function AppFrame({
 				openDrawer={openDrawer}
 				setCollapsed={setCollapsed}
 			/>
-			{narrow ? null : <DesktopSidebar collapsed={collapsed} setCollapsed={setCollapsed} rail={rail} foot={foot} />}
+			{narrow ? null : (
+				<DesktopSidebar
+					collapsed={collapsed}
+					compact={compact}
+					foot={foot}
+					rail={rail}
+					setCollapsed={setCollapsed}
+				/>
+			)}
 			{shared ? (
 				<SharedNavigation rail={button} />
 			) : narrow ? (
@@ -163,10 +169,8 @@ export function AppFrame({
 								{/* Marked with the frame's command scope: the rail it shows is the app's (target §21). */}
 								<CommandScopeMark>
 									<Drawer.Title className={styles.drawerTitle}>{t("rail")}</Drawer.Title>
-									<div className={styles.railScroll} data-coding-rail-scroll="" ref={drawerScroll}>
-										<RailDisplay.Provider value={drawerOpen ? drawer : hidden}>
-											<RailScroll.Provider value={drawerScroll}>{rail}</RailScroll.Provider>
-										</RailDisplay.Provider>
+									<div className={styles.railScroll} data-coding-rail-scroll="">
+										<RailDisplay.Provider value={drawerOpen ? drawer : hidden}>{rail}</RailDisplay.Provider>
 									</div>
 									{foot(drawer)}
 								</CommandScopeMark>
@@ -182,18 +186,19 @@ export function AppFrame({
 /** Width changes redraw only the desktop sidebar and its splitter, not the main area. */
 function DesktopSidebar({
 	rail,
+	compact,
 	foot,
 	collapsed,
 	setCollapsed,
 }: {
 	readonly rail: ReactNode;
+	readonly compact: ReactNode;
 	readonly foot: (frame: RailFootProps["frame"]) => ReactNode;
 	readonly collapsed: boolean;
 	readonly setCollapsed: (collapsed: boolean) => void;
 }) {
 	const { t } = useMessages(messages);
 	const sidebar = useRef<HTMLElement>(null);
-	const scroll = useRef<HTMLDivElement>(null);
 	const width = useRailWidth(sidebar);
 	const row = useTitleRow();
 	// The chrome's slots sit on the right even in RTL, and a plugin's items can reach the rail on the left too.
@@ -226,13 +231,12 @@ function DesktopSidebar({
 				style={width.width === undefined ? undefined : ({ "--rail-width": `${width.width}px` } as CSSProperties)}
 			>
 				<TitleRowSpacer />
+				{collapsed ? compact : null}
 				{/* Collapsed, the rail stays mounted and only hidden (`.railContent`), so it keeps its holds, folds and
 					    scroll position for its return. */}
 				<div className={styles.railContent}>
-					<Sidebar.Content data-coding-rail-scroll="" ref={scroll}>
-						<RailDisplay.Provider value={collapsed ? hidden : expandedSidebar}>
-							<RailScroll.Provider value={scroll}>{rail}</RailScroll.Provider>
-						</RailDisplay.Provider>
+					<Sidebar.Content data-coding-rail-scroll="">
+						<RailDisplay.Provider value={collapsed ? hidden : expandedSidebar}>{rail}</RailDisplay.Provider>
 					</Sidebar.Content>
 				</div>
 				<Sidebar.Footer>{foot({ kind: "sidebar", collapsed })}</Sidebar.Footer>

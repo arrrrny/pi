@@ -1,8 +1,9 @@
 // The owner's onboarding on the server (`server.ts`, `store.ts`, `Onboarding`): only owners hold it; each owner's
 // progress is their own; `open` makes the track's session in Global once (also when two tabs open it at once),
 // answers the same one while it is live, and makes it anew once it was archived or removed; `reach` and `finish`
-// record per track. One server for the file: every case has its own owners, so no case reads another's rows. A
-// session is archived only once its make ran `made`: archiving it retries until then (`eventually`).
+// record per track.
+// One server for the file: every case has its own owners, so no case reads another's rows. A session is archived only
+// once its make ran `made`: archiving it retries until then (`eventually`).
 
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";

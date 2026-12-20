@@ -1,5 +1,5 @@
 // The coding plugin's web facet (target §5, §20): the project kind's look and the coding app, a global app, with its
-// rail's own sections (Search, Inbox, Pinned, Places). Pi opens with the app from the plugin's starter pass.
+// rail's own sections (Search, Pinned, Places). Pi opens with the app from the plugin's starter pass.
 
 import { defineFacet, Pi, Translations } from "@earendil-works/p4/v1";
 import { DocumentKind } from "@earendil-works/p4/v1/markdown-documents";
@@ -15,11 +15,13 @@ import {
 	navigate,
 	pageHold,
 	Recommended,
+	useLinks,
 	workspacePage,
 } from "@earendil-works/p4/v1/web";
+import { TranscriptEntryLink, type TranscriptEntryLinkProps } from "@earendil-works/p4/v1/web/transcript";
 import { codingRoute, SETTINGS } from "./app-route.ts";
 import { CodingAppView } from "./coding-app.tsx";
-import { codingCommands, NewSessionHold } from "./commands.tsx";
+import { CodingCommandsHold, codingCommands } from "./commands.tsx";
 import { CodingApp, Project, ProjectView } from "./contract.ts";
 import {
 	CodingRailActions,
@@ -34,14 +36,13 @@ import {
 	SessionStripView,
 	StartComposer,
 } from "./contract.web.ts";
-import { FirstSendsHold } from "./first-sends.tsx";
 import { messages } from "./messages.ts";
 import { paneCommands } from "./pane-commands.tsx";
 import { codingPlugin } from "./plugin.ts";
 import { ProjectMake } from "./project-make.tsx";
 import { ProjectScreen } from "./project-screen.tsx";
 import { RailFootViewImpl } from "./rail-foot-view.tsx";
-import { InboxSection } from "./rail-inbox.tsx";
+import { inboxCommand } from "./rail-inbox.tsx";
 import { railKeys } from "./rail-keys.ts";
 import { PinnedSection } from "./rail-pinned.tsx";
 import { RailRowViewImpl } from "./rail-row-view.tsx";
@@ -79,7 +80,6 @@ export default defineFacet((host, self) => {
 	});
 	self.contribute(CodingRailSections, [
 		{ slot: "header", part: codingPlugin.id("search"), order: 2, component: SearchSection },
-		{ slot: "header", part: codingPlugin.id("inbox"), order: 4, component: InboxSection },
 		{ slot: "body", part: codingPlugin.id("pinned-section"), order: 10, component: PinnedSection },
 		{ slot: "body", part: codingPlugin.id("places"), order: 50, component: PlacesSection },
 	]);
@@ -92,6 +92,7 @@ export default defineFacet((host, self) => {
 		componentOf(RailFootView, RailFootViewImpl),
 		componentOf(StartComposer, StartComposerImpl),
 		componentOf(SessionFrame, PlacedSessionFrame),
+		componentOf(TranscriptEntryLink, CodingTranscriptEntryLink),
 		componentOf(SessionHere, SessionHereImpl),
 		componentOf(SessionStripView, SessionStripViewImpl),
 		componentOf(CodingScreenTitle, CodingScreenTitleImpl),
@@ -113,9 +114,15 @@ export default defineFacet((host, self) => {
 	]);
 	codingCommands(self);
 	paneCommands(self);
+	inboxCommand(self);
 	railKeys(self);
-	pageHold(self, NewSessionHold);
-	// The start screen's first messages, sent by the page: the person may leave the screen while they go.
-	pageHold(self, FirstSendsHold);
+	pageHold(self, CodingCommandsHold);
 	self.contribute(Translations, messages.translations);
 });
+
+/** Reveal an exact entry in its session, including a subagent's conversation in its own tab. */
+function CodingTranscriptEntryLink({ session, conversation, entry, children }: TranscriptEntryLinkProps) {
+	const links = useLinks();
+	const piece = codingRoute.format({ kind: "message", conversation, entry });
+	return children(links.href({ kind: "workspace", workspace: session }, { kind: "app", app: CodingApp, piece }));
+}

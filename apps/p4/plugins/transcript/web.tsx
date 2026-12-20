@@ -1,6 +1,6 @@
 // The transcript plugin's web facet: the components behind its contract's tokens (`/v1/web/transcript`).
 // What its parts share for the page's life lives here, in the facet (a reload of the plugin starts it over): the
-// models of the held conversations, the measured heights of the 8 conversations shown last, the rows' estimator.
+// models of the held conversations and the visits' reveals.
 
 import { collectedByKey, defineFacet, Translations } from "@earendil-works/p4/v1";
 import { SessionWorkspace } from "@earendil-works/p4/v1/sessions";
@@ -60,9 +60,7 @@ import { ConversationModels } from "./conversation-model.ts";
 import { DetailLevel } from "./detail.ts";
 import { DetailPicker } from "./detail-picker.tsx";
 import { TranscriptDockView } from "./dock.tsx";
-import { FilesAtSendHold } from "./files-at-send.tsx";
-import { RowEstimator } from "./list/estimate.ts";
-import { KeptHeights } from "./list/heights.ts";
+import { HandedSendsHold } from "./handed-sends.tsx";
 import { FRAMES } from "./live-store.ts";
 import { MessageMentionPart } from "./mention-chip.tsx";
 import { DetailCommandHold, menuCommands } from "./menu-commands.tsx";
@@ -93,8 +91,6 @@ export default defineFacet((host, self) => {
 	const models = new ConversationModels(FRAMES);
 	const parts: TranscriptParts = {
 		models,
-		heights: new KeptHeights(),
-		estimator: new RowEstimator(),
 		visits: new Map(),
 	};
 	self.contribute(Components, [
@@ -123,13 +119,18 @@ export default defineFacet((host, self) => {
 			component: (props: SidePartProps<StepsSpot | undefined>) => <StepsView {...props} models={models} />,
 			route: stepsRoute,
 			opens: "open",
+			// Drawing it again reads the steps anew and drops the scroll and what is open: kept mounted while another view
+			// shows.
+			keepMounted: true,
 		}),
 		sidePart({
 			token: SummaryPane,
 			tabName: (props) => <ContextTabName {...props} title="summaryTab" />,
 			title: messages.message("compactionSummary"),
 			icon: CompressIcon,
-			component: (props: SidePartProps<ContextSpot | undefined>) => <ContextView {...props} kind="pi.compaction" />,
+			component: (props: SidePartProps<ContextSpot | undefined>) => (
+				<ContextView {...props} kind="pi.compaction" models={models} />
+			),
 			route: contextRoute,
 			opens: "open",
 			tabs: "each",
@@ -139,7 +140,9 @@ export default defineFacet((host, self) => {
 			tabName: (props) => <ContextTabName {...props} title="handoffTab" />,
 			title: messages.message("handoffNote"),
 			icon: MoveUpIcon,
-			component: (props: SidePartProps<ContextSpot | undefined>) => <ContextView {...props} kind="pi.reset" />,
+			component: (props: SidePartProps<ContextSpot | undefined>) => (
+				<ContextView {...props} kind="pi.reset" models={models} />
+			),
 			route: contextRoute,
 			opens: "open",
 			tabs: "each",
@@ -157,8 +160,8 @@ export default defineFacet((host, self) => {
 	menuCommands(self);
 	compactCompletion(self);
 	pageHold(self, DetailCommandHold);
-	// Held files a send outside a session uploads, rendered by the page: the send goes on when its composer goes.
-	pageHold(self, FilesAtSendHold);
+	// The sends handed over to the sessions they made, sent by the page: a send goes on when its composer goes.
+	pageHold(self, HandedSendsHold);
 	preferenceView(self, {
 		preference: DetailLevel,
 		title: messages.message("detail"),

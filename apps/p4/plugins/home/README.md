@@ -13,7 +13,9 @@ apps and the Pi's models, laid out as the first run left them. It is the Pi's de
 - **The first run**: one screen, the choice open from the start: the app tiles (Coding, Show me around), Coding
   asking, Global's things around an empty slot and the model provider choice beside them (Radius and OpenRouter first,
   then the common providers and All model providers); a signed-in provider's mark flies into the slot, Global's things
-  come in, and Session defaults takes the model new sessions start with (Continue, or the other tile's way beside it).
+  come in, and Connected lists Global's model providers (Add more providers, for whoever may make one, and Continue);
+  its Continue shows Session defaults, which takes the model new sessions start with (Continue, or the other tile's way
+  beside it).
   The floor's last row may end short, Session defaults right under the slot, and shows Radius as its model provider only
   (not the Radius account, nor the MCP server its sign-in reaches). Restore a Pi from its backup while the Pi is new (a
   line at the page's foot).
@@ -22,7 +24,8 @@ apps and the Pi's models, laid out as the first run left them. It is the Pi's de
   and the same act holding Models: each provider with its model count underneath and Disconnect beside it, Session
   defaults with the model and thinking level, Add provider, and Radius's rows (open this Pi from anywhere, a switch,
   backups, machines). Global's public address square is muted ("Only on this device") until others reach the Pi
-  somewhere: at a public origin (the switch on) or a host name of its own. **Disconnect** asks before removing a provider. Backups are coming soon: the provider choice
+  somewhere: at a public base (Radius's remote access on, or a host name of its own). **Disconnect** asks before
+  removing a provider. Backups are coming soon: the provider choice
   lists them as "Backups (soon)", the backups row says "Coming soon" (or "On" where they already are),
   and Global's backup square, while off, says "Coming soon".
 - **Its look for other plugins** (`@earendil-works/p4/v1/web/home`): the squares of Global's things and their group,
@@ -47,8 +50,8 @@ Home is what `/` shows while it is the Pi's default app, and an app among the ot
   the onboarding plugin Coding stands alone. Not every provider needs a card: All model providers lists
   every kind. A provider with several ways to sign in (its browser, an API key) opens them inside its card when
   pressed: pick one, or press the card again (or Escape) to fold them (opening another provider folds them too); one with a single way starts it at once. Once a
-  provider is there, pick the model new sessions start with and Continue into Coding. On a phone,
-  Session defaults below the map reopens that choice.
+  provider is there, Connected lists it: add more or Continue, then pick the model new sessions start with and Continue
+  into Coding. On a phone, the button below the map (Connected, then Session defaults) reopens that step.
 - **Coming back:** "Welcome, <name>", the two tiles where they were (Coding, Show me around), and Models. On a
   desktop Models is beside the tiles. On a phone, press Models below the tiles to open it. Session defaults and
   Back to Models stay in the same drawer.
@@ -58,8 +61,10 @@ Home is what `/` shows while it is the Pi's default app, and an app among the ot
 
 - The home app becomes the default only while none is set: an owner's choice (Start app, under This Pi in your
   settings' Preferences) is never replaced. If the default app's plugin is removed, home draws the first listed app.
-- The first run shows for the owner while no model provider reaches a new session in Pi; anyone else sees the
-  returning Home. The intro plays only for the owner, once per device (`pi.home.intro-seen`).
+- The first run shows for the owner while no model provider reaches a new session in Pi; anyone else present at Pi
+  sees the returning Home. A person not present at Pi (a guest of a session or project below it) sees the guest Home:
+  the welcome and the page's apps (the chrome's app list, each opening at Pi, where the coding app's rail shows the
+  way down to what is shared with them); with no role anywhere, a line saying nothing on this Pi is shared with them. The intro plays only for the owner, once per device (`pi.home.intro-seen`).
 - Restore is offered only to the owner while the Pi is new (the backup plugin's `RestoreBackup` draws Home's entry
   only then). The tile beside Coding comes from another plugin's `HomeParts` (the onboarding's, for the owner only);
   without one, Coding stands alone.

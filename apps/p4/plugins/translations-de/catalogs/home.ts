@@ -29,7 +29,6 @@ export const catalog = {
 		onlyThisDevice: "Nur auf diesem Gerät",
 		comingSoon: "Kommt bald",
 		pickProvider: "Wähle einen Modellanbieter",
-		close: "Schließen",
 		signInRadius: "Bei Radius anmelden",
 		signInOpenRouter: "Mit OpenRouter anmelden",
 		radiusWhy: "Erweitere dein Pi um weitere Fähigkeiten, Kontrolle und Effizienz.",
@@ -70,5 +69,7 @@ export const catalog = {
 		addProvider: "Anbieter hinzufügen",
 		addMoreProviders: "Weitere Anbieter hinzufügen",
 		backToModels: "Zurück zu Modelle",
+		guestLead: "Öffne in einer App, was mit dir geteilt ist",
+		guestNothing: "Auf diesem Pi ist noch nichts mit dir geteilt.",
 	} satisfies Partial<MessagesOf<typeof messages>>,
 } satisfies Translation;

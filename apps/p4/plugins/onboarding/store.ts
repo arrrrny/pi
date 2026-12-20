@@ -1,6 +1,6 @@
 // The owners' progress through the tracks (`OnboardingStore`): one row per person and track in the table `progress`,
-// read per person through a named query, written one transaction each. Server code of this plugin only: it checks no
-// caller (`Onboarding` admits owners and names the person).
+// read per person through a named query, written one transaction each. Server code of this plugin only: it checks no caller (`Onboarding` admits owners and
+// names the person).
 
 import {
 	and,
@@ -58,7 +58,8 @@ const Key = obj({ person: PersonId, track: Track });
 
 /** The store's members (see the file's head). */
 export const OnboardingStore = onboardingPlugin.local("store", {
-	version: 1,
+	// 2: `started` and `start`. 3: both gone (the table `started` with them).
+	version: 3,
 	params: {},
 	members: {
 		/** A person's rows, by track. */
