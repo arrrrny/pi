@@ -4,31 +4,31 @@
     {
       "path": "apps/p2",
       "decision": "not_applicable",
-      "reason": "Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port.",
+      "reason": "Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-19 sync (c7b37886): the changed files are p2 host and TUI selector code (src/hosts/web.ts, src/tui/components/selectors.ts) with no Dart library surface.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p2-mac",
       "decision": "not_applicable",
-      "reason": "Native macOS shell for p2; platform-specific UI with no Dart library surface to port.",
+      "reason": "Native macOS shell for p2; platform-specific UI with no Dart library surface to port. Revisited for the 2026-12-19 sync (c7b37886): no p2-mac files changed.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p4",
       "decision": "not_applicable",
-      "reason": "p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port.",
+      "reason": "p4 product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-19 sync (c7b37886): the changed files are p4 plugins, UI, docs, session/things server code and tests with no Dart library surface.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p4-mac",
       "decision": "not_applicable",
-      "reason": "Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port.",
+      "reason": "Native macOS shell for p4; platform-specific SwiftUI UI with no Dart library surface to port. Revisited for the 2026-12-19 sync (c7b37886): the changed files are the Swift app shell, PiKit sources and tests, README, and packaging/test scripts with no Dart library surface.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p4-windows",
       "decision": "not_applicable",
-      "reason": "Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port.",
+      "reason": "Native Windows shell for p4; platform-specific WinUI 3 UI with no Dart library surface to port. Revisited for the 2026-12-19 sync (c7b37886): no p4-windows files changed.",
       "approved_by": "arrrrny"
     }
   ]
