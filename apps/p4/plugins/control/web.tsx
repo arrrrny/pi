@@ -2,7 +2,7 @@
 // and new plugin tools (`cards.tsx`), and its texts.
 
 import { defineFacet, Translations } from "@earendil-works/p4/v1";
-import { ShapesIcon } from "@earendil-works/p4/v1/web";
+import { CheckRow, ShapesIcon } from "@earendil-works/p4/v1/web";
 import { switchesPage } from "@earendil-works/p4/v1/web/harness";
 import { toolCard } from "@earendil-works/p4/v1/web/transcript";
 import {
@@ -54,19 +54,24 @@ export default defineFacet((_host, self) => {
 	toolCard(self, NEW_TOOL, NEW_CARD);
 	self.contribute(Translations, messages.translations);
 	switchesPage(self, PluginToolsKind, {
+		makeRow: CheckRow,
 		title: messages.message("toolsTitle"),
 		icon: ShapesIcon,
 		switches: PLUGIN_SWITCHES,
 		note: messages.message("toolsNote"),
 		hiddenLine: messages.message("toolsHidden"),
 		labels: {
-			apply: { label: messages.message("toolApply"), line: messages.message("toolApplyLine") },
+			apply: {
+				heading: messages.message("groupRuntime"),
+				label: messages.message("toolApply"),
+				line: messages.message("toolApplyLine"),
+			},
 			restart: { label: messages.message("toolRestart"), line: messages.message("toolRestartLine") },
 			config: { label: messages.message("toolConfig") },
 			errors: { label: messages.message("toolErrors"), line: messages.message("toolErrorsLine") },
-			list: { label: messages.message("toolList") },
+			list: { heading: messages.message("groupPlugins"), label: messages.message("toolList") },
 			switch: { label: messages.message("toolSwitch") },
-			sources: { label: messages.message("toolSources") },
+			sources: { heading: messages.message("groupSources"), label: messages.message("toolSources") },
 			check_updates: { label: messages.message("toolCheckUpdates") },
 			install: { label: messages.message("toolInstall"), line: messages.message("toolInstallLine") },
 			remove: { label: messages.message("toolRemove"), line: messages.message("toolRemoveLine") },

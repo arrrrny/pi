@@ -70,6 +70,26 @@ export type TranscriptProps = {
 /** A conversation's transcript: the rows only, with tool cards and entry renderers (the transcript plugin's). */
 export const Transcript = transcriptWeb.component<TranscriptProps>("transcript");
 
+/** A committed transcript entry and the caller's rendering of the link to it. */
+export type TranscriptEntryLinkProps = {
+	readonly session: SessionId;
+	readonly conversation: ConversationKey;
+	readonly entry: EntryId;
+	readonly children: (href: string) => ReactNode;
+};
+
+/**
+ * One provider serves the whole page. Coding supplies the default. To replace it, contribute
+ * `componentOf(TranscriptEntryLink, MyLink, { replaces: true })` to `Components`.
+ *
+ * The caller supplies only committed entries visible to the reader and draws the link. For every such entry,
+ * the provider must return `children(href)` synchronously, building the URL from the IDs without fetching data.
+ * Search counts each hit and the Inbox offers an action before the link renders, so never skip individual entries.
+ * With no provider the token renders nothing. Check `useComponent(TranscriptEntryLink)` before offering an action
+ * that requires links.
+ */
+export const TranscriptEntryLink = transcriptWeb.component<TranscriptEntryLinkProps>("entry-link");
+
 /**
  * What the session's composer takes: the conversation it writes to, and `ref`, which receives the composer's handle
  * (to quote into it, to open its model picker).
@@ -144,9 +164,10 @@ export type AnswerFootProps = {
 };
 
 /**
- * The row under a finished answer in every transcript (the built-in: Copy and Quote at its start, the time at its end,
- * a large gap under the text, fading in after a written-in answer's last letter). A replacement draws the whole row:
- * from the data, from the pieces, or `BuiltIn` with a piece left out (`<BuiltIn {...props} quoteButton={null} />`).
+ * The row under a finished answer in every transcript (the built-in: tight under the text, Copy and Quote small and
+ * dimmed until used, the time right after them, fading in after a written-in answer's last letter). A replacement
+ * draws the whole row: from the data, from the pieces, or `BuiltIn` with a piece left out
+ * (`<BuiltIn {...props} quoteButton={null} />`).
  */
 export const AnswerFoot = transcriptWeb.component<AnswerFootProps>("answer-foot");
 
@@ -185,8 +206,8 @@ export type ComposerProps = {
 	/**
 	 * The slots of `ComposerParts` it takes: by default all, in a session and on a new-session screen alike (each part
 	 * decides from `where` whether it works there); an app's own composer picks. Outside a session,
-	 * taking `attach` holds files as pending chips until the send, which uploads them into the session it makes
-	 * (`FilesAtSend`): a new-session screen's.
+	 * taking `attach` holds files as pending chips until the send, which hands them over with the message to the session
+	 * it makes (`HandOver`): a new-session screen's.
 	 */
 	readonly slots?: readonly ComposerPart["slot"][] | undefined;
 	/** The empty field's words: by default "Message Pi…" (a subagent's composer names it). */
@@ -200,11 +221,13 @@ export type ComposerProps = {
 	 * field. Until it settles the message lives only in the page (a page load before then loses it). A message holding
 	 * files still uploading leaves the field too, and is sent once they landed, as their mentions (one failing puts it
 	 * back); one holding a failed upload is not sent. While it waits for its files, the composer says so above the
-	 * field with their progress. Outside a session, a message holding pending files (see `slots`) comes with `files`:
-	 * the send uploads them into the session it makes and sends what `files.upload` answers instead of `parts` (which
-	 * name each file by its name). Read at send time: a new function each render is fine.
+	 * field with their progress. Outside a session (no `where.session`: a new-session screen), every send comes with
+	 * `handOver`: the host makes the session and hands the message over to it (`HandOver`), with its held files (see
+	 * `slots`; `parts` name each by its name); a refusal before the handover puts it back here, its files held again,
+	 * and an answer without one counts as sent (its held files let go). Read at send time: a new function each render
+	 * is fine.
 	 */
-	readonly send: (parts: readonly SendPart[], how: SendHow, context: Context, files?: FilesAtSend) => Promise<unknown>;
+	readonly send: (parts: readonly SendPart[], how: SendHow, context: Context, handOver?: HandOver) => Promise<unknown>;
 	/**
 	 * Given while the agent works and the person may stop it: Stop replaces Send while the field is empty, and Escape
 	 * stops then (not while something is written). Read when pressed, as `send`.
@@ -256,15 +279,15 @@ export type SendHow = { readonly whenBusy: WhenBusy; readonly to: SendTo };
 export type ComposerChat = { readonly on: boolean; readonly toggle: () => void };
 
 /**
- * A send's files still to upload (a composer outside a session that attaches: `ComposerProps.slots`): `upload` uploads
- * them through the composer's `attach` parts where `where` writes (the session the send made, its conversation), their
- * progress said above the field, and answers the message's parts with each file as its mention; it throws once one
- * failed or nothing attaches there (the composer then puts the message back with its files pending again, the failure
- * said on them), and `context`'s end ends it.
+ * Hands a send of a composer outside a session over to `session`, the session the send made (`ComposerProps.send`):
+ * from then on the page sends it as that session's main conversation's first message, whatever shows, and the message
+ * has left the composer for good. It shows in that conversation's transcript while on its way; its held files upload
+ * into that session (where the conversation works) as soon as its main conversation is known, beside its worker's
+ * start, their progress and failures that conversation's composer's; a send its composer makes meanwhile goes after
+ * it; a failure puts it back into that conversation's draft with why (back into this composer while the session's
+ * main conversation isn't known: the session gone, its hold failed). Only the first call counts.
  */
-export type FilesAtSend = {
-	readonly upload: (where: MentionWhere, context: Context) => Promise<readonly SendPart[]>;
-};
+export type HandOver = (session: SessionId) => void;
 
 /** What a placing view can do with the composer it placed. */
 export type ComposerHandle = {
@@ -790,8 +813,9 @@ export type SideOpens = "menu" | "open";
  * Where a side entry opens when it isn't open yet: `beside` the transcript (with the views opened before it), `below`
  * it (a split under the transcript, a terminal's place), or `grouped` (with the entry's other tabs, else in a group of
  * its own split off right beside the transcript: an open file's place, files together next to the chat, the Files pane
- * staying in sight). An entry the person adds from a group's "+" menu is placed from that group instead of the
- * transcript's (`beside` joins the group right of it, if there is one). Where the person moves it afterwards is kept.
+ * staying in sight). An entry the person adds from a group's "+" menu goes into that group as a tab; from the
+ * transcript's group it is placed from there (`beside` joins the group right of it, if there is one). Where the person
+ * moves it afterwards is kept.
  */
 export type SidePlacement = "beside" | "below" | "grouped";
 
@@ -992,7 +1016,7 @@ export type ComposerButtonProps = {
 
 /**
  * How a file attached in the composer uploads where the composer's conversation works (an `attach` part's report; a
- * composer outside a session holds its files and uploads them at its send, through the session it made: `FilesAtSend`):
+ * composer outside a session holds its files and hands them over at its send, to the session it made: `HandOver`):
  * `upload` sends `file`, calling `progress` with the bytes sent so far, and answers the mention the file's chip becomes
  * once it landed, or why it failed, in the reader's words, short ("connection lost"; the composer says "<name> didn't
  * upload: <why>."); it rejects only once `signal` aborts it (the chip removed), and an aborted upload never lands.
@@ -1017,7 +1041,7 @@ export type AttachReport =
 
 /**
  * What an `attach` part's component is rendered with, inside the composer while it shows (and where a send outside a
- * session uploads its files: `FilesAtSend`): where the composer writes, and where the part reports how files attach
+ * session uploads its handed files: `HandOver`): where the composer writes, and where the part reports how files attach
  * there (`none` outside a session, with no machine, without Use). `report` keeps its identity.
  */
 export type AttacherProps = {

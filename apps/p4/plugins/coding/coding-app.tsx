@@ -25,7 +25,10 @@ import styles from "./coding.module.css";
 import { AppCommands } from "./commands.tsx";
 import { RailView } from "./contract.web.ts";
 import { useInbox } from "./inbox-data.ts";
+import { InboxDeclines } from "./inbox-declines.tsx";
 import { InboxView } from "./inbox-view.tsx";
+import { RailThingsCommands } from "./pane-commands.tsx";
+import { RailCompactTop } from "./rail-compact-top.tsx";
 import {
 	CanPinProvider,
 	RailPinsProvider,
@@ -35,10 +38,11 @@ import {
 	useRailModel,
 } from "./rail-data.tsx";
 import { RailFoot, type RailFootFrame } from "./rail-foot.tsx";
-import { RailInboxProvider } from "./rail-inbox.tsx";
+import { InboxCommand, RailInboxProvider } from "./rail-inbox.tsx";
 import { FocusTitle } from "./screen-title.tsx";
 import { RoutedSessionFrame } from "./session-frame.tsx";
 import { codingManage, useRailExit } from "./settings-route.tsx";
+import { SplitScreen } from "./split-screen.tsx";
 import { Start, StartOpener } from "./start.tsx";
 
 /** What the app reads of Pi at home: its id. */
@@ -111,6 +115,7 @@ function Frame({
 	const routedInbox = route.value.kind === "inbox";
 	const model = useRailModel(railRoot, path, routedInbox ? null : focus, startPlace, pins, drawer.close);
 	const view = useMemo(() => <RailView model={model} />, [model]);
+	const compact = useMemo(() => <RailCompactTop model={model} />, [model]);
 	const rail = (
 		<RailPinsProvider shown={pins} report={setPins}>
 			{view}
@@ -124,21 +129,24 @@ function Frame({
 		if (person === undefined) return undefined;
 		return { open: () => route.go(INBOX), close: closeInbox, count: inbox.count, narrow };
 	}, [closeInbox, inbox.count, narrow, person, route]);
-	// The rail's things switch, toggled in the foot.
-	const { showThings, setShowThings } = model;
+	// The rail's things switch, turned in the foot.
+	const { thingsShown, showThings } = model;
 	const foot = useCallback(
 		(frame: RailFootFrame) => (
-			<RailFoot closeGlobal={closeGlobal} frame={frame} setShowThings={setShowThings} showThings={showThings} />
+			<RailFoot closeGlobal={closeGlobal} frame={frame} show={showThings} shown={thingsShown} />
 		),
-		[closeGlobal, showThings, setShowThings],
+		[closeGlobal, thingsShown, showThings],
 	);
 	return (
 		<RailRootProvider value={railRoot}>
 			<StartOpener.Provider value={openStart}>
 				<StartPlaceProvider value={setStartPlace}>
 					<RailInboxProvider value={railInbox}>
-						<AppFrame drawer={drawer} foot={foot} rail={rail}>
+						<InboxDeclines inbox={inbox} />
+						<AppFrame compact={compact} drawer={drawer} foot={foot} rail={rail}>
 							<AppCommands focus={focus} path={path} railRoot={railRoot} route={route} />
+							<RailThingsCommands show={showThings} shown={thingsShown} />
+							<InboxCommand />
 							{routedInbox ? (
 								<Inset>
 									{person === undefined ? (
@@ -149,7 +157,6 @@ function Frame({
 											inbox={inbox}
 											key={person}
 											request={route.value.request}
-											select={(request) => route.go({ kind: "inbox", request })}
 										/>
 									)}
 								</Inset>
@@ -221,28 +228,27 @@ function SettingsScreen({
 }) {
 	return (
 		<Inset>
-			<div
-				className={styles.screen}
+			<SplitScreen
 				data-coding-hosted=""
 				data-coding-place-settings={overview.kind === "workspace" ? overview.workspace : undefined}
-				data-coding-settings-split={detail === undefined ? undefined : ""}
 				key={overview.kind === "workspace" ? overview.workspace : overview.thing}
+				detail={
+					detail && (
+						<div
+							className={styles.hosted}
+							data-coding-hosted-settings=""
+							data-coding-settings-detail={detail.thing}
+							key={detail.thing}
+						>
+							<Settings manage={codingManage(detail)} target={detail} />
+						</div>
+					)
+				}
 			>
-				{/* Keep each face's existing heading and navigation. */}
 				<div className={styles.hosted} data-coding-hosted-settings={detail === undefined ? "" : undefined}>
 					<Settings manage={codingManage(overview)} target={overview} />
 				</div>
-				{detail === undefined ? null : (
-					<div
-						className={styles.hosted}
-						data-coding-hosted-settings=""
-						data-coding-settings-detail={detail.thing}
-						key={detail.thing}
-					>
-						<Settings manage={codingManage(detail)} target={detail} />
-					</div>
-				)}
-			</div>
+			</SplitScreen>
 		</Inset>
 	);
 }

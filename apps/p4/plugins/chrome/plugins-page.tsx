@@ -47,7 +47,6 @@ import {
 	ErrorLine,
 	type Held,
 	HistoryIcon,
-	homePath,
 	NotAvailable,
 	type PlainAccess,
 	RefreshIcon,
@@ -72,7 +71,7 @@ import { type ReactNode, useCallback, useEffect, useEffectEvent, useLayoutEffect
 import { AddPluginRow } from "./add-plugin.tsx";
 import { type ChromeWords, messages } from "./messages.ts";
 import { type Listed, lineOf, SwitchedRow } from "./plugin-switch.tsx";
-import { Lines, PluginShown, rowWords, Up } from "./plugin-view.tsx";
+import { Lines, PluginShown, rowWords } from "./plugin-view.tsx";
 import { chipShort, PLUGINS_PAGE, useOwnerPlugins, usePluginsChip } from "./plugins-chip.tsx";
 import styles from "./plugins-page.module.css";
 import { idOfRow, type PluginsRoute, pluginsPath } from "./plugins-route.ts";
@@ -108,9 +107,6 @@ export function PluginsAppView({ route, focus }: AppProps<PluginsRoute>) {
 		</div>
 	);
 }
-
-/** Home's address: where the list goes up to. */
-const HOME = homePath([]);
 
 /** Where a target focused in the app goes: its own defaults, whatever draws. */
 const DEFAULTS = { kind: "default" } as const;
@@ -255,8 +251,6 @@ function Plugins({ held }: { readonly held: Held<typeof ControlPlugins, typeof P
 		);
 	return (
 		<div className={styles.page} data-chrome-plugins="">
-			{/* Up to Home: the app has no rail, and an app on a phone's home screen has no Back of its own. */}
-			<Up href={href(HOME)} label={t("home")} />
 			<div className={styles.head}>
 				<span className={styles.icon}>
 					<ShapesIcon />
@@ -467,22 +461,28 @@ function SourcesRows({ plugins, updates }: { readonly plugins: Sources; readonly
 	const automatic = useAction(plugins);
 	const checking = updates.running || check.pending;
 	return (
-		<>
-			<RowList data={{ "data-chrome-plugins-sources": "" }}>
+		<div data-chrome-plugins-sources="">
+			<RowList>
 				<AddPluginRow plugins={plugins} />
 				<ValueRow
 					data={{ "data-chrome-plugins-check": checking ? "running" : "" }}
 					Icon={RefreshIcon}
-					label={t("checkForUpdates")}
-					onChoose={checking ? undefined : () => void check.run((ctx) => plugins.checkUpdates({}, ctx))}
-					value={
-						checking
-							? t("checking")
-							: updates.lastRunAt === NO_TIME
-								? t("notChecked")
-								: t("checkedAt", updates.lastRunAt)
+					label={t("pluginUpdates")}
+					description={updates.lastRunAt === NO_TIME ? t("notChecked") : t("checkedAt", updates.lastRunAt)}
+					control={
+						<Button
+							density="compact"
+							hierarchy="secondary"
+							onClick={() => check.run((ctx) => plugins.checkUpdates({}, ctx))}
+							pending={checking}
+						>
+							{checking ? t("checking") : t("checkNow")}
+						</Button>
 					}
 				/>
+			</RowList>
+			<ErrorLine text={check.error} />
+			<RowList>
 				<SwitchRow
 					checked={updates.automatic}
 					data={{ "data-chrome-plugins-automatic": "" }}
@@ -496,8 +496,8 @@ function SourcesRows({ plugins, updates }: { readonly plugins: Sources; readonly
 					}
 				/>
 			</RowList>
-			<ErrorLine text={check.error ?? automatic.error} />
-		</>
+			<ErrorLine text={automatic.error} />
+		</div>
 	);
 }
 
