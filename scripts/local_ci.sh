@@ -46,8 +46,16 @@
 #     keeps working; when no local toolchain carries them the step is SKIPPED
 #     with the reason printed — a host fact, not a repo failure. A host with no
 #     rust toolchain at all is a missing TOOLCHAIN: the step FAILS.
+#   * Host-wide serialization (#217): an executing run waits for its turn on one
+#     host-wide lock (LOCAL_CI_LOCK overrides the path, LOCAL_CI_NO_LOCK=1 opts
+#     one run out); --plan/--list skip it. The lock dies with the process, so a
+#     killed gate releases it for the next lane.
+#   * External kill (#217): a step killed by a signal from outside the repo is
+#     inconclusive (external-kill), never red — the run stops with that signal's
+#     128+signum exit code and a GATE VERDICT line naming it.
 #
-# Exit status: 0 when every executed step passed, 1 otherwise.
+# Exit status: 0 when every executed step passed, 1 otherwise,
+# 128+signum when a step was killed by a signal (inconclusive external-kill).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -68,6 +76,7 @@ This is deliberately NOT a second copy of the workflow: it reads
 simulated event, and executes its jobs and steps in order.
 """
 import atexit
+import fcntl
 import itertools
 import json
 import os
@@ -903,6 +912,7 @@ class Outcome:
         self.ran = self.checked = 0
         self.targets = 0  # verified rust cross targets — counted apart from steps
         self.skipped, self.advisory, self.failed = [], [], []
+        self.external_kill = []
         self.local_only = []
 
 
@@ -1191,6 +1201,19 @@ class Runner:
         started = time.time()
         code, output = stream_command(cmd, cwd, env)
         took = f"{time.time() - started:5.1f}s"
+        verdict_kill = external_kill_verdict(code, output)
+        if verdict_kill:
+            sig, exit_code = verdict_kill
+            self.out.external_kill.append(
+                f"{head} (killed by signal {sig}, exit {exit_code})")
+            print(f"{YELLOW}✗ {took} {head} (exit {exit_code}, killed by signal "
+                  f"{sig}){RESET}")
+            self.job_ok = False
+            self.stopped = True
+            gate_s = time.time() - GATE_STARTED[0]
+            print(f"\n{RED}GATE VERDICT: inconclusive (external-kill) "
+                  f"exit={exit_code} elapsed={gate_s:.0f}s{RESET}")
+            sys.exit(exit_code)
         if code == 0:
             self.out.ran += 1
             print(f"{GREEN}✓ {took} {head}{RESET}")
@@ -1481,6 +1504,35 @@ def stream_command(cmd, cwd, env, cap=400_000):
             proc.stdout.close()
         proc.wait()
     return proc.returncode, "".join(buf)
+
+
+KILL_WORDS = ("Killed", "Terminated", "Segmentation fault", "Abort")
+
+
+def external_kill_verdict(code, output):
+    """Was this step killed by a signal from outside the repo (#217)?
+
+    The shell wrapper survives its child, so a killed command arrives as
+    128+signum with the shell's signal notice in the output; a killed wrapper
+    arrives negative. Host memory pressure SIGKILLs processes mid-gate — that
+    is host load, not a red repository, and must read as inconclusive
+    (external-kill), never as a failed step. Returns (signal, exit_code) or None.
+    """
+    sig = None
+    if code is not None and code < 0:
+        sig = -code
+        exit_code = 128 + sig
+    elif code is not None and code > 128 and code <= 255:
+        sig = code - 128
+        exit_code = code
+    if not sig or not (0 < sig < 64):
+        return None
+    if code < 0:
+        return sig, exit_code
+    tail = output or ""
+    if any(w in tail for w in KILL_WORDS):
+        return sig, exit_code
+    return None
 
 
 def ci_absent_prefixes():
@@ -1798,6 +1850,64 @@ def run_git(*args):
         return ""
 
 
+GATE_LOCK_FD = None
+
+
+GATE_STARTED = [time.time()]
+
+
+def acquire_gate_lock():
+    """Host-wide serialization — one local gate on the machine at a time (#217).
+
+    The shared host runs up to four agents; concurrent heavy gates are what
+    starved memory and SIGKILLed a merge gate mid-run. Every executing run takes
+    an exclusive flock on one host-wide lockfile and waits for its turn, so gates
+    queue instead of racing for the same memory. The lock is advisory and dies
+    with the process: a gate killed by SIGKILL releases it for the next lane.
+    --plan never executes steps and skips the lock; LOCAL_CI_NO_LOCK=1 opts a
+    single run out, LOCAL_CI_LOCK overrides the lockfile path.
+    """
+    global GATE_LOCK_FD
+    if GATE_LOCK_FD is not None or os.environ.get("LOCAL_CI_NO_LOCK"):
+        return
+    path = os.environ.get("LOCAL_CI_LOCK") or "/tmp/local-ci-gate.lock"
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
+    except OSError as exc:
+        print(f"  {YELLOW}⚠ serialization lock unavailable ({path}: {exc}) — "
+              f"running without it{RESET}")
+        return
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print(f"\n{YELLOW}▶ waiting for another local gate on this host "
+                  f"(lock {path}){RESET}")
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        GATE_LOCK_FD = fd
+    except OSError:
+        os.close(fd)
+        print(f"  {YELLOW}⚠ serialization lock failed ({path}) — running without it{RESET}")
+
+
+def release_gate_lock():
+    global GATE_LOCK_FD
+    if GATE_LOCK_FD is None:
+        return
+    try:
+        fcntl.flock(GATE_LOCK_FD, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    try:
+        os.close(GATE_LOCK_FD)
+    except OSError:
+        pass
+    GATE_LOCK_FD = None
+
+
+atexit.register(release_gate_lock)
+
+
 def main(argv):
     args = {"workflow": None, "job": None, "event": "pull_request", "plan": False,
             "keep_going": False, "verbose": False, "allow_outside_clone": False,
@@ -1866,6 +1976,8 @@ def do_list():
 def run(args):
     explicit = args["workflow"]
     wf_note = ""  # only the auto-pick path has a heuristic note to print
+    if not args.get("plan"):
+        acquire_gate_lock()
     if explicit:
         wf = Path(explicit)
         if not wf.is_absolute():
@@ -1912,6 +2024,7 @@ def run(args):
     if run_git("status", "--porcelain"):
         print("  note     : working tree has uncommitted changes; CI runs the "
               "committed tree")
+    GATE_STARTED[0] = time.time()
     runner.run()
     runner.summary()
     if args["plan"]:

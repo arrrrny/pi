@@ -325,6 +325,18 @@ What it cannot reproduce, and prints on startup instead of guessing:
   a LOCAL-ONLY failure, not as a CI failure — pass `--strict` to count it anyway.
   A step that would `git clone` over a sibling checkout that already exists here
   is skipped; `--allow-outside-clone` forces it.
+- **Host-wide serialization.** The shared host runs several agents at once, and
+  concurrent heavy gates are what starved memory and SIGKILLed a merge gate
+  mid-run (#217). Every executing run takes an exclusive flock on one
+  host-wide lockfile (`/tmp/local-ci-gate.lock`; `LOCAL_CI_LOCK` overrides the
+  path, `LOCAL_CI_NO_LOCK=1` opts one run out) and waits for its turn, so gates
+  queue instead of racing. `--plan`/`--list` never execute steps and skip the
+  lock; the lock dies with the process, so a killed gate releases it.
+- **External kill is inconclusive, never red.** A step killed by a signal from
+  outside the repo (host memory pressure SIGKILL, a lane teardown) stops the run
+  with `GATE VERDICT: inconclusive (external-kill) exit=<code>` and that exit
+  code (137 for SIGKILL), not exit 1 — host load, not a red repository. A step
+  that fails normally still fails the gate as before.
 
 Canonical copy: `arrrrny/forklift` → `scripts/local_ci.sh` (reference:
 `docs/forklift-scripts.md`).
