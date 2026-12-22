@@ -293,7 +293,9 @@ gate locally instead:
 It reads `.github/workflows/*` at run time and executes that workflow's jobs and
 steps in order, so it cannot drift from CI — it is not a second copy of the gate.
 Edit the workflow and the local run changes with it. Exit 0 means every executed
-step passed.
+step passed, 1 means a step failed, 128+signum means a step was killed by a
+signal (inconclusive, not red), and 4 means the host gate lock could not be taken
+in time (host-blocked, not a verdict).
 
 What it cannot reproduce, and prints on startup instead of guessing:
 
@@ -329,9 +331,12 @@ What it cannot reproduce, and prints on startup instead of guessing:
   concurrent heavy gates are what starved memory and SIGKILLed a merge gate
   mid-run (#217). Every executing run takes an exclusive flock on one
   host-wide lockfile (`/tmp/local-ci-gate.lock`; `LOCAL_CI_LOCK` overrides the
-  path, `LOCAL_CI_NO_LOCK=1` opts one run out) and waits for its turn, so gates
-  queue instead of racing. `--plan`/`--list` never execute steps and skip the
-  lock; the lock dies with the process, so a killed gate releases it.
+  path, `LOCAL_CI_LOCK_TIMEOUT` bounds the wait in seconds and exits 4 when it
+  runs out, `LOCAL_CI_NO_LOCK=1` opts one run out) and waits for its turn, so
+  gates queue instead of racing. `--plan`/`--list` never execute steps and skip
+  the lock; it dies with the process, so a killed gate releases it, and a nested
+  run (a gate step that runs local_ci) detects the ancestor's lock instead of
+  deadlocking on it.
 - **External kill is inconclusive, never red.** A step killed by a signal from
   outside the repo (host memory pressure SIGKILL, a lane teardown) stops the run
   with `GATE VERDICT: inconclusive (external-kill) exit=<code>` and that exit

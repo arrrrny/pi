@@ -36,6 +36,17 @@
 #     local tool; known no-op actions (checkout/cache/artifacts) are noted; any
 #     other action is skipped by name.
 #   * `container:` jobs run on the host, not in the declared image (noted).
+#   * Concurrent gates on one host are SERIALIZED, because they cannot be
+#     reproduced faithfully at the same time: up to four agents share this
+#     machine, and two heavy gates at once get one of them SIGKILLed by memory
+#     pressure mid-run (pi#217) — a kill that is not a test failure. Every
+#     executing run takes an advisory host-wide lock before its first step: the
+#     path is $LOCAL_CI_LOCK (default /tmp/local-ci-gate.lock), shared by every
+#     lane and checkout on the host, and the kernel releases it if the holder
+#     dies, so there is no stale lock to clean up. $LOCAL_CI_LOCK_TIMEOUT bounds
+#     the wait in seconds (default: wait as long as the other gate runs); running
+#     out of it exits 4 (host-blocked), never 1. LOCAL_CI_NO_LOCK=1 opts one run
+#     out; --plan/--list never execute steps and skip the lock.
 #   * `strategy.matrix` is expanded as a cross product; `include` merges into
 #     every matching combination (or appends a new one when none match) and
 #     `exclude` drops matching combinations, as GitHub does.
@@ -46,16 +57,13 @@
 #     keeps working; when no local toolchain carries them the step is SKIPPED
 #     with the reason printed — a host fact, not a repo failure. A host with no
 #     rust toolchain at all is a missing TOOLCHAIN: the step FAILS.
-#   * Host-wide serialization (#217): an executing run waits for its turn on one
-#     host-wide lock (LOCAL_CI_LOCK overrides the path, LOCAL_CI_NO_LOCK=1 opts
-#     one run out); --plan/--list skip it. The lock dies with the process, so a
-#     killed gate releases it for the next lane.
 #   * External kill (#217): a step killed by a signal from outside the repo is
 #     inconclusive (external-kill), never red — the run stops with that signal's
 #     128+signum exit code and a GATE VERDICT line naming it.
 #
-# Exit status: 0 when every executed step passed, 1 otherwise,
-# 128+signum when a step was killed by a signal (inconclusive external-kill).
+# Exit status: 0 when every executed step passed, 1 otherwise, 128+signum when
+# a step was killed by a signal (inconclusive external-kill), 4 when the host
+# gate lock could not be taken in time (host-blocked, not a gate verdict).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -76,7 +84,6 @@ This is deliberately NOT a second copy of the workflow: it reads
 simulated event, and executes its jobs and steps in order.
 """
 import atexit
-import fcntl
 import itertools
 import json
 import os
@@ -89,6 +96,11 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows: no flock, so no host gate lock there
+    fcntl = None
 
 ROOT = Path(os.environ.get("LOCAL_CI_ROOT", ".")).resolve()
 
@@ -1850,62 +1862,111 @@ def run_git(*args):
         return ""
 
 
-GATE_LOCK_FD = None
+# ------------------------------------------------------------- host gate lock
 
+# Up to four agents share one host. Two heavy gates at once can be SIGKILLed by
+# memory pressure mid-run (pi#217), and a kill is not a test failure: the gates
+# take turns instead. The lock is an flock on ONE file every lane on the host
+# opens, so a killed holder releases it in the kernel and no stale lock is left.
+GATE_LOCK_PATH_ENV = "LOCAL_CI_LOCK"
+GATE_LOCK_TIMEOUT_ENV = "LOCAL_CI_LOCK_TIMEOUT"
+GATE_LOCK_HELD_ENV = "LOCAL_CI_LOCK_HELD"
+GATE_LOCK_OPTOUT_ENV = "LOCAL_CI_NO_LOCK"
+GATE_LOCK_DEFAULT = "/tmp/local-ci-gate.lock"
+GATE_LOCK_POLL = 1
+GATE_LOCK_NOTE_EVERY = 30
 
+# When the gate started, for the external-kill verdict's elapsed time.
 GATE_STARTED = [time.time()]
 
 
-def acquire_gate_lock():
-    """Host-wide serialization — one local gate on the machine at a time (#217).
+class GateLockUnavailable(Exception):
+    """The lock was not free within the timeout: a host state, not a verdict."""
 
-    The shared host runs up to four agents; concurrent heavy gates are what
-    starved memory and SIGKILLed a merge gate mid-run. Every executing run takes
-    an exclusive flock on one host-wide lockfile and waits for its turn, so gates
-    queue instead of racing for the same memory. The lock is advisory and dies
-    with the process: a gate killed by SIGKILL releases it for the next lane.
-    --plan never executes steps and skips the lock; LOCAL_CI_NO_LOCK=1 opts a
-    single run out, LOCAL_CI_LOCK overrides the lockfile path.
+
+class GateLock:
+    """One heavy gate at a time on this host, held for the whole run.
+
+    `with GateLock(path, timeout):` waits until the lock is free (saying who
+    holds it), or raises GateLockUnavailable after `timeout` seconds (0 waits
+    as long as the other gate runs). A nested local_ci (a gate step that runs
+    one) inherits LOCAL_CI_LOCK_HELD and does not lock again: its ancestor
+    already serializes it, and re-locking would deadlock it.
     """
-    global GATE_LOCK_FD
-    if GATE_LOCK_FD is not None or os.environ.get("LOCAL_CI_NO_LOCK"):
-        return
-    path = os.environ.get("LOCAL_CI_LOCK") or "/tmp/local-ci-gate.lock"
-    try:
-        fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
-    except OSError as exc:
-        print(f"  {YELLOW}⚠ serialization lock unavailable ({path}: {exc}) — "
-              f"running without it{RESET}")
-        return
-    try:
+
+    def __init__(self, path, timeout):
+        self.path = path
+        self.timeout = timeout
+        self.fd = None
+
+    def __enter__(self):
+        if fcntl is None:
+            print(f"  {YELLOW}note{RESET} no fcntl on this platform; "
+                  "running without the host gate lock")
+            return self
+        if os.environ.get(GATE_LOCK_HELD_ENV) == str(self.path):
+            print(f"  {DIM}note{RESET} this gate runs inside one that already holds "
+                  f"{self.path}; not locking again")
+            return self
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o666)
+        except OSError as exc:
+            print(f"  {YELLOW}note{RESET} cannot open the host gate lock "
+                  f"{self.path} ({exc}); running without it")
+            return self
+        start = time.monotonic()
+        next_note = 0
+        while True:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                waited = time.monotonic() - start
+                if self.timeout and waited >= self.timeout:
+                    os.close(self.fd)
+                    self.fd = None
+                    raise GateLockUnavailable(
+                        f"another gate on this host held {self.path} for "
+                        f"{waited:.0f}s (timeout {self.timeout}s)")
+                if waited >= next_note:
+                    holder = self._holder()
+                    print(f"  {YELLOW}waiting{RESET} for another local gate on this "
+                          f"host{holder} to finish (waited {waited:.0f}s)",
+                          flush=True)
+                    next_note = waited + GATE_LOCK_NOTE_EVERY
+                pause = GATE_LOCK_POLL
+                if self.timeout:
+                    pause = min(pause, self.timeout - waited)
+                time.sleep(pause)
+            except OSError as exc:
+                # A filesystem that cannot flock (a network mount, a full
+                # table): serializing is best-effort, never a reason to fail
+                # the gate or to wait forever.
+                print(f"  {YELLOW}note{RESET} cannot lock {self.path} ({exc}); "
+                      "running without the host gate lock", flush=True)
+                os.close(self.fd)
+                self.fd = None
+                return self
+        os.ftruncate(self.fd, 0)
+        os.write(self.fd, f"{os.getpid()}\n".encode())
+        os.environ[GATE_LOCK_HELD_ENV] = str(self.path)
+        return self
+
+    def _holder(self):
+        try:
+            pid = os.pread(self.fd, 32, 0).decode(errors="replace").strip()
         except OSError:
-            print(f"\n{YELLOW}▶ waiting for another local gate on this host "
-                  f"(lock {path}){RESET}")
-            fcntl.flock(fd, fcntl.LOCK_EX)
-        GATE_LOCK_FD = fd
-    except OSError:
-        os.close(fd)
-        print(f"  {YELLOW}⚠ serialization lock failed ({path}) — running without it{RESET}")
+            return ""
+        return f" (holder pid {pid})" if pid else ""
 
-
-def release_gate_lock():
-    global GATE_LOCK_FD
-    if GATE_LOCK_FD is None:
-        return
-    try:
-        fcntl.flock(GATE_LOCK_FD, fcntl.LOCK_UN)
-    except OSError:
-        pass
-    try:
-        os.close(GATE_LOCK_FD)
-    except OSError:
-        pass
-    GATE_LOCK_FD = None
-
-
-atexit.register(release_gate_lock)
+    def __exit__(self, *exc):
+        if self.fd is not None:
+            fcntl.flock(self.fd, fcntl.LOCK_UN)
+            os.close(self.fd)
+            self.fd = None
+            os.environ.pop(GATE_LOCK_HELD_ENV, None)
+        return False
 
 
 def main(argv):
@@ -1976,8 +2037,6 @@ def do_list():
 def run(args):
     explicit = args["workflow"]
     wf_note = ""  # only the auto-pick path has a heuristic note to print
-    if not args.get("plan"):
-        acquire_gate_lock()
     if explicit:
         wf = Path(explicit)
         if not wf.is_absolute():
@@ -2025,7 +2084,31 @@ def run(args):
         print("  note     : working tree has uncommitted changes; CI runs the "
               "committed tree")
     GATE_STARTED[0] = time.time()
-    runner.run()
+    lock_path = Path(os.environ.get(GATE_LOCK_PATH_ENV) or GATE_LOCK_DEFAULT)
+    raw_timeout = os.environ.get(GATE_LOCK_TIMEOUT_ENV, "").strip()
+    lock_timeout = 0
+    if raw_timeout:
+        try:
+            lock_timeout = int(raw_timeout)
+        except ValueError:
+            return err(f"{GATE_LOCK_TIMEOUT_ENV}={raw_timeout!r} is not seconds")
+        if lock_timeout < 0:
+            return err(f"{GATE_LOCK_TIMEOUT_ENV} must be 0 or more seconds")
+
+    if args["plan"]:
+        runner.run()
+    elif os.environ.get(GATE_LOCK_OPTOUT_ENV):
+        print(f"  {YELLOW}note{RESET} running without the host gate lock "
+              f"({GATE_LOCK_OPTOUT_ENV} is set)")
+        runner.run()
+    else:
+        try:
+            with GateLock(lock_path, lock_timeout):
+                runner.run()
+        except GateLockUnavailable as exc:
+            print(f"\n{RED}local_ci: host-blocked{RESET} {exc} — no gate step ran; "
+                  "this is not a test failure, retry when the other gate finishes")
+            return 4
     runner.summary()
     if args["plan"]:
         print("(plan only — nothing was executed)")

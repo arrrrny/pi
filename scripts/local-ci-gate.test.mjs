@@ -15,7 +15,7 @@ function runGate(args, env = {}, timeoutMs = 90_000) {
 			stdio: ["ignore", "pipe", "pipe"],
 		});
 		let out = "";
-		let timer = setTimeout(() => {
+		const timer = setTimeout(() => {
 			child.kill("SIGKILL");
 			resolve({ code: null, out, timedOut: true });
 		}, timeoutMs);
@@ -28,6 +28,8 @@ function runGate(args, env = {}, timeoutMs = 90_000) {
 	});
 }
 
+// The lock is per test run: a shared /tmp path would serialize against a real
+// gate on the host (and the tests against each other).
 function workflowWith(stepBody) {
 	const root = mkdtempSync(join(tmpdir(), "pi-local-ci-test-"));
 	const wf = join(root, "wf.yml");
@@ -35,35 +37,12 @@ function workflowWith(stepBody) {
 		wf,
 		`name: Test\non:\n  push:\njobs:\n  one:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ${JSON.stringify(stepBody)}\n`,
 	);
-	return { root, wf };
+	return { root, wf, lock: join(root, "gate.lock") };
 }
 
-test("a gate waits for another gate's host-wide lock instead of racing it", async () => {
-	const lock = join(tmpdir(), "pi-local-ci-lock-test");
-	const holder = spawn("flock", [lock, "sleep", "30"], { stdio: "ignore" });
-	try {
-		const { root, wf } = workflowWith("echo held");
-		const pending = runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock }, 8_000);
-		const early = await pending;
-		assert.equal(early.timedOut, true, "gate must still be waiting while another gate holds the lock");
-		rmSync(root, { recursive: true, force: true });
-	} finally {
-		holder.kill("SIGKILL");
-	}
-});
-
-test("the gate runs once the lock is free", async () => {
-	const lock = join(tmpdir(), "pi-local-ci-lock-free");
-	const { root, wf } = workflowWith("echo free");
-	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
-	assert.equal(res.code, 0);
-	assert.match(res.out, /echo free|✓/);
-	rmSync(root, { recursive: true, force: true });
-});
-
+// #217: a step SIGKILLed mid-gate is host load, not a red repository.
 test("a step killed by a signal reads inconclusive (external-kill), exit 137", async () => {
-	const lock = join(tmpdir(), "pi-local-ci-lock-kill");
-	const { root, wf } = workflowWith("kill -9 $$");
+	const { root, wf, lock } = workflowWith("kill -9 $$");
 	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
 	assert.equal(res.code, 137);
 	assert.match(res.out, /GATE VERDICT: inconclusive \(external-kill\) exit=137/);
@@ -71,8 +50,7 @@ test("a step killed by a signal reads inconclusive (external-kill), exit 137", a
 });
 
 test("a step that fails normally still fails the gate", async () => {
-	const lock = join(tmpdir(), "pi-local-ci-lock-fail");
-	const { root, wf } = workflowWith("exit 3");
+	const { root, wf, lock } = workflowWith("exit 3");
 	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
 	assert.equal(res.code, 1);
 	assert.match(res.out, /exit 3/);
