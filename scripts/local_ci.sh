@@ -57,13 +57,17 @@
 #     keeps working; when no local toolchain carries them the step is SKIPPED
 #     with the reason printed — a host fact, not a repo failure. A host with no
 #     rust toolchain at all is a missing TOOLCHAIN: the step FAILS.
-#   * External kill (#217): a step killed by a signal from outside the repo is
-#     inconclusive (external-kill), never red — the run stops with that signal's
-#     128+signum exit code and a GATE VERDICT line naming it.
+#   * External kill (#217): a step killed by SIGKILL or SIGTERM from outside the
+#     repo is inconclusive (external-kill), never red — the run stops with that
+#     signal's 128+signum exit code and a GATE VERDICT line naming it. Only
+#     those two signals qualify (what host memory pressure and a lane teardown
+#     send), and when the shell wrapper survives its child the shell's own kill
+#     notice must be the output's last line: SIGABRT (a Node OOM abort),
+#     SIGSEGV, and a bare `exit 137`/`exit 143` stay ordinary red failures.
 #
 # Exit status: 0 when every executed step passed, 1 otherwise, 128+signum when
-# a step was killed by a signal (inconclusive external-kill), 4 when the host
-# gate lock could not be taken in time (host-blocked, not a gate verdict).
+# a step was killed by SIGKILL/SIGTERM (inconclusive external-kill), 4 when the
+# host gate lock could not be taken in time (host-blocked, not a gate verdict).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -1518,33 +1522,37 @@ def stream_command(cmd, cwd, env, cap=400_000):
     return proc.returncode, "".join(buf)
 
 
-KILL_WORDS = ("Killed", "Terminated", "Segmentation fault", "Abort")
+EXTERNAL_SIGNALS = (9, 15)  # SIGKILL, SIGTERM: what host pressure / teardown sends
+KILL_NOTICE = re.compile(r"\b(?:Killed|Terminated)\b")
 
 
 def external_kill_verdict(code, output):
-    """Was this step killed by a signal from outside the repo (#217)?
+    """Was this step killed by SIGKILL/SIGTERM from outside the repo (#217)?
 
-    The shell wrapper survives its child, so a killed command arrives as
-    128+signum with the shell's signal notice in the output; a killed wrapper
-    arrives negative. Host memory pressure SIGKILLs processes mid-gate — that
-    is host load, not a red repository, and must read as inconclusive
-    (external-kill), never as a failed step. Returns (signal, exit_code) or None.
+    Host memory pressure SIGKILLs processes mid-gate (a lane teardown SIGTERMs
+    them) — that is host load, not a red repository, and must read as
+    inconclusive (external-kill), never as a failed step. A killed wrapper
+    arrives with a negative code; when the shell wrapper survives its child the
+    code is 128+signum and the shell prints its own kill notice, so that notice
+    must be the output's last line. Any other signal (SIGABRT from a Node OOM
+    abort, SIGSEGV) is a real failure of the repository and stays red, as does a
+    bare `exit 137`/`exit 143` with no notice. Returns (signal, exit_code) or None.
     """
-    sig = None
-    if code is not None and code < 0:
-        sig = -code
-        exit_code = 128 + sig
-    elif code is not None and code > 128 and code <= 255:
-        sig = code - 128
-        exit_code = code
-    if not sig or not (0 < sig < 64):
+    if code is None:
         return None
     if code < 0:
-        return sig, exit_code
-    tail = output or ""
-    if any(w in tail for w in KILL_WORDS):
-        return sig, exit_code
-    return None
+        sig, exit_code = -code, 128 - code
+    elif 128 < code <= 255:
+        sig, exit_code = code - 128, code
+    else:
+        return None
+    if sig not in EXTERNAL_SIGNALS:
+        return None
+    if code > 0:
+        lines = [line for line in (output or "").splitlines() if line.strip()]
+        if not lines or not KILL_NOTICE.search(lines[-1]):
+            return None
+    return sig, exit_code
 
 
 def ci_absent_prefixes():
@@ -1910,7 +1918,10 @@ class GateLock:
             return self
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o666)
+            # O_NOFOLLOW: never follow a pre-created symlink on the shared host
+            # into an unrelated file the holder-PID write would clobber.
+            self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT
+                              | getattr(os, "O_NOFOLLOW", 0), 0o666)
         except OSError as exc:
             print(f"  {YELLOW}note{RESET} cannot open the host gate lock "
                   f"{self.path} ({exc}); running without it")

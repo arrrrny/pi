@@ -293,9 +293,9 @@ gate locally instead:
 It reads `.github/workflows/*` at run time and executes that workflow's jobs and
 steps in order, so it cannot drift from CI — it is not a second copy of the gate.
 Edit the workflow and the local run changes with it. Exit 0 means every executed
-step passed, 1 means a step failed, 128+signum means a step was killed by a
-signal (inconclusive, not red), and 4 means the host gate lock could not be taken
-in time (host-blocked, not a verdict).
+step passed, 1 means a step failed, 128+signum means a step was killed by
+SIGKILL or SIGTERM (inconclusive, not red), and 4 means the host gate lock could
+not be taken in time (host-blocked, not a verdict).
 
 What it cannot reproduce, and prints on startup instead of guessing:
 
@@ -337,11 +337,15 @@ What it cannot reproduce, and prints on startup instead of guessing:
   the lock; it dies with the process, so a killed gate releases it, and a nested
   run (a gate step that runs local_ci) detects the ancestor's lock instead of
   deadlocking on it.
-- **External kill is inconclusive, never red.** A step killed by a signal from
-  outside the repo (host memory pressure SIGKILL, a lane teardown) stops the run
-  with `GATE VERDICT: inconclusive (external-kill) exit=<code>` and that exit
-  code (137 for SIGKILL), not exit 1 — host load, not a red repository. A step
-  that fails normally still fails the gate as before.
+- **External kill is inconclusive, never red.** A step killed by SIGKILL or
+  SIGTERM from outside the repo (host memory pressure, a lane teardown) stops
+  the run with `GATE VERDICT: inconclusive (external-kill) exit=<code>` and that
+  exit code (137 for SIGKILL, 143 for SIGTERM), not exit 1 — host load, not a
+  red repository. Only those two signals qualify, and for a surviving shell
+  wrapper (128+signum) the shell's own kill notice must be the last output
+  line: SIGABRT (a Node heap-OOM abort), SIGSEGV and a bare
+  `exit 137`/`exit 143` are real failures. A step that fails normally still
+  fails the gate as before.
 
 Canonical copy: `arrrrny/forklift` → `scripts/local_ci.sh` (reference:
 `docs/forklift-scripts.md`).

@@ -41,18 +41,46 @@ function workflowWith(stepBody) {
 }
 
 // #217: a step SIGKILLed mid-gate is host load, not a red repository.
-test("a step killed by a signal reads inconclusive (external-kill), exit 137", async () => {
+test("a step killed by a signal reads inconclusive (external-kill), exit 137", async (t) => {
 	const { root, wf, lock } = workflowWith("kill -9 $$");
+	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
 	assert.equal(res.code, 137);
 	assert.match(res.out, /GATE VERDICT: inconclusive \(external-kill\) exit=137/);
-	rmSync(root, { recursive: true, force: true });
 });
 
-test("a step that fails normally still fails the gate", async () => {
+// #217: the shell wrapper survives its child (a compound step), so the kill
+// arrives as 128+signum with the shell's own notice as the last output line.
+test("a surviving wrapper's SIGKILL notice reads inconclusive, exit 137", async (t) => {
+	const { root, wf, lock } = workflowWith("sh -c 'kill -9 $$'; echo unreachable");
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
+	assert.equal(res.code, 137);
+	assert.match(res.out, /GATE VERDICT: inconclusive \(external-kill\) exit=137/);
+});
+
+// A bare 128+signum exit with no kill notice is conservative: still red.
+test("a bare exit 143 with no kill notice stays a normal failure", async (t) => {
+	const { root, wf, lock } = workflowWith("exit 143");
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
+	assert.equal(res.code, 1);
+	assert.doesNotMatch(res.out, /external-kill/);
+});
+
+// SIGABRT is a real crash (Node heap-OOM abort), not host pressure.
+test("a SIGABRT crash is a real failure, never external-kill", async (t) => {
+	const { root, wf, lock } = workflowWith("kill -ABRT $$");
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
+	assert.equal(res.code, 1);
+	assert.doesNotMatch(res.out, /external-kill/);
+});
+
+test("a step that fails normally still fails the gate", async (t) => {
 	const { root, wf, lock } = workflowWith("exit 3");
+	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const res = await runGate(["--workflow", wf, "--event", "push"], { LOCAL_CI_LOCK: lock });
 	assert.equal(res.code, 1);
 	assert.match(res.out, /exit 3/);
-	rmSync(root, { recursive: true, force: true });
 });
