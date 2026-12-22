@@ -1,7 +1,7 @@
-# Builds the macOS app of p4 (apps/p4-mac) with what it carries, Node and the picked commit's p4 (ERNDL-1375), signs it
+# Builds the macOS app of p4 (apps/roam-mac) with what it carries, Node and the picked commit's p4 (ERNDL-1375), signs it
 # with Developer ID, notarizes it, checks it as Gatekeeper does (ERNDL-1089) and publishes it to its update channel on
 # dl.earendil.com, which installed apps update from through Sparkle (ERNDL-1384). It also builds the same commit's
-# pieces of the command-line install, Pi Roam (p4-build.yml; apps/p4/docs/install.md, ERNDL-1827), and for the nightly
+# pieces of the command-line install, Pi Roam (p4-build.yml; apps/roam/docs/install.md, ERNDL-1827), and for the nightly
 # publishes them to dl's `pi-roam` (owner: in this run, not a workflow of their own; the names change when p4 is
 # renamed).
 #
@@ -112,7 +112,7 @@ env:
   # <channel>/appcast.xml, its files <channel>/files/, and the channel itself answers its current build as JSON.
   DL_APP: https://dl.earendil.com/pi-mac-dev
   # The command-line install's app on dl.earendil.com: one channel, nightly, its feed nightly/manifest.json, its files
-  # nightly/files/ (apps/p4/docs/install.md).
+  # nightly/files/ (apps/roam/docs/install.md).
   DL_ROAM: https://dl.earendil.com/pi-roam
   # The public half of the channels' Sparkle key, which the app trusts (ERNDL-1383). The nightly reuses p2-mac's key
   # pair for now (owner, 2026-12-09); new keys rotate in with one build that carries the new public key while still
@@ -123,7 +123,7 @@ env:
 defaults:
   run:
     shell: bash
-    working-directory: apps/p4-mac
+    working-directory: apps/roam-mac
 
 jobs:
   # The commit this run builds, by its SHA, which every checkout takes: a branch name would build whatever the branch
@@ -157,7 +157,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
-          sparse-checkout: apps/p4-mac/scripts
+          sparse-checkout: apps/roam-mac/scripts
           persist-credentials: false
 
       - name: Pick the commit
@@ -197,7 +197,7 @@ jobs:
           [ -n "$sha" ] || { echo "::error::No commit ${INPUT_SHA:-on main} whose CI and Mac CI succeeded"; exit 1; }
           channel="${INPUT_CHANNEL:-nightly}"
           [[ "$channel" =~ ^(nightly|test)$ ]] || { echo "::error::No channel $channel"; exit 1; }
-          state="$(apps/p4-mac/scripts/channel.sh "$DL_APP/$channel" "$sha")"
+          state="$(apps/roam-mac/scripts/channel.sh "$DL_APP/$channel" "$sha")"
           build=true
           # A re-run of a run that published already (its checks of the published feed failed or never ran, or it
           # succeeded): a person looks first.
@@ -288,14 +288,14 @@ jobs:
           persist-credentials: false
 
       # The keys go only to the release scripts of this workflow's own revision: an older green commit is signed only
-      # when its apps/p4-mac/scripts are the same, so a fixed script never runs in its old form with today's keys. No
+      # when its apps/roam-mac/scripts are the same, so a fixed script never runs in its old form with today's keys. No
       # script of the checkout runs in this job unless this passed (the keychain's cleanup asks for it too).
       - name: Check the release scripts
         id: scripts
         run: |
           git fetch --quiet --depth=1 origin "$GITHUB_WORKFLOW_SHA"
           git diff --quiet HEAD FETCH_HEAD -- scripts ||
-            { echo "::error::apps/p4-mac/scripts of $(git rev-parse HEAD) differ from this workflow's ($GITHUB_WORKFLOW_SHA): sign a newer commit"; exit 1; }
+            { echo "::error::apps/roam-mac/scripts of $(git rev-parse HEAD) differ from this workflow's ($GITHUB_WORKFLOW_SHA): sign a newer commit"; exit 1; }
 
       - name: Download the app
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -475,7 +475,7 @@ jobs:
           package-manager-cache: false
 
       # The smoke test's release test imports the checkout's test support, whose packages resolve to their built
-      # `dist/` (pi-ai's utils have no source export). `build:offline`, as release:p4:local builds: `build` would
+      # `dist/` (pi-ai's utils have no source export). `build:offline`, as release:roam:local builds: `build` would
       # regenerate pi-ai's tracked model files from today's catalogs, and the smoke test refuses a changed checkout. The
       # app's Pi itself runs on the app's own Node.
       - name: Install and build the checkout
@@ -544,7 +544,7 @@ jobs:
         run: |
           git fetch --quiet --depth=1 origin "$GITHUB_WORKFLOW_SHA"
           git diff --quiet HEAD FETCH_HEAD -- scripts ||
-            { echo "::error::apps/p4-mac/scripts of $(git rev-parse HEAD) differ from this workflow's ($GITHUB_WORKFLOW_SHA): sign a newer commit"; exit 1; }
+            { echo "::error::apps/roam-mac/scripts of $(git rev-parse HEAD) differ from this workflow's ($GITHUB_WORKFLOW_SHA): sign a newer commit"; exit 1; }
 
       # pick's answer is from before this job held the channel's lock: another run may have published since (this one
       # then publishes nothing), or this is a re-run of this run after it published: that fails, for a person to look
@@ -603,7 +603,7 @@ jobs:
           SHA: ${{ needs.pick.outputs.sha }}
         run: ./scripts/publish.sh "$RUNNER_TEMP/appcast" "$FEED" "$SHA"
 
-  # Publishes the pieces to pi-roam's nightly on dl.earendil.com (apps/p4/docs/install.md; earendil-pkg's README, "Pi
+  # Publishes the pieces to pi-roam's nightly on dl.earendil.com (apps/roam/docs/install.md; earendil-pkg's README, "Pi
   # Roam manifests"), where dl takes pi-roam only from this workflow on main in the environment p2-mac-release (the
   # token's `workflow_ref` and `environment` claims). It names none of the environment's secrets, so it gets none: the
   # signing and Sparkle keys stay with release and publish; it holds only GitHub's OIDC token for dl. It runs this
@@ -630,7 +630,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
-          sparse-checkout: apps/p4-mac/scripts
+          sparse-checkout: apps/roam-mac/scripts
           persist-credentials: false
 
       # pick asked pi-mac-dev's channel, not pi-roam's, and before this job held pi-roam's lock: another run may have

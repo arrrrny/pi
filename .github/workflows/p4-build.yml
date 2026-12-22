@@ -1,17 +1,17 @@
 # Builds p4 for one commit: a run's one build, which Pi Roam, the command-line install, and the Mac app both ship
-# (apps/p4/docs/install.md, "The build"; p4-release.yml still builds its own for its release test).
+# (apps/roam/docs/install.md, "The build"; p4-release.yml still builds its own for its release test).
 #
-#   p4  the Node, pi-env and Pi Roam pieces with their manifest (`pieces:p4:local`, apps/p4/scripts/install-pieces.ts),
+#   p4  the Node, pi-env and Pi Roam pieces with their manifest (`pieces:roam:local`, apps/roam/scripts/install-pieces.ts),
 #       the pi-env pieces of the daemons the caller's run built from the commit (env-daemons.yml with `stamp`: artifacts
 #       named `pi-env-*`, which the caller's job calling this one waits for),
-#       tried as installed on this runner (`pieces:p4:trial`, install-trial.ts), then packed as one tar,
+#       tried as installed on this runner (`pieces:roam:trial`, install-trial.ts), then packed as one tar,
 #       `p4-build.tar` (the manifest and files/), checked as its takers check it, and uploaded as it is
 #       (`archive: false`) for the caller's `retention-days`. No key, no environment, no secret: it runs the commit's
 #       code and publishes nothing.
 #
 # p4-mac-ci.yml and p4-mac-release.yml call it with their commit; their p4-mac-build.yml job assembles the app's
-# runtime from the tar (apps/p4-mac/scripts/payload.sh). For the nightly, p4-mac-release.yml's publish-roam job uploads
-# the pieces and the manifest to dl's pi-roam. Each checks the tar (apps/p4-mac/scripts/unpack-build.sh) first.
+# runtime from the tar (apps/roam-mac/scripts/payload.sh). For the nightly, p4-mac-release.yml's publish-roam job uploads
+# the pieces and the manifest to dl's pi-roam. Each checks the tar (apps/roam-mac/scripts/unpack-build.sh) first.
 #
 # A caller grants the job `contents: read` at least: it asks for no more, and a called workflow can't have more than its
 # caller gave. No triggers of its own; no concurrency group: a caller's signed run must never be cancelled or queued
@@ -66,7 +66,7 @@ jobs:
       - name: Read the pinned Node version
         id: node
         run: |
-          source apps/p4-mac/scripts/pins/pins.env
+          source apps/roam-mac/scripts/pins/pins.env
           echo "version=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
@@ -82,7 +82,7 @@ jobs:
           npm run hydrate:model-data
 
       # The daemons of the commit, which the caller's run built (env-daemons.yml with `stamp`): the pi-env pieces are
-      # made of them, and release:p4:local refuses to build without every one in packages/env/bin (the Pi Roam piece
+      # made of them, and release:roam:local refuses to build without every one in packages/env/bin (the Pi Roam piece
       # leaves them out). Artifacts lose the files' modes.
       - name: Download pi-env's daemons
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -99,7 +99,7 @@ jobs:
         env:
           SHA: ${{ inputs.sha }}
         run: |
-          npm run pieces:p4:local -- --out "$RUNNER_TEMP/pieces"
+          npm run pieces:roam:local -- --out "$RUNNER_TEMP/pieces"
           built="$(jq -r .sha "$RUNNER_TEMP/pieces/manifest.json")"
           [ "$built" = "$SHA" ] || { echo "::error::The manifest names $built, not $SHA"; exit 1; }
           # The daemons are this build's: their version names it (env-daemons.yml's `stamp`).
@@ -113,9 +113,9 @@ jobs:
       # `pi-roam plugin new --p4`'s (the build has no package.json to install again, nor a local release's tarballs to
       # scaffold against).
       - name: Try the pieces as installed
-        run: npm run pieces:p4:trial -- --pieces "$RUNNER_TEMP/pieces" --out "$RUNNER_TEMP/trial"
+        run: npm run pieces:roam:trial -- --pieces "$RUNNER_TEMP/pieces" --out "$RUNNER_TEMP/trial"
 
-      # The tar is checked here as every job that takes it checks it (apps/p4-mac/scripts/unpack-build.sh), with this
+      # The tar is checked here as every job that takes it checks it (apps/roam-mac/scripts/unpack-build.sh), with this
       # runner's GNU tar: a tar the takers would refuse fails its maker. The summary reads the Pi Roam piece as
       # `pieces.p4` too: this step is the caller's revision, the manifest its picked commit's, which may be older than
       # the piece's renaming (manifest format 1).
@@ -125,7 +125,7 @@ jobs:
           mkdir "$RUNNER_TEMP/out"
           tar -cf "$RUNNER_TEMP/out/p4-build.tar" -C "$RUNNER_TEMP/pieces" manifest.json files
           sha256="$(sha256sum "$RUNNER_TEMP/out/p4-build.tar" | cut -c1-64)"
-          apps/p4-mac/scripts/unpack-build.sh "$RUNNER_TEMP/out/p4-build.tar" "$sha256" "$RUNNER_TEMP/unpacked"
+          apps/roam-mac/scripts/unpack-build.sh "$RUNNER_TEMP/out/p4-build.tar" "$sha256" "$RUNNER_TEMP/unpacked"
           echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
           {
             echo "### Pi Roam's pieces"

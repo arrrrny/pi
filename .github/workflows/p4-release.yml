@@ -1,6 +1,6 @@
-# p4's release test (apps/p4/test/release): p4 built, packed and installed outside the repository as a user installs
-# it from npm (`npm run release:p4:local`, apps/p4/scripts/release-local.ts), then the test run against the install.
-# On Linux, where every case of it runs: `childrenOf` (apps/p4/test/support.ts) reads /proc.
+# p4's release test (apps/roam/test/release): p4 built, packed and installed outside the repository as a user installs
+# it from npm (`npm run release:roam:local`, apps/roam/scripts/release-local.ts), then the test run against the install.
+# On Linux, where every case of it runs: `childrenOf` (apps/roam/test/support.ts) reads /proc.
 #
 # It tests one commit, `sha`: the Mac release workflow calls it with the commit it signs, and signs only when it passed;
 # build-binaries.yml calls it with a release's commit and `keep-tarball`, and publishes the p4 tarball it tested;
@@ -11,9 +11,9 @@
 #            pi-env's bin/, and what release-local.ts refuses to build without. p4-mac-release.yml builds them once with
 #            its build's version (the app and dl's pieces ship them) and passes `daemons-built`: none built again.
 #   release  the checkout installed with model data, the daemons in packages/env/bin/ with mode 755 again (artifacts
-#            lose it), then release:p4:local, which builds p4 and the workspace packages it ships, installs the tarballs
+#            lose it), then release:roam:local, which builds p4 and the workspace packages it ships, installs the tarballs
 #            in a temporary folder and runs the release test against it, its device policy case included
-#            (`P4_RELEASE_ETC_PI=1`: the runner's passwordless sudo writes a bad /etc/pi/pi.json for that case alone and
+#            (`PI_ROAM_RELEASE_ETC_PI=1`: the runner's passwordless sudo writes a bad /etc/pi/pi.json for that case alone and
 #            the case removes it; a step after the test removes it again whatever happened, only if the case marked
 #            it as its own).
 #
@@ -55,8 +55,8 @@ on:
 permissions: {}
 
 env:
-  # A Node p4 supports (apps/p4/package.json's engines: 26.3.1 or newer), pinned so two runs of one commit test alike:
-  # the one the macOS app ships (apps/p4-mac/scripts/pins/pins.env).
+  # A Node p4 supports (apps/roam/package.json's engines: 26.3.1 or newer), pinned so two runs of one commit test alike:
+  # the one the macOS app ships (apps/roam-mac/scripts/pins/pins.env).
   NODE_VERSION: 26.13.1
 
 jobs:
@@ -116,15 +116,15 @@ jobs:
       - name: Build, install and test the release
         timeout-minutes: 25
         env:
-          P4_RELEASE_ETC_PI: "1"
-        run: npm run release:p4:local -- --out "$RUNNER_TEMP/p4-release"
+          PI_ROAM_RELEASE_ETC_PI: "1"
+        run: npm run release:roam:local -- --out "$RUNNER_TEMP/p4-release"
 
       # The device policy folder that case made (it marks it), gone also when the test failed or timed out mid-case;
       # a folder the case didn't make is left alone.
       - name: Remove the test's /etc/pi
         if: ${{ always() }}
         timeout-minutes: 1
-        run: if [ -e /etc/pi/.p4-release-test ]; then sudo -n rm -rf /etc/pi; fi
+        run: if [ -e /etc/pi/.pi-roam-release-test ]; then sudo -n rm -rf /etc/pi; fi
 
       # The tarball the test installed, as it is: what an npm release of p4 publishes (build-binaries.yml).
       - name: Keep p4's tarball
@@ -132,7 +132,7 @@ jobs:
         if: ${{ inputs.keep-tarball }}
         run: |
           mkdir "$RUNNER_TEMP/keep"
-          cp "$RUNNER_TEMP"/p4-release/tarballs/earendil-works-p4-*.tgz "$RUNNER_TEMP/keep/p4.tgz"
+          cp "$RUNNER_TEMP"/p4-release/tarballs/earendil-works-pi-roam-*.tgz "$RUNNER_TEMP/keep/p4.tgz"
           echo "sha256=$(sha256sum "$RUNNER_TEMP/keep/p4.tgz" | cut -c1-64)" >> "$GITHUB_OUTPUT"
 
       - name: Upload p4's tarball
