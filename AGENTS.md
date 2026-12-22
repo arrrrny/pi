@@ -293,7 +293,9 @@ gate locally instead:
 It reads `.github/workflows/*` at run time and executes that workflow's jobs and
 steps in order, so it cannot drift from CI — it is not a second copy of the gate.
 Edit the workflow and the local run changes with it. Exit 0 means every executed
-step passed.
+step passed, 1 means a step failed, 128+signum means a step was killed by
+SIGKILL or SIGTERM (inconclusive, not red), and 4 means the host gate lock could
+not be taken in time (host-blocked, not a verdict).
 
 What it cannot reproduce, and prints on startup instead of guessing:
 
@@ -325,6 +327,25 @@ What it cannot reproduce, and prints on startup instead of guessing:
   a LOCAL-ONLY failure, not as a CI failure — pass `--strict` to count it anyway.
   A step that would `git clone` over a sibling checkout that already exists here
   is skipped; `--allow-outside-clone` forces it.
+- **Host-wide serialization.** The shared host runs several agents at once, and
+  concurrent heavy gates are what starved memory and SIGKILLed a merge gate
+  mid-run (#217). Every executing run takes an exclusive flock on one
+  host-wide lockfile (`/tmp/local-ci-gate.lock`; `LOCAL_CI_LOCK` overrides the
+  path, `LOCAL_CI_LOCK_TIMEOUT` bounds the wait in seconds and exits 4 when it
+  runs out, `LOCAL_CI_NO_LOCK=1` opts one run out) and waits for its turn, so
+  gates queue instead of racing. `--plan`/`--list` never execute steps and skip
+  the lock; it dies with the process, so a killed gate releases it, and a nested
+  run (a gate step that runs local_ci) detects the ancestor's lock instead of
+  deadlocking on it.
+- **External kill is inconclusive, never red.** A step killed by SIGKILL or
+  SIGTERM from outside the repo (host memory pressure, a lane teardown) stops
+  the run with `GATE VERDICT: inconclusive (external-kill) exit=<code>` and that
+  exit code (137 for SIGKILL, 143 for SIGTERM), not exit 1 — host load, not a
+  red repository. Only those two signals qualify, and for a surviving shell
+  wrapper (128+signum) the shell's own kill notice must be the last output
+  line: SIGABRT (a Node heap-OOM abort), SIGSEGV and a bare
+  `exit 137`/`exit 143` are real failures. A step that fails normally still
+  fails the gate as before.
 
 Canonical copy: `arrrrny/forklift` → `scripts/local_ci.sh` (reference:
 `docs/forklift-scripts.md`).
