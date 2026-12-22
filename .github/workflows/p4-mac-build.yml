@@ -1,4 +1,4 @@
-# Builds the unsigned macOS app of p4 (apps/p4-mac) for one commit, with what it carries, Node and that commit's p4
+# Builds the unsigned macOS app of p4 (apps/roam-mac) for one commit, with what it carries, Node and that commit's p4
 # (ERNDL-1375): the build both p4-mac-ci.yml and p4-mac-release.yml run, called by them as a job.
 #
 #   build  the commit's p4 build (p4-build.yml's tar, which the caller ran first) checked by its sha256 and its entries
@@ -58,7 +58,7 @@ env:
 defaults:
   run:
     shell: bash
-    working-directory: apps/p4-mac
+    working-directory: apps/roam-mac
 
 jobs:
   build:

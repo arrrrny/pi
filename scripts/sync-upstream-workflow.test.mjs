@@ -38,7 +38,7 @@ test("sync workflow keeps issue bodies under GitHub's limit", async () => {
 		changed.push(`packages/${area}/examples/demo/main.ts`);
 		changed.push(`packages/${area}/migrations/0001-init.sql`);
 	}
-	for (let i = 0; i < 300; i += 1) changed.push(`apps/p4/src/file-${i}.ts`);
+	for (let i = 0; i < 300; i += 1) changed.push(`apps/roam/src/file-${i}.ts`);
 	const commits = Array.from(
 		{ length: 310 },
 		(_, i) => `- fix(p4): ${"a very long upstream commit subject ".repeat(12)} (${i.toString(16)})`,

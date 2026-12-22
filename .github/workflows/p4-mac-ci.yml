@@ -1,4 +1,4 @@
-# Checks the macOS app of p4 (apps/p4-mac) without any key: its tests, the unsigned build (p4-mac-build.yml) and that
+# Checks the macOS app of p4 (apps/roam-mac) without any key: its tests, the unsigned build (p4-mac-build.yml) and that
 # app signed ad hoc and smoke-tested (ERNDL-1089). No environment, no secret. p4-mac-release.yml signs only a commit
 # whose run of this workflow passed.
 #
@@ -25,10 +25,10 @@ on:
   # dispatch runs it. To re-enable, restore these triggers.
   # pull_request:
   #   branches: [main]
-  #   paths: ["apps/p4-mac/**", "apps/p4/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/p4-mac-*.yml"]
+  #   paths: ["apps/roam-mac/**", "apps/roam/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/p4-mac-*.yml"]
   # push:
   #   branches: [main]
-  #   paths: ["apps/p4-mac/**", "apps/p4/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/p4-mac-*.yml"]
+  #   paths: ["apps/roam-mac/**", "apps/roam/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/p4-mac-*.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -49,7 +49,7 @@ env:
 defaults:
   run:
     shell: bash
-    working-directory: apps/p4-mac
+    working-directory: apps/roam-mac
 
 jobs:
   test:
@@ -90,7 +90,7 @@ jobs:
           "$bin/shellcheck" scripts/*.sh scripts/test/*.sh
           "$bin/shfmt" -d scripts
 
-      # The payload's Node, which p4 accepts: PiKit's test of the checkout's real p4 runs on it (`P4_NODE`), and
+      # The payload's Node, which p4 accepts: PiKit's test of the checkout's real p4 runs on it (`PI_ROAM_NODE`), and
       # contents.ts's checks and tests below. The runner's login shell has an older one.
       - name: Read the payload's Node version
         id: node
@@ -114,7 +114,7 @@ jobs:
 
       # `swift test` alone can exit 0 with tests left unrun; the script fails unless Swift Testing reported a passed run.
       - name: PiKit's tests
-        run: P4_NODE="$(command -v node)" ./scripts/test-pikit.sh
+        run: PI_ROAM_NODE="$(command -v node)" ./scripts/test-pikit.sh
 
       # The app, its UI tests and the packaged app's tests (every test plan of the scheme), compiled as the scheme's
       # Test action builds them (Debug), without running them: they take the screen, and each UI test class starts its
