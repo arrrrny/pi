@@ -357,6 +357,16 @@ void main() {
       expect(result.error.exited!.afterMs, greaterThanOrEqualTo(200));
       expect(result.error.exited!.afterMs, lessThan(1000));
     });
+
+    test('a timeout while the shell still runs reports no exit', () async {
+      final result = await remote.exec(
+        <String>['sleep', '5'],
+        durable.ShellExecOptions(timeout: 0.05),
+        Context.background,
+      );
+      expect(result.error.code, durable.ExecutionErrorCode.timeout);
+      expect(result.error.exited, isNull);
+    });
   });
 
   group('RemoteWatcher (#85)', () {

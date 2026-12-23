@@ -53448,7 +53448,7 @@
         "kind": "differential",
         "scenario": "env-index",
         "test": "pi_agent/test/durable/env_index_test.dart",
-        "oracle": "packages/durable/src/env/index.ts at 780bf31fcaeb252fa9b68df3964c735eae75bde3 (Result/ok/err/getOrThrow/getOrUndefined/toError, FileError/ExecutionError + code enums, and the FileSystem/Shell/BinaryReader/DirReader/FileWatcher contracts)",
+        "oracle": "packages/durable/src/env/index.ts at 24110871cb139a4a4cfb77fcec32cc6ceb147708 (Result/ok/err/getOrThrow/getOrUndefined/toError, FileError/ExecutionError + code enums incl. the optional exited {exitCode, afterMs} of a timeout whose process had exited, and the FileSystem/Shell/BinaryReader/DirReader/FileWatcher contracts)",
         "normalization_version": 1
       },
       "divergence": null,
@@ -54603,7 +54603,7 @@
       "status": "not_applicable",
       "evidence": null,
       "divergence": {
-        "reason": "Node.js execution environment (packages/durable/src/env/node.ts). The Dart port models durable behavior natively and ships no Node env: LocalExecutionEnv (pi_agent/lib/src/execution_env.dart) runs the host /bin/sh on the Linux/macOS pool hosts. The 2026-11-25 sync's only durable change here is Windows Git Bash discovery (findGitBashOfGitOnPath via `git var GIT_SHELL_PATH`), which has no Dart surface. Platform/scope exclusion per spec 004 (the port models, rather than ports, durable behavior).",
+        "reason": "Node.js execution environment (packages/durable/src/env/node.ts). The Dart port models durable behavior natively and ships no Node env: LocalExecutionEnv (pi_agent/lib/src/execution_env.dart) runs the host /bin/sh on the Linux/macOS pool hosts, and the durable shell surface is RemoteExecutionEnv (pi_agent/lib/src/env/remote_env.dart), a client of the pi-env daemon. The 2026-12-23 sync's durable change here (spawn-relative deadline and the exited record on a timeout after the shell exited, #11613) has no Dart Node-env surface; the exited record is carried by ExecutionError (pi_agent/lib/src/durable/env/index.dart) and populated from the daemon's exitCode/exitedAfterMs fields in RemoteExecutionEnv. Platform/scope exclusion per spec 004 (the port models, rather than ports, durable behavior).",
         "approved_by": "arrrrny"
       },
       "issue": null,

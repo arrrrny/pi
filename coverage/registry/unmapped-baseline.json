@@ -49,7 +49,6 @@
     "export:createPiImages@packages/durable/src/images/pi-images/index.ts",
     "export:describeToolOutput@packages/codemode/src/declarations.ts",
     "export:discover@packages/codemode/src/discovery.ts",
-    "export:discoveryCatalog@packages/durable/src/codemode/index.ts",
     "export:editedSince@packages/chord/src/node/surfaces/index.ts",
     "export:esbuildBuild@packages/chord/src/node/plugins/index.ts",
     "export:flushDir@packages/chord/src/node/app/files-entry.ts",
