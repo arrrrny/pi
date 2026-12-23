@@ -2,6 +2,8 @@
 
 ### Added
 
+- `pi/ai.dart`: a Dart port of the provider display ordering of `@earendil-works/pi-ai` (`packages/ai/src/providers/preferred.ts`) — `preferredProviderIds`, `isPreferredProvider` and `compareProviders`, showing preferred partner providers first, then the rest by name, without loading the model catalog. Parity is proven against the upstream `preferred-providers.test.ts` cases. ([#223](https://github.com/arrrrny/pi/issues/223))
+
 - `pi/durable.dart`: the remaining Chord context API — typed `ContextKey` values, `createContextKey`, `withContextValue`, telemetry derivation and `traceIn`, combined/removable cancellation, `withCancel`, and the upstream `BACKGROUND_CONTEXT`/`TODO_CONTEXT` constants. The existing cancellation and carrier API remains intact. ([#62](https://github.com/arrrrny/pi/issues/62))
 
 - `pi/execution_env.dart`: a Dart port of the remote pi-env daemon surface of `@earendil-works/pi-env` — `Connection` and its frame codec, `openProcess`/`RemoteProcess`, `openTerminal`/`RemoteTerminal`, `RemoteExecutionEnv` (remote filesystem, readers, directory listing, shell execution and cleanup), and `RemoteWatcher` (daemon-backed changes with reconnect/overflow). The in-repo test daemon exercises deterministic wire-protocol edge cases, and `PI_ENV_DAEMON` runs the same suite against the real Rust binary. The remaining env surface (`LocalExecutionEnv` and the upstream test-asset rows) stays tracked as PI-PAR-010 gaps on pi#85. ([#85](https://github.com/arrrrny/pi/issues/85))

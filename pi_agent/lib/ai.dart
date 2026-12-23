@@ -15,6 +15,7 @@ export 'src/ai/google_stream.dart';
 export 'src/ai/mistral_stream.dart';
 export 'src/ai/openai_stream.dart';
 export 'src/ai/overflow.dart';
+export 'src/ai/preferred_providers.dart';
 export 'src/ai/provider_event_stream.dart';
 export 'src/ai/provider_events.dart';
 export 'src/ai/provider_error.dart';
