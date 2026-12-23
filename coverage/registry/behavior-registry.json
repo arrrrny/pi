@@ -88781,6 +88781,36 @@
       "export": "Connection",
       "internal": false,
       "behavior_kind": "api"
+    },
+    {
+      "description": "Maps a daemon command's timeout error to ExecutionError.exited when the daemon reports that the command's process had already exited: the call was only waiting for output from processes it left running.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/semantics.md",
+        "test": "packages/env/test/remote.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/remote_env.dart",
+      "dart_test": "pi_agent/test/env/remote_execution_env_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/remote_execution_env_test.dart",
+        "note": "Dart test 'gives the exit code and run time of a command that exited before a timeout its background output reached' passes; ports packages/env/src/daemon-commands.ts at 24110871cb139a4a4cfb77fcec32cc6ceb147708."
+      },
+      "divergence": null,
+      "issue": "arrrrny/pi#225",
+      "area": "env",
+      "upstream_path": "packages/env/src/daemon-commands.ts",
+      "export": "DaemonCommandsExecutionEnv",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "env.packages-env-src-daemon-commands.ts.DaemonCommandsExecutionEnv.api"
     }
   ],
   "unmapped_rationales": [
