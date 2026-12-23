@@ -4,31 +4,31 @@
     {
       "path": "apps/p2",
       "decision": "not_applicable",
-      "reason": "Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port.",
+      "reason": "Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-23 sync (24110871): no p2 files changed.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/p2-mac",
       "decision": "not_applicable",
-      "reason": "Native macOS shell for p2; platform-specific UI with no Dart library surface to port.",
+      "reason": "Native macOS shell for p2; platform-specific UI with no Dart library surface to port. Revisited for the 2026-12-23 sync (24110871): no p2-mac files changed.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/roam",
       "decision": "not_applicable",
-      "reason": "Pi Roam product application (server, session workers, command); it exercises the packages but exposes no Dart library surface to port.",
+      "reason": "Pi Roam product application (web UI, plugins, server and worker facets); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2026-12-23 sync (24110871): 349 changed files under apps/roam (248 ts, 67 tsx, 27 md, 5 css, 2 json) covering docs, plugins, src and tests; no Dart file changed.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/roam-mac",
       "decision": "not_applicable",
-      "reason": "Native macOS shell for Pi Roam; platform-specific SwiftUI UI with no Dart library surface to port.",
+      "reason": "Native macOS shell for Pi Roam; platform-specific UI with no Dart library surface to port. Revisited for the 2026-12-23 sync (24110871): no roam-mac files changed.",
       "approved_by": "arrrrny"
     },
     {
       "path": "apps/roam-windows",
       "decision": "not_applicable",
-      "reason": "Native Windows shell for Pi Roam; platform-specific WinUI 3 UI with no Dart library surface to port.",
+      "reason": "Native Windows shell for Pi Roam; platform-specific UI with no Dart library surface to port. Revisited for the 2026-12-23 sync (24110871): no roam-windows files changed.",
       "approved_by": "arrrrny"
     }
   ]
