@@ -326,6 +326,8 @@ void main() {
         Context.background,
       );
       expect(timedOut.error.code, durable.ExecutionErrorCode.timeout);
+      // The process still ran at the deadline: there is no exit to report.
+      expect(timedOut.error.exited, isNull);
 
       final signal = AbortSignal();
       final running = remote.exec(
@@ -338,21 +340,22 @@ void main() {
       expect(aborted.error.code, durable.ExecutionErrorCode.aborted);
     });
 
-    test('a timeout after the shell exited carries its exit code and run time',
-        () async {
+    // #11613. The shell exits before the deadline, but a background process it
+    // started keeps the output pipe open, so the call waits until the timeout.
+    test(
+        'gives the exit code and run time of a command that exited before '
+        'a timeout its background output reached', () async {
+      // Start the daemon first: its start-up must not eat the command's 1 s.
+      await remote.absolutePath('.', Context.background);
       final result = await remote.exec(
-        <String>[
-          'sh',
-          '-c',
-          '(sleep 4; echo late) & sleep 0.2; exit 3',
-        ],
-        durable.ShellExecOptions(timeout: 3),
+        r'(i=0; while [ $i -lt 100 ]; do echo tick; i=$((i+1)); sleep 0.02; done) & sleep 0.2; exit 3',
+        durable.ShellExecOptions(timeout: 1),
         Context.background,
       );
       expect(result.error.code, durable.ExecutionErrorCode.timeout);
       expect(result.error.exited?.exitCode, 3);
       expect(result.error.exited!.afterMs, greaterThanOrEqualTo(200));
-      expect(result.error.exited!.afterMs, lessThan(3000));
+      expect(result.error.exited!.afterMs, lessThan(1000));
     });
 
     test('a timeout while the shell still runs reports no exit', () async {

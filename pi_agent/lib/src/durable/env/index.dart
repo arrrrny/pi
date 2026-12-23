@@ -182,6 +182,19 @@ enum ExecutionErrorCode {
   unknown,
 }
 
+/// The exit of a command's own process when it had already exited before a
+/// timeout: only processes it left running still held its pipes.
+class ExecutionExit {
+  /// An exit with [exitCode] after [afterMs] milliseconds from the start.
+  const ExecutionExit({required this.exitCode, required this.afterMs});
+
+  /// The process's exit code.
+  final int exitCode;
+
+  /// How long after the start the process exited, in milliseconds.
+  final int afterMs;
+}
+
 /// A command execution's failure, returned rather than thrown.
 class ExecutionError extends Error {
   /// A failure with [code], [message], an optional [cause], [spillPath] and
@@ -204,9 +217,9 @@ class ExecutionError extends Error {
 
   /// On a timeout, set when the command's own process had exited before the
   /// deadline: the call was only still waiting for output from processes it
-  /// left running, which kept writing to its stdout or stderr. [afterMs]
-  /// counts from the start.
-  final ({int exitCode, num afterMs})? exited;
+  /// left running, which kept writing to its stdout or stderr.
+  /// [ExecutionExit.afterMs] counts from the start.
+  final ExecutionExit? exited;
 
   @override
   String toString() => 'ExecutionError(${code.name}): $message';

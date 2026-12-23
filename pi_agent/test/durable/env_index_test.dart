@@ -103,9 +103,8 @@ void main() {
       final error = ExecutionError(
         ExecutionErrorCode.timeout,
         'timeout:1',
-        exited: (exitCode: 3, afterMs: 240),
+        exited: const ExecutionExit(exitCode: 3, afterMs: 240),
       );
-      expect(error.exited, (exitCode: 3, afterMs: 240));
       expect(error.exited?.exitCode, 3);
       expect(error.exited?.afterMs, 240);
     });

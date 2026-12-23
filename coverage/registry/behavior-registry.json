@@ -49238,6 +49238,36 @@
       "behavior_kind": "test"
     },
     {
+      "description": "Provider display ordering: preferred partner providers first, in their order, then every other provider by name, and preferred-partner recognition.",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": "packages/ai/test/preferred-providers.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/preferred_providers.dart",
+      "dart_test": "pi_agent/test/ai/preferred_providers_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/preferred_providers_test.dart",
+        "note": "Dart test passes; ports packages/ai/src/providers/preferred.ts at 24110871cb139a4a4cfb77fcec32cc6ceb147708."
+      },
+      "divergence": null,
+      "issue": "arrrrny/pi#223",
+      "id": "ai.packages-ai-test-preferred-providers.test.ts.internal.test",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/preferred-providers.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
       "description": "test behavior in packages/ai/test/provider-error-body-passthrough.test.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/ai/README.md",
@@ -88751,6 +88781,36 @@
       "export": "Connection",
       "internal": false,
       "behavior_kind": "api"
+    },
+    {
+      "description": "Maps a daemon command's timeout error to ExecutionError.exited when the daemon reports that the command's process had already exited: the call was only waiting for output from processes it left running.",
+      "normative_refs": {
+        "readme": "packages/env/README.md",
+        "spec": "packages/env/docs/semantics.md",
+        "test": "packages/env/test/remote.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/execution_env.dart",
+      "dart_impl": "pi_agent/lib/src/env/remote_env.dart",
+      "dart_test": "pi_agent/test/env/remote_execution_env_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/env/remote_execution_env_test.dart",
+        "note": "Dart test 'gives the exit code and run time of a command that exited before a timeout its background output reached' passes; ports packages/env/src/daemon-commands.ts at 24110871cb139a4a4cfb77fcec32cc6ceb147708."
+      },
+      "divergence": null,
+      "issue": "arrrrny/pi#225",
+      "area": "env",
+      "upstream_path": "packages/env/src/daemon-commands.ts",
+      "export": "DaemonCommandsExecutionEnv",
+      "internal": false,
+      "behavior_kind": "api",
+      "id": "env.packages-env-src-daemon-commands.ts.DaemonCommandsExecutionEnv.api"
     }
   ],
   "unmapped_rationales": [

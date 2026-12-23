@@ -547,6 +547,10 @@ class Connection {
     final token = _randomToken();
     final io.Process process;
     try {
+      // Adaptation: Dart's Process.start has no `windowsHide` option, so the
+      // upstream's suppression of a daemon console window on Windows
+      // (packages/env/src/connection.ts) has no Dart equivalent; it is a
+      // platform-only behavior, unverifiable off Windows.
       process = await io.Process.start(command.first,
           <String>[...command.sublist(1), 'serve', '--token', token]);
     } catch (error) {

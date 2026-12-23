@@ -1330,14 +1330,17 @@ class RemoteExecutionEnv implements ExecutionEnv {
         ExecutionErrorCode.aborted => 'aborted',
         _ => error.message,
       };
-      // The daemon reports the exit of a process that had exited before the
-      // timeout it then hit; only a timeout carries it.
+      // This call's own timer may have cancelled the command first, which the
+      // daemon then reports as `aborted`.
       final exitCode = error.fields['exitCode'];
       final exitedAfterMs = error.fields['exitedAfterMs'];
       final exited = code == ExecutionErrorCode.timeout &&
               exitCode is num &&
               exitedAfterMs is num
-          ? (exitCode: exitCode.toInt(), afterMs: exitedAfterMs)
+          ? ExecutionExit(
+              exitCode: exitCode.toInt(),
+              afterMs: exitedAfterMs.toInt(),
+            )
           : null;
       return Err(ExecutionError(
         code,
