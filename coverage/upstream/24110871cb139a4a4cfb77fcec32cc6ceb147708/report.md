@@ -3,7 +3,7 @@
 - Upstream: `earendil-works/pi` at `24110871cb139a4a4cfb77fcec32cc6ceb147708`
 - Generator: `pi-coverage` v0.1.0 (node 22.22.3)
 - Registry version: `7cf495dd7a90`
-- Rows: 3026 total — 324 verified, 20 implemented_unverified, 0 in_progress, 2654 unported, 28 not_applicable
+- Rows: 3027 total — 324 verified, 20 implemented_unverified, 0 in_progress, 2655 unported, 28 not_applicable
 
 ## Per-package status
 
@@ -18,7 +18,7 @@
 | codemode | `@earendil-works/pi-codemode` | 1.11.0 | 112 | 40 | 17 | 23 | 0 |
 | env | `@earendil-works/pi-env` | 1.11.0 | 81 | 26 | 13 | 13 | 0 |
 | mcp | `@earendil-works/pi-mcp` | 1.11.0 | 228 | 35 | 12 | 23 | 0 |
-| coding-agent | `@earendil-works/pi-coding-agent` | 1.11.0 | 1579 | 710 | 23 | 687 | 0 |
+| coding-agent | `@earendil-works/pi-coding-agent` | 1.11.0 | 1579 | 711 | 23 | 688 | 0 |
 | tui | `@earendil-works/pi-tui` | 1.11.0 | 320 | 88 | 0 | 88 | 0 |
 | evals | `@earendil-works/pi-evals` | 1.11.0 | 38 | 7 | 0 | 7 | 0 |
 
@@ -19657,6 +19657,14 @@
 - Dart: `pi_agent/lib/src/agent.dart`
 - Divergence: Scaffolded by build-registry; not yet assessed for parity.
 - Issue: `#arrrrny/pi#79`
+
+### `coding-agent.packages-coding-agent-test-suite-regressions-11613-bash-shell-exit-time.test.ts.internal.test`
+
+- Area: `coding-agent`, kind: `test`
+- Upstream: `packages/coding-agent/test/suite/regressions/11613-bash-shell-exit-time.test.ts`
+- Dart: _(none)_
+- Divergence: The Dart port has no bash tool: pi_agent/lib/src/tools.dart defines only the tool base types and argument validation, and the durable shell's timeout is enforced by the pi-env daemon, not by Dart shell operations. The spawn()-relative run-time accounting this regression pins has no Dart counterpart to port.
+- Issue: `#arrrrny/pi#226`
 
 ### `coding-agent.packages-coding-agent-test-suite-regressions-11613-bash-timeout-after-shell-exit.test.ts.internal.test`
 
