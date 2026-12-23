@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "target_upstream_sha": "c7b378863ce470e8224c479f6f8eb3f8df391dc1",
+  "target_upstream_sha": "24110871cb139a4a4cfb77fcec32cc6ceb147708",
   "verified_upstream_sha": "800bd82733d8ef7bbface0d9dc687b9bb857af19",
-  "target_advanced_at": "2026-12-19",
+  "target_advanced_at": "2026-12-23",
   "verified_advanced_at": "2026-12-05",
   "verified_by": "f72db93b-ee5d-4d39-adec-cbd72b4a5f16"
 }
