@@ -245,7 +245,19 @@ Future<void> _exec(int id, Map<String, dynamic> req) async {
   // left running held the pipes (packages/env/daemon/src/exec.rs).
   Duration? exitedAfter;
   var pipesOpen = 2;
+  Timer? exitGrace;
   final settled = Completer<void>();
+  // exec.rs stops waiting EXIT_STDIO_GRACE (100 ms) after the process exited
+  // while a descendant may still hold the pipes open, and resets the grace on
+  // every chunk: the reply must not wait for that descendant.
+  void armExitGrace() {
+    if (!processExited || settled.isCompleted) return;
+    exitGrace?.cancel();
+    exitGrace = Timer(const Duration(milliseconds: 100), () {
+      if (!settled.isCompleted) settled.complete();
+    });
+  }
+
   void maybeSettle() {
     if (settled.isCompleted) return;
     if (timedOut || (processExited && (pipesOpen == 0 || handle.closed))) {
@@ -261,16 +273,19 @@ Future<void> _exec(int id, Map<String, dynamic> req) async {
   final stdoutSubscription = process.stdout.listen((data) {
     _sendEvent(id, <String, dynamic>{'kind': 'output', 'stream': 'stdout'},
         Uint8List.fromList(data));
+    armExitGrace();
   }, onDone: pipeDone);
   final stderrSubscription = process.stderr.listen((data) {
     _sendEvent(id, <String, dynamic>{'kind': 'output', 'stream': 'stderr'},
         Uint8List.fromList(data));
+    armExitGrace();
   }, onDone: pipeDone);
   unawaited(process.exitCode.then((code) {
     if (!timedOut && !handle.closed) exitedAfter = started.elapsed;
     exitCode = code;
     processExited = true;
     maybeSettle();
+    armExitGrace();
   }));
   handle.onCancel = maybeSettle;
   final timeoutMs = req['timeoutMs'] as num?;
@@ -283,6 +298,7 @@ Future<void> _exec(int id, Map<String, dynamic> req) async {
         });
   await settled.future;
   timer?.cancel();
+  exitGrace?.cancel();
   handle.onCancel = null;
   // A pipe a background process still holds keeps cancel() pending; the reply
   // does not wait for it.
