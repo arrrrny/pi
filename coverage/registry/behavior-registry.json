@@ -49238,6 +49238,36 @@
       "behavior_kind": "test"
     },
     {
+      "description": "Provider display ordering: preferred partner providers first, in their order, then every other provider by name, and preferred-partner recognition.",
+      "normative_refs": {
+        "readme": "packages/ai/README.md",
+        "spec": null,
+        "test": "packages/ai/test/preferred-providers.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/preferred_providers.dart",
+      "dart_test": "pi_agent/test/ai/preferred_providers_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/preferred_providers_test.dart",
+        "note": "Dart test passes; ports packages/ai/src/providers/preferred.ts at 24110871cb139a4a4cfb77fcec32cc6ceb147708."
+      },
+      "divergence": null,
+      "issue": "arrrrny/pi#223",
+      "id": "ai.packages-ai-test-preferred-providers.test.ts.internal.test",
+      "area": "ai",
+      "upstream_path": "packages/ai/test/preferred-providers.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
       "description": "test behavior in packages/ai/test/provider-error-body-passthrough.test.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/ai/README.md",
