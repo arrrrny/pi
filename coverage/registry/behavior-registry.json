@@ -81357,6 +81357,35 @@
       "behavior_kind": "test"
     },
     {
+      "description": "A timeout that hits after the shell exited reports the shell's run time from spawn(), so slow setup after spawn() cannot undercount a shell that ran `sleep 0.2` as 0 seconds.",
+      "normative_refs": {
+        "readme": "packages/coding-agent/README.md",
+        "spec": null,
+        "test": "packages/coding-agent/test/suite/regressions/11613-bash-shell-exit-time.test.ts",
+        "example": null
+      },
+      "platforms": [
+        "vm"
+      ],
+      "adapter_requirements": [],
+      "dart_entrypoint": null,
+      "dart_impl": null,
+      "dart_test": null,
+      "status": "unported",
+      "evidence": null,
+      "divergence": {
+        "reason": "The Dart port has no bash tool: pi_agent/lib/src/tools.dart defines only the tool base types and argument validation, and the durable shell's timeout is enforced by the pi-env daemon, not by Dart shell operations. The spawn()-relative run-time accounting this regression pins has no Dart counterpart to port.",
+        "approved_by": null
+      },
+      "issue": "arrrrny/pi#226",
+      "id": "coding-agent.packages-coding-agent-test-suite-regressions-11613-bash-shell-exit-time.test.ts.internal.test",
+      "area": "coding-agent",
+      "upstream_path": "packages/coding-agent/test/suite/regressions/11613-bash-shell-exit-time.test.ts",
+      "export": null,
+      "internal": false,
+      "behavior_kind": "test"
+    },
+    {
       "description": "test behavior in packages/coding-agent/test/suite/regressions/11613-bash-timeout-after-shell-exit.test.ts (scaffolded; needs human review).",
       "normative_refs": {
         "readme": "packages/coding-agent/README.md",
