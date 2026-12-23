@@ -98,6 +98,17 @@ void main() {
       expect(error.spillPath, '/s');
       expect(error.toString(), 'ExecutionError(timeout): killed');
     });
+
+    test('carries the exit of a process that exited before a timeout', () {
+      final error = ExecutionError(
+        ExecutionErrorCode.timeout,
+        'timeout:1',
+        exited: (exitCode: 3, afterMs: 240),
+      );
+      expect(error.exited, (exitCode: 3, afterMs: 240));
+      expect(error.exited?.exitCode, 3);
+      expect(error.exited?.afterMs, 240);
+    });
   });
 
   group('data types', () {

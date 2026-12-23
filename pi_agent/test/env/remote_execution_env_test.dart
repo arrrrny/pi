@@ -337,6 +337,33 @@ void main() {
       final aborted = await running;
       expect(aborted.error.code, durable.ExecutionErrorCode.aborted);
     });
+
+    test('a timeout after the shell exited carries its exit code and run time',
+        () async {
+      final result = await remote.exec(
+        <String>[
+          'sh',
+          '-c',
+          '(sleep 4; echo late) & sleep 0.2; exit 3',
+        ],
+        durable.ShellExecOptions(timeout: 3),
+        Context.background,
+      );
+      expect(result.error.code, durable.ExecutionErrorCode.timeout);
+      expect(result.error.exited?.exitCode, 3);
+      expect(result.error.exited!.afterMs, greaterThanOrEqualTo(200));
+      expect(result.error.exited!.afterMs, lessThan(3000));
+    });
+
+    test('a timeout while the shell still runs reports no exit', () async {
+      final result = await remote.exec(
+        <String>['sleep', '5'],
+        durable.ShellExecOptions(timeout: 0.05),
+        Context.background,
+      );
+      expect(result.error.code, durable.ExecutionErrorCode.timeout);
+      expect(result.error.exited, isNull);
+    });
   });
 
   group('RemoteWatcher (#85)', () {

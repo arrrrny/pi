@@ -1330,11 +1330,21 @@ class RemoteExecutionEnv implements ExecutionEnv {
         ExecutionErrorCode.aborted => 'aborted',
         _ => error.message,
       };
+      // The daemon reports the exit of a process that had exited before the
+      // timeout it then hit; only a timeout carries it.
+      final exitCode = error.fields['exitCode'];
+      final exitedAfterMs = error.fields['exitedAfterMs'];
+      final exited = code == ExecutionErrorCode.timeout &&
+              exitCode is num &&
+              exitedAfterMs is num
+          ? (exitCode: exitCode.toInt(), afterMs: exitedAfterMs)
+          : null;
       return Err(ExecutionError(
         code,
         message,
         cause: error,
         spillPath: error.fields['spillPath'] as String?,
+        exited: exited,
       ));
     } finally {
       settled = true;

@@ -184,8 +184,10 @@ enum ExecutionErrorCode {
 
 /// A command execution's failure, returned rather than thrown.
 class ExecutionError extends Error {
-  /// A failure with [code], [message], an optional [cause] and [spillPath].
-  ExecutionError(this.code, this.message, {this.cause, this.spillPath});
+  /// A failure with [code], [message], an optional [cause], [spillPath] and
+  /// [exited].
+  ExecutionError(this.code, this.message,
+      {this.cause, this.spillPath, this.exited});
 
   /// Why the execution failed.
   final ExecutionErrorCode code;
@@ -199,6 +201,12 @@ class ExecutionError extends Error {
   /// Spill file of a command that timed out or was aborted after its output
   /// crossed the spill thresholds.
   final String? spillPath;
+
+  /// On a timeout, set when the command's own process had exited before the
+  /// deadline: the call was only still waiting for output from processes it
+  /// left running, which kept writing to its stdout or stderr. [afterMs]
+  /// counts from the start.
+  final ({int exitCode, num afterMs})? exited;
 
   @override
   String toString() => 'ExecutionError(${code.name}): $message';
