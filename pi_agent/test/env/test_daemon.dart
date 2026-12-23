@@ -26,6 +26,9 @@ class _Handle {
   final int session;
   late final Process process;
   bool closed = false;
+
+  /// Called when [closed] is set by a cancel, so a running exec can settle.
+  void Function()? onCancel;
 }
 
 class _FileHandle {
@@ -231,32 +234,72 @@ Future<void> _exec(int id, Map<String, dynamic> req) async {
     includeParentEnvironment: req['inheritEnv'] != false,
     mode: ProcessStartMode.normal,
   );
+  final started = Stopwatch()..start();
   final handle = _Handle(id, 0);
+  handle.process = process;
   _handles[id] = handle;
   var timedOut = false;
+  var processExited = false;
+  int? exitCode;
+  // When the process exited, if before a timeout or abort: then only what it
+  // left running held the pipes (packages/env/daemon/src/exec.rs).
+  Duration? exitedAfter;
+  var pipesOpen = 2;
+  final settled = Completer<void>();
+  void maybeSettle() {
+    if (settled.isCompleted) return;
+    if (timedOut || (processExited && (pipesOpen == 0 || handle.closed))) {
+      settled.complete();
+    }
+  }
+
+  void pipeDone() {
+    if (pipesOpen > 0) pipesOpen--;
+    maybeSettle();
+  }
+
+  final stdoutSubscription = process.stdout.listen((data) {
+    _sendEvent(id, <String, dynamic>{'kind': 'output', 'stream': 'stdout'},
+        Uint8List.fromList(data));
+  }, onDone: pipeDone);
+  final stderrSubscription = process.stderr.listen((data) {
+    _sendEvent(id, <String, dynamic>{'kind': 'output', 'stream': 'stderr'},
+        Uint8List.fromList(data));
+  }, onDone: pipeDone);
+  unawaited(process.exitCode.then((code) {
+    if (!timedOut && !handle.closed) exitedAfter = started.elapsed;
+    exitCode = code;
+    processExited = true;
+    maybeSettle();
+  }));
+  handle.onCancel = maybeSettle;
   final timeoutMs = req['timeoutMs'] as num?;
   final timer = timeoutMs == null
       ? null
       : Timer(Duration(microseconds: (timeoutMs * 1000).round()), () {
           timedOut = true;
-          if (!handle.closed) process.kill(ProcessSignal.sigkill);
+          if (!processExited) process.kill(ProcessSignal.sigkill);
+          maybeSettle();
         });
-  process.stdout.listen((data) {
-    _sendEvent(id, <String, dynamic>{'kind': 'output', 'stream': 'stdout'},
-        Uint8List.fromList(data));
-  });
-  process.stderr.listen((data) {
-    _sendEvent(id, <String, dynamic>{'kind': 'output', 'stream': 'stderr'},
-        Uint8List.fromList(data));
-  });
-  final exitCode = await process.exitCode;
+  await settled.future;
   timer?.cancel();
-  await Future<void>.delayed(const Duration(milliseconds: 50));
+  handle.onCancel = null;
+  // A pipe a background process still holds keeps cancel() pending; the reply
+  // does not wait for it.
+  unawaited(stdoutSubscription.cancel());
+  unawaited(stderrSubscription.cancel());
+  exitCode ??= await process.exitCode;
   _handles.remove(id);
-  if (timedOut) {
-    _sendError(id, <String, dynamic>{'code': 'timeout', 'message': 'timeout'});
-  } else if (handle.closed) {
-    _sendError(id, <String, dynamic>{'code': 'aborted', 'message': 'aborted'});
+  if (timedOut || handle.closed) {
+    final code = timedOut ? 'timeout' : 'aborted';
+    _sendError(id, <String, dynamic>{
+      'code': code,
+      'message': code,
+      if (exitedAfter != null && exitCode != null) ...{
+        'exitCode': exitCode,
+        'exitedAfterMs': exitedAfter!.inMilliseconds,
+      },
+    });
   } else {
     _sendResult(id, <String, dynamic>{'exitCode': exitCode});
   }
@@ -871,8 +914,10 @@ void _cancel(int id, Map<String, dynamic> json) {
   final handle = _handles[id];
   if (handle == null) return;
   handle.closed = true;
+  handle.onCancel?.call();
   handle.process.kill(ProcessSignal.sigkill);
-  if (json['mode'] != 'kill') {
+  // An exec owns its reply: it settles with the exit info the abort carries.
+  if (json['mode'] != 'kill' && handle.onCancel == null) {
     _handles.remove(id);
     _sendError(id, <String, dynamic>{'code': 'aborted', 'message': 'aborted'});
   }

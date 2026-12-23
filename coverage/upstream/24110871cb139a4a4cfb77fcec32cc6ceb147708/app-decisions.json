@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "path": "apps/p2",
+      "decision": "not_applicable",
+      "reason": "Product application (a web app with its own deploy pipeline); it exercises the packages but exposes no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/p2-mac",
+      "decision": "not_applicable",
+      "reason": "Native macOS shell for p2; platform-specific UI with no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/roam",
+      "decision": "not_applicable",
+      "reason": "roam product application (server, session workers, command; renamed from apps/p4); it exercises the packages but exposes no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/roam-mac",
+      "decision": "not_applicable",
+      "reason": "Native macOS shell for roam (renamed from apps/p4-mac); platform-specific SwiftUI UI with no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/roam-windows",
+      "decision": "not_applicable",
+      "reason": "Native Windows shell for roam (renamed from apps/p4-windows); platform-specific WinUI 3 UI with no Dart library surface to port.",
+      "approved_by": "arrrrny"
+    }
+  ]
+}
