@@ -89,7 +89,7 @@ import {
 } from "@earendil-works/pi-roam/v1/server";
 import * as v1worker from "@earendil-works/pi-roam/v1/worker";
 import type { TelemetryContext } from "@earendil-works/pi-telemetry";
-import { AcceptedInstalls } from "./accepted-installs.ts";
+import { acceptInstalls } from "./accepted-installs.ts";
 import { mintedFolder } from "./api/v1/shared/ids.ts";
 import {
 	callerKey,
@@ -106,6 +106,7 @@ import { ApplyRecords } from "./apply-records.ts";
 import { Applying } from "./applying.ts";
 import { BaseRecords, type Bases, INSTALLED_BASES } from "./base-code.ts";
 import { baseRoutes } from "./base-routes.ts";
+import { sweepCache } from "./cache-sweep.ts";
 import { ConfigFiles, configCandidates } from "./config/config-file.ts";
 import type { OpenedConfig } from "./config/config-reader.ts";
 import { type Listening, PiConfigFile } from "./config/pi-config.ts";
@@ -176,6 +177,8 @@ export type ServerOptions = {
 	readonly shipped: readonly ShippedRoot[];
 	/** Whether the shipped roots are an installed release's: listed once, never watched (Chord infers nothing). */
 	readonly installed?: true;
+	/** A test job guards this built-in root against edits: list once, without changing its source selection policy. */
+	readonly fixedBuiltIns?: string;
 	/** A test server's own roots (`testServer({ plugins })`): required, the owner's. */
 	readonly tested?: readonly string[];
 	/**
@@ -229,6 +232,8 @@ export type ServerOptions = {
 	 * builds every facet (Chord's decision "A facet build cache for test harnesses").
 	 */
 	readonly facetCache?: FacetCache;
+	/** The server facets' compiled code, shared by a test run. Without one, this Pi's own, as for its workers. */
+	readonly codeCache?: CodeCache;
 	/**
 	 * The host packages' names plugin builds check ES imports against (a test harness's, shared by its process's
 	 * servers); the server's own over `PLUGIN_HOSTS` when absent.
@@ -562,16 +567,14 @@ export async function startServer(options: ServerOptions, context: Context): Pro
 				},
 			},
 		);
-		// The versions of the external packages each discovery's candidates found first: what accepting installs judges by.
-		const installs = new AcceptedInstalls();
 		const plugins = new ObservedPlugins(
 			createPlugins(
 				{
-					roots,
-					select: (found, ctx) => {
-						installs.seen(found.plugins);
-						return hook.select(found, ctx);
-					},
+					roots:
+						options.fixedBuiltIns === undefined
+							? roots
+							: roots.map((root) => (root.path === options.fixedBuiltIns ? { ...root, installed: true } : root)),
+					select: hook.select,
 					api: options.api ?? PLUGIN_API,
 					kinds: KINDS,
 					// Where the page surface serves the plugins' web assets (a `?url` import, a stylesheet's `url()`).
@@ -580,8 +583,7 @@ export async function startServer(options: ServerOptions, context: Context): Pro
 					// The API modules answer their names (bundling `/v1/server` to read them took about 260 ms, `/v1/worker` about
 					// 180 ms at the first worker start); `/v1/worker` is loaded for this alone (about 8 MB, once).
 					hostExports: options.hostExports ?? new HostExports(PLUGIN_HOSTS, NAMED_MODULES),
-					// The facets' compiled code, the workers' too (their start names this folder).
-					codeCache: new CodeCache(join(dirs.cache, "v8")),
+					codeCache: options.codeCache ?? new CodeCache(join(dirs.cache, "v8")),
 					onError: (error) => options.onError({ kind: "plugins", error }),
 				},
 				context,
@@ -684,7 +686,7 @@ export async function startServer(options: ServerOptions, context: Context): Pro
 					await reader.reconcile(ctx);
 					await checkPluginRoots(ownRoots);
 				},
-				acceptInstalls: async (ctx) => plugins.installsNeedRestart(await installs.accept(plugins, ctx)),
+				acceptInstalls: (ctx) => acceptInstalls(plugins, ctx),
 				delivered: (delivery) => plugins.applied.delivered(delivery, Object.keys(KINDS), plugins.rolledNames()),
 				onWaiting: ({ on, since }) =>
 					options.onError({
@@ -911,6 +913,8 @@ export async function startServer(options: ServerOptions, context: Context): Pro
 			failedStarts: options.failedStarts,
 		};
 		answering.host = host;
+		// Nobody waits for it, and it never fails.
+		void sweepCache(dirs.cache, own.context.abortSignal);
 		return {
 			dataDir,
 			port: listening.port,

@@ -3029,8 +3029,12 @@ The rule: a followed member (`listOf`, `whileFollowed`, section 5) runs only whi
   - **What a UI shows meanwhile:** a UI binding (`useWatch`, `watchStore`, `TuiScope.watch`) keeps its watch while its
     component is mounted (D5) and shows the member once it heals. While it waits its snapshot is `undefined`: only a
     read of the member shows its failure (it throws it); `ref.state` is the object's state, `live` in these cases. A
-    failure that arrives during the wait is not pushed to it, since a watch starts at a value (`WatchHandle.value` is
-    `T`). Reading `.value` follows nothing: it throws `not_ready` or the failure. A writable's or a registry value's
+    watch pushes no failure during the wait, since it starts at a value (`WatchHandle.value` is `T`). Reading `.value`
+    follows nothing: it throws `not_ready` or the failure. A UI that distinguishes these two can ask to read again:
+    `watchStore(member).subscribe(changed, onFirstFailure)` tells `onFirstFailure` once per subscription if the JSON
+    source fails before its first value, even if already failed. The waiting subscriber schedules that notification
+    outside the batch, only if still subscribed and still failed without a value at delivery. No extra follow, no
+    change to `changed`, `useWatch` or the watch itself. A writable's or a registry value's
     store follows it without a watch (decision "Registries drop what a reload retired"): notified in a microtask
     after the batches that gave its followers a call (those before it runs fold into one notification: the store
     reads the latest), and once more when the source ends; attached also while the registry has no value (so a store
@@ -4134,11 +4138,12 @@ Order: the server, then every running worker by the same rules, then the clients
   npm: an app accepts installs someone else ran (an author's own `npm install` in their folder, which nothing under
   `node_modules` being watched can show). One discovery; `accept(top, sharers)` judges each install top a plugin of it
   (chosen or excluded) asks an install for by the bytes it read, with every plugin sharing that top as it read them (an
-  app's evidence: npm's lockfile matching them, an external package's version); an accepted top is credited, then one
+  app's evidence: npm's lockfile matching them); an accepted top is credited, then one
   verify, and the next apply rebuilds from `node_modules` as it is. One discovery for all tops: a judgement and its
   credit see the same bytes, and an edit made after it is never credited by a later sharer. A `chord.external`
   package a facet loaded stays in Node's module cache until a new process (the app's judge decides whether that needs
-  a restart). Unreleased: new after 1.11.0. esbuild is an optional peer dependency.
+  a restart). The caller's abort or the close ends it at once, a judge running too: no judge starts after it, the tops
+  credited before it stay credited. esbuild is an optional peer dependency.
   A new repository comes from git (a shallow fetch of a ref) or npm (the packed package, its scripts not run,
   extracted): `installPlugin` stages it in a hidden folder of the root, checks it as discovery sees it, renames it into
   place and installs its dependencies; `fetchPlugin(source, dir, ctx, { npmCommand, maxUnpackedBytes })` is its fetch
@@ -4192,7 +4197,10 @@ Order: the server, then every running worker by the same rules, then the clients
     listed yet, a link not read yet) or that changed while the build ran counts as differing, also one that came back (a
     link switched and restored: the layout keeps each names set and each link target as one object until it changes, so
     the start and the end compare by identity): at most one extra rebuild, never a resolution blessed that the build did
-    not make (a `foo.ts` removed while esbuild took `foo/index.ts`, back before the rollout). The limit: a change undone
+    not make (a `foo.ts` removed while esbuild took `foo/index.ts`, back before the rollout). A directory of its view the
+    start did not list but the end does (a copied file's, in an installed root's plugin or outside the roots: watched
+    only since another facet that copied from it runs) is no change anyone made: the build is made again at once, its
+    start listing it, so nothing is left to apply. The limit: a change undone
     again between two scans, seen by esbuild alone, is not seen. Nothing in `node_modules` or `.git` is part of a view
     (never watched: a plugin linked into `node_modules` is never compared). Plugin folders never nest (discovery refuses
     overlapping plugins), so a folder's files are its plugin's alone.
