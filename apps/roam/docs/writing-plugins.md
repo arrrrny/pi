@@ -23,7 +23,7 @@ reading-list/
   contract.ts       the starter kind: a counter (acme.reading-list.counter), its method and two ticks
   server.ts         the counter's server: a value per counter, no store
   web.tsx           its view: the count and a +1
-  test/server.test.ts  test/counter-view.test.tsx    a server test (kindServer) and a page test (stand-ins)
+  test/server.test.ts  test/counter-view.test.tsx    a server test (kindServer) and a component test (a real page)
   README.md  CHANGELOG.md  tsconfig.json  biome.json  .gitignore
 ```
 
@@ -46,7 +46,7 @@ npm install --ignore-scripts
 npm run format        # Biome writes Pi Roam's formatting (a long name reflows plugin.ts)
 npm run check         # tsc, Biome, pi-roam plugin check
 npm test              # the server tests: node --import @earendil-works/pi-roam/v1/testing/register --test "test/*.test.ts"
-npm run test:page     # the page tests (*.test.tsx) on page stand-ins
+npm run test:page     # the component tests (*.test.tsx), in a page of Chrome or Chromium (CHROMIUM_BIN names one it doesn't find)
 ```
 
 `tsconfig.json` extends `@earendil-works/pi-roam/tsconfig.plugin.json` and `biome.json` `@earendil-works/pi-roam/biome.plugin.json`:
@@ -62,12 +62,11 @@ breaks the rules of steps 1 and 8, each finding with its fix.
 Edit, then apply: `pi__control__plugins__apply({})`, or **Apply** on the Plugins page. A folder source is watched; an
 edit is pending until applied. Its dependencies are yours to install: Pi Roam never runs npm in your folder. After a
 change to `package.json` the row says to run `npm install` there, then Apply: Apply takes your install as done once
-npm's `package-lock.json` lists the dependencies your `package.json` does (an Apply before the install leaves it
-asked for; without a lockfile it takes it as done), and builds the plugin with `node_modules` as it is (a package you
-didn't install fails the build, naming it); no restart. Only Apply does this, not turning a plugin on or off or Check
-again. A restart remains only for a package listed in `chord.external` (a native module) that `npm install` moved to
-another version: Node keeps the version it loaded until the Pi restarts, and the row says so; one at the same version
-applies without one. Find the recipe for what you want by its heading in `pi:recipes` (`docs/recipes.md`),
+npm's lockfiles show it (an Apply before the install leaves it asked for, and says so) and builds the plugin with
+`node_modules` as it is (a package you didn't install fails the build, naming it); no restart. Only Apply does this, not
+turning a plugin on or off or Check again. With packages in `chord.external` (a native module) the install needs a
+restart of Pi instead: Node keeps what it loaded, and the row says so. The whole rule: Pi Roam's `docs/base.md`,
+"Plugin sources". Find the recipe for what you want by its heading in `pi:recipes` (`docs/recipes.md`),
 the shape and its rules in `pi:plugins` §1, names in `pi:names`. A whole plugin to compare against: `examples/hello` in
 Pi Roam's folder, the scaffold's output, checked and tested on every change of Pi Roam.
 
@@ -115,7 +114,7 @@ admin" shows it whole).
 
 What a third party's test may use and which tier proves what: `pi:testing` "What runs where: the tiers"
 (`docs/testing.md`). A kind's server: `kindServer` from `/v1/testing` (the starter's `test/server.test.ts`); its view:
-page stand-ins from `/v1/testing/page` (`test/counter-view.test.tsx`); an agent tool: `testHarness`; end to end:
+a component test, `componentPage` from `/v1/testing/component` (`test/counter-view.test.tsx`); an agent tool: `testHarness`; end to end:
 `testServer`. Chord directly and Pi Roam's shared `test/` helpers are the built-ins' only.
 
 ## 7. Data changes after shipping
@@ -189,6 +188,8 @@ chordDocs, durable, ai }`, each a full path).
 
 ## 12. Pitfalls
 
+- Rows you keep by a session or a person stay for good unless you remove them once that one is gone: `pi:plugins` §7,
+  "Rows of a session or a person go with it".
 - An owner's sign-in link is single use: open a new one for each browser.
 - `pi.` and `earendil.` names are refused outside Pi Roam's shipped plugins: a copied built-in needs a name of your own.
 - A dashed part reads `_` in tool names (step 1).
