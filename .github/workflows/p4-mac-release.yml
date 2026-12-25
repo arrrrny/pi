@@ -5,10 +5,10 @@
 # publishes them to dl's `pi-roam` (owner: in this run, not a workflow of their own; the names change when p4 is
 # renamed).
 #
-# The nightly schedule (paused for now: see `on:`) and a dispatch on main: the app is built (p4-mac-build.yml) with its
-# channel's feed and key, then signed, notarized and stapled; the DMG made from the stapled app is signed, notarized and
+# The nightly schedule (paused for now: see `on:`) and a dispatch on the default branch: the app is built
+# (p4-mac-build.yml) with its channel's feed and key, then signed, notarized and stapled; the DMG made from the stapled app is signed, notarized and
 # stapled too; both are verified; the DMG is published to the update channel (the nightly's `nightly`, a dispatch's
-# `channel` input). It builds the newest commit on main whose CI (ci.yml) and Mac CI (p4-mac-ci.yml) passed, or the one
+# `channel` input). It builds the newest commit on the default branch whose CI (ci.yml) and Mac CI (p4-mac-ci.yml) passed, or the one
 # a dispatch names, which must have passed both: a commit CI rejected is never signed (owner, 2026-12-08), and a signed
 # build has passed the Mac app's tests, which this workflow does not run (owner, 2026-12-12). It signs only a commit
 # newer than the channel's, by git's history and by its version, as nothing else is published and a notarization is not
@@ -56,7 +56,7 @@
 # without any secret or key; daemons runs its Rust build (the commit's build scripts, the lock's crates), without
 # either too.
 #
-# The environment (owner, 2026-12-08), with deployments from the branch main only (no tags), the keys as its secrets
+# The environment (owner, 2026-12-08), with deployments from the default branch only (no tags), the keys as its secrets
 # only: release and publish both run in p2-mac's p2-mac-release, which holds MACOS_CERTIFICATE_P12 (base64 of the
 # Developer ID Application certificate with its key, .p12; the runner image has Apple's Developer ID G2 intermediate),
 # MACOS_CERTIFICATE_PASSWORD, APPLE_NOTARY_KEY (base64 of an App Store Connect API key, .p8), APPLE_NOTARY_KEY_ID,
@@ -72,13 +72,13 @@ name: p4-mac-release
 
 on:
   # Paused (owner, 2026-12-10, ERNDL-1089): no nightly until the Mac app's CI is fully working and robust. Only a
-  # dispatch on main runs it. To re-enable, restore the schedule.
+  # dispatch on the default branch runs it. To re-enable, restore the schedule.
   # schedule:
   #   - cron: "30 3 * * *"
   workflow_dispatch:
     inputs:
       sha:
-        description: "Full commit SHA to sign, on main and passed by CI and Mac CI (default: the newest such commit)"
+        description: "Full commit SHA to sign, on the default branch and passed by CI and Mac CI (default: the newest such commit)"
         type: string
       channel:
         description: "The update channel to publish to (test: to try the publishing and an update before nightly)"
@@ -90,19 +90,18 @@ on:
 permissions: {}
 
 concurrency:
-  # One run on main at a time, whatever started it, so a nightly and a dispatch never notarize the same commit twice; a
-  # dispatch from another branch (which pick refuses) never takes main's waiting place. A signed run is never cut off
+  # One run on the default branch at a time, whatever started it, so a nightly and a dispatch never notarize the same
+  # commit twice; a dispatch from another branch (which pick refuses) never takes the default branch's waiting place. A signed run is never cut off
   # halfway; a waiting one gives way to a newer one on the same ref, nightly or dispatch, which is harmless: nothing of
   # it has started (GitHub keeps one waiting run per group).
   group: p4-mac-release-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  # Xcode 27.2 (27B52), the one the app is developed with, on the runner image `xcode-27` (actions/runner-images'
-  # xcode-27-arm64 image); xcrun and xcodebuild follow DEVELOPER_DIR. Every macOS job runs on macOS 27 only; a second
-  # runner on macOS 26.2, the deployment target, to run the tests on too is a follow-up (ERNDL-1746). p4-mac-build.yml
-  # names its own, the same.
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  # Xcode 26.5 (17F42) on the hosted `macos-26` runner: the app's floor is macOS 26.2 (WebKit 26.2, whose Navigation
+  # API its page needs), so every macOS job runs on macOS 26 and no self-hosted runner is needed. xcrun and xcodebuild
+  # follow DEVELOPER_DIR. A macOS 27 runner is a follow-up (ERNDL-1746), not a requirement.
+  DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
   # The Apple team a release is signed by and verified against, and the kind of its certificate (ERNDL-1089): Armin's
   # team for now, Earendil's once it exists (ERNDL-1611). The steps that need them set them as DEVELOPMENT_TEAM and
   # CODE_SIGN_IDENTITY, Xcode's names, which the scripts read (ERNDL-1326).
@@ -127,9 +126,10 @@ defaults:
 
 jobs:
   # The commit this run builds, by its SHA, which every checkout takes: a branch name would build whatever the branch
-  # holds by then. It is the newest commit whose ci.yml run for a push to main and whose p4-mac-ci.yml run both
-  # succeeded and that main holds now (its tip or behind it: a past push run does not say main still holds it, as after
-  # a reset), or the dispatch's input if both succeeded for it and main holds it. A Mac CI run of a push or a dispatch
+  # holds by then. It is the newest commit whose ci.yml run for a push to the default branch and whose p4-mac-ci.yml
+  # run both succeeded and that the default branch holds now (its tip or behind it: a past push run does not say the
+  # default branch still holds it, as after a reset), or the dispatch's input if both succeeded for it and the default
+  # branch holds it. A Mac CI run of a push or a dispatch
   # counts from any branch, as its `head_sha` fixes the tree and the workflow file it ran; a pull request's does not,
   # as it tests the merge commit but reports the pull request's head. Then the channel; it signs only a commit newer
   # than the channel's, by git's history and by its version (scripts/channel.sh): a scheduled run with nothing newer
@@ -140,7 +140,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read # ci.yml's and p4-mac-ci.yml's runs
-      contents: read # the scripts, the check that main holds the commit, and the comparison with the channel's commit
+      contents: read # the scripts, the check that the default branch holds the commit, and the comparison with the channel's commit
     defaults:
       run:
         working-directory: .
@@ -168,33 +168,35 @@ jobs:
           INPUT_SHA: ${{ inputs.sha }}
           INPUT_CHANNEL: ${{ inputs.channel }}
         run: |
-          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::A signed build runs on main only"; exit 1; }
+          # The default branch, not a literal `main`: this fork's is `master`, and a signed build runs on the default branch only.
+          default="$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)"
+          [ "$GITHUB_REF" = "refs/heads/$default" ] || { echo "::error::A signed build runs on the default branch only ($default)"; exit 1; }
           filter=""
           if [ -n "$INPUT_SHA" ]; then
             [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Not a full commit SHA: $INPUT_SHA"; exit 1; }
             filter="&head_sha=$INPUT_SHA"
           fi
           workflows="repos/$GITHUB_REPOSITORY/actions/workflows"
-          passed="$(gh api "$workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=100$filter" \
+          passed="$(gh api "$workflows/ci.yml/runs?branch=$default&event=push&status=success&per_page=100$filter" \
             --jq '.workflow_runs[].head_sha')"
           tested="$(gh api "$workflows/p4-mac-ci.yml/runs?status=success&per_page=100$filter" \
             --jq '.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | .head_sha')"
           # ci.yml's commits that p4-mac-ci.yml passed too, newest first.
           candidates="$(grep -Fxf <(echo "$tested") <<<"$passed" || true)"
-          # main as the branch: in compare, a tag named `main` would win over a bare `main`.
-          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
-          # The newest that main still holds (after a reset of main, an older one); a named commit must be held.
+          # The default branch: in compare, a tag with that name would win over a bare ref.
+          head="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$default" --jq .object.sha)"
+          # The newest that the default branch still holds (after a reset, an older one); a named commit must be held.
           sha=""
           while read -r candidate; do
             [ -n "$candidate" ] || continue
-            on_main="$(gh api "repos/$GITHUB_REPOSITORY/compare/$main...$candidate" --jq .status)"
-            if [[ "$on_main" =~ ^(identical|behind)$ ]]; then
+            on_default="$(gh api "repos/$GITHUB_REPOSITORY/compare/$head...$candidate" --jq .status)"
+            if [[ "$on_default" =~ ^(identical|behind)$ ]]; then
               sha="$candidate"
               break
             fi
-            [ -z "$INPUT_SHA" ] || { echo "::error::$candidate is no longer on main ($on_main against $main)"; exit 1; }
+            [ -z "$INPUT_SHA" ] || { echo "::error::$candidate is no longer on $default ($on_default against $head)"; exit 1; }
           done <<<"$candidates"
-          [ -n "$sha" ] || { echo "::error::No commit ${INPUT_SHA:-on main} whose CI and Mac CI succeeded"; exit 1; }
+          [ -n "$sha" ] || { echo "::error::No commit ${INPUT_SHA:-on the default branch} whose CI and Mac CI succeeded"; exit 1; }
           channel="${INPUT_CHANNEL:-nightly}"
           [[ "$channel" =~ ^(nightly|test)$ ]] || { echo "::error::No channel $channel"; exit 1; }
           state="$(apps/roam-mac/scripts/channel.sh "$DL_APP/$channel" "$sha")"
@@ -272,7 +274,7 @@ jobs:
   # to build.
   release:
     needs: [pick, daemons, build, p4-release]
-    runs-on: xcode-27
+    runs-on: macos-26
     environment: p2-mac-release
     timeout-minutes: 120
     permissions:
@@ -417,7 +419,7 @@ jobs:
 
   verify:
     needs: [pick, release]
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     permissions:
       contents: read
@@ -523,7 +525,7 @@ jobs:
   # guarantees assume it.
   publish:
     needs: [pick, release, verify]
-    runs-on: xcode-27
+    runs-on: macos-26
     environment: p2-mac-release
     concurrency:
       group: dl-pi-mac-dev-${{ needs.pick.outputs.channel }}
