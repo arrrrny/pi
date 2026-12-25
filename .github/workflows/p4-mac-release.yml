@@ -62,7 +62,7 @@
 # MACOS_CERTIFICATE_PASSWORD, APPLE_NOTARY_KEY (base64 of an App Store Connect API key, .p8), APPLE_NOTARY_KEY_ID,
 # APPLE_NOTARY_ISSUER, and SPARKLE_PRIVATE_KEY, the channels' Sparkle key (base64, as Sparkle's generate_keys -x exports
 # it), which the nightly reuses from p2-mac for now (owner, 2026-12-09). dl.earendil.com takes the channels of
-# pi-mac-dev, nightly and test, and pi-roam's nightly, only from this workflow on main in that environment
+# pi-mac-dev, nightly and test, and pi-roam's nightly, only from this workflow on the default branch (master) in that environment
 # (earendil-pkg's src/dl/config.ts): GitHub's token names the run's top-level workflow, so a publish reached from any
 # other workflow is refused.
 # The team (RELEASE_TEAM) and the kind of certificate (RELEASE_IDENTITY) are this file's, so changing an environment
@@ -517,7 +517,7 @@ jobs:
           if-no-files-found: warn
 
   # Publishes the verified DMG to its update channel on dl.earendil.com (ERNDL-1384; earendil-pkg's README,
-  # "dl.earendil.com: desktop apps"), where dl takes a channel of pi-mac-dev only from this workflow on main, in its
+  # "dl.earendil.com: desktop apps"), where dl takes a channel of pi-mac-dev only from this workflow on the default branch (master), in its
   # environment (the token's `workflow_ref` and `environment` claims). It holds the channel's Sparkle key (one step
   # reads it) and GitHub's OIDC token for dl (no stored upload token); it runs Sparkle's tools of the pinned version,
   # Apple's tools and this workflow revision's scripts, on the DMG release made (checked by its sha256) and on the
@@ -606,7 +606,7 @@ jobs:
         run: ./scripts/publish.sh "$RUNNER_TEMP/appcast" "$FEED" "$SHA"
 
   # Publishes the pieces to pi-roam's nightly on dl.earendil.com (apps/roam/docs/install.md; earendil-pkg's README, "Pi
-  # Roam manifests"), where dl takes pi-roam only from this workflow on main in the environment p2-mac-release (the
+  # Roam manifests"), where dl takes pi-roam only from this workflow on the default branch (master) in the environment p2-mac-release (the
   # token's `workflow_ref` and `environment` claims). It names none of the environment's secrets, so it gets none: the
   # signing and Sparkle keys stay with release and publish; it holds only GitHub's OIDC token for dl. It runs this
   # workflow revision's scripts (channel.sh, publish-pieces.sh) with curl and jq, on p4-build's tar, checked by its
