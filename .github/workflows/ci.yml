@@ -142,8 +142,8 @@ jobs:
       contents: read
 
   # The test hook (`/v1/testing/register`) leans on Node's experimental `stripTypeScriptTypes` and module hooks: its
-  # test also runs on Pi Roam's floor (`engines.node`), which is also the release's pinned Node (pi-roam-release.yml's
-  # NODE_VERSION), beside the current Node 26 above. When the two part, list both.
+  # test also runs on Pi Roam's floor (`engines.node` in apps/roam/package.json — 26.15.1, the pin the release payload
+  # ships, per apps/roam-mac/scripts/pins/pins.env), beside the current Node 26 above. When the two part, list both.
   pi-roam-register-floor:
     name: pi-roam-register-floor (${{ matrix.node }})
     runs-on: ubuntu-latest
