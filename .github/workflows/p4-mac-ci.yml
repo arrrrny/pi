@@ -24,10 +24,10 @@ on:
   # Paused (owner, 2026-12-10, ERNDL-1089): no automatic runs until the Mac app's CI is fully working and robust. Only a
   # dispatch runs it. To re-enable, restore these triggers.
   # pull_request:
-  #   branches: [main]
+  #   branches: [master]
   #   paths: ["apps/roam-mac/**", "apps/roam/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/p4-mac-*.yml"]
   # push:
-  #   branches: [main]
+  #   branches: [master]
   #   paths: ["apps/roam-mac/**", "apps/roam/**", "packages/**", "package.json", "package-lock.json", ".github/workflows/p4-mac-*.yml"]
   workflow_dispatch:
 
@@ -40,11 +40,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # Xcode 27.2 (27B52), the one the app is developed with, on the runner image `xcode-27` (actions/runner-images'
-  # xcode-27-arm64 image); xcrun and xcodebuild follow DEVELOPER_DIR. Every macOS job runs on macOS 27 only; a second
-  # runner on macOS 26.2, the deployment target, to run the tests on too is a follow-up (ERNDL-1746). p4-mac-build.yml
-  # names its own, the same.
-  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  # Xcode 26.5 (17F42) on the hosted `macos-26` runner: the app's floor is macOS 26.2 (WebKit 26.2, whose Navigation
+  # API its page needs), so every job runs on macOS 26 and no self-hosted runner is needed. xcrun and xcodebuild
+  # follow DEVELOPER_DIR. A macOS 27 runner is a follow-up (ERNDL-1746), not a requirement.
+  DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
 
 defaults:
   run:
@@ -53,7 +52,7 @@ defaults:
 
 jobs:
   test:
-    runs-on: xcode-27
+    runs-on: macos-26
     # The release scripts' tests make and mount a few dozen small DMGs (scripts/test/appcast.sh): about 9 minutes on an
     # M-series Mac, more on the runner's 3 cores.
     timeout-minutes: 60
@@ -164,7 +163,7 @@ jobs:
   # p4-mac-release.yml runs the same checks on the signed app in verify.
   smoke:
     needs: [daemons, build]
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     permissions:
       contents: read
