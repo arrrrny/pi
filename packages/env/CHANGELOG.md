@@ -2,6 +2,8 @@
 
 ## [1.12.0] - 2026-12-25
 
+## [1.12.0] - 2026-12-25
+
 ### Added
 
 - `exec`'s `timeout` and `aborted` errors carry `exitCode` and `exitedAfterMs` when the command's process had exited before, so only what it left running still wrote to its pipes; `RemoteExecutionEnv` and `DaemonCommandsExecutionEnv` give them as `ExecutionError.exited` on a timeout ([#11613](https://github.com/earendil-works/pi/issues/11613)).

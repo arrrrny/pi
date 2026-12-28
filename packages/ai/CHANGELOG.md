@@ -2,6 +2,8 @@
 
 ## [1.12.0] - 2026-12-25
 
+## [1.12.0] - 2026-12-25
+
 ### Added
 
 - Added `@earendil-works/pi-ai/providers/preferred` with `PREFERRED_PROVIDER_IDS`, `isPreferredProvider()` and `compareProviders()` to show preferred providers first, then the rest by name, without loading the model catalog.
