@@ -171,3 +171,18 @@ test("sync workflow keeps step output data out of JavaScript source", async () =
 		new AsyncFunction("github", "context", "core", "process", conflictScript);
 	}, "conflict script must parse as JavaScript");
 });
+
+// Regression for the stale-master sync rejection (same mechanism as
+// arrrrny/zorphy#1426 and arrrrny/herdr#113): a queued scheduled run is
+// pinned to its creation SHA, so the sync must build on the live
+// origin/master tip and reconcile a master that moves mid-job.
+test("sync workflow builds on the live origin/master tip and reconciles a moved master without force", async () => {
+	const workflow = await readFile(workflowPath, "utf8");
+	const switchStep = stepBlock(workflow, "Switch to master");
+	assert.match(switchStep, /git fetch origin "\+refs\/heads\/master:refs\/remotes\/origin\/master"/);
+	assert.match(switchStep, /git checkout -B master origin\/master/);
+	const pushStep = stepBlock(workflow, "Push");
+	assert.match(pushStep, /for attempt in 1 2 3/);
+	assert.match(pushStep, /git merge --no-edit origin\/master/);
+	assert.doesNotMatch(pushStep, /git push\s+(?:-f|--force)\b/);
+});
