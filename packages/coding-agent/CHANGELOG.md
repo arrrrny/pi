@@ -2,8 +2,6 @@
 
 ## [1.12.0] - 2026-12-25
 
-## [1.12.0] - 2026-12-25
-
 ### Changed
 
 - Changed the Radius MCP install description
