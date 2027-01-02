@@ -93,7 +93,7 @@ final class MenuBarItem: NSObject, NSMenuDelegate {
 		super.init()
 		statusItem.autosaveName = "Pi"
 		statusItem.behavior = .removalAllowed
-		let logo = NSImage(resource: .piLogo)
+		let logo = NSImage(resource: ImageResource(name: "pi.logo", bundle: .module))
 		logo.isTemplate = true
 		statusItem.button?.image = logo
 		statusItem.button?.setAccessibilityLabel(AppName.display)
