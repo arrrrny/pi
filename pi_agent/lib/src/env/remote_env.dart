@@ -800,7 +800,9 @@ class RemoteExecutionEnv implements ExecutionEnv {
         : content is Uint8List
             ? content
             : Uint8List.fromList(content as List<int>);
-    final signal = append ? null : context.signal;
+    // A started write finishes: an abort before the op is handled by
+    // _fileOp's before/both check, never mid-write (upstream 7b169fb991),
+    // so the file is never left empty or cut short.
     return _fileOp(path, context, (resolved) async {
       final first =
           Uint8List.sublistView(bytes, 0, min(_writeChunk, bytes.length));
@@ -822,14 +824,6 @@ class RemoteExecutionEnv implements ExecutionEnv {
         for (var offset = _writeChunk;
             offset < bytes.length;
             offset += _writeChunk) {
-          if (signal?.aborted == true) {
-            await _settleAll(inFlight);
-            throw FileError(
-              FileErrorCode.aborted,
-              'The operation was aborted',
-              path: resolved,
-            );
-          }
           final written = handle.request(
             'writeChunk',
             const <String, dynamic>{},

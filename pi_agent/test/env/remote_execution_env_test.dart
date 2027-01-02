@@ -130,6 +130,38 @@ void main() {
       await reader.close(Context.background);
     });
 
+    test('finishes a write aborted after it emptied the file', () async {
+      // Port of upstream 7b169fb991 (durable#13228): a write that has started
+      // finishes; an abort before it leaves the file as it was.
+      await remote.writeFile('file.txt', 'old', Context.background);
+      final content = Uint8List.fromList(
+        List<int>.generate(32 * 1024 * 1024, (_) => 0x6E), // 32 MiB of 'n'
+      );
+      final signal = AbortSignal();
+      final writing =
+          remote.writeFile('file.txt', content, Context(signal: signal));
+      // Wait until the write has started and truncated the file (size != 3),
+      // then abort mid-flight. Before the fix the abort cut the file short;
+      // after it, the started write still finishes with the full content.
+      var started = false;
+      final deadline = DateTime.now().add(const Duration(seconds: 30));
+      while (!started && DateTime.now().isBefore(deadline)) {
+        final info = (await remote.fileInfo('file.txt', Context.background))
+            .value;
+        if (info.size != 3) started = true;
+        if (!started) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      }
+      expect(started, isTrue, reason: 'the write never started');
+      signal.abort();
+      final result = await writing;
+      final read =
+          (await remote.readBinaryFile('file.txt', Context.background)).value;
+      expect(read, equals(content));
+      expect(result, isA<durable.Ok<void, durable.FileError>>());
+    });
+
     test('lists directories and reads pages, lines, and binary ranges',
         () async {
       await remote.createDir('nested', null, Context.background);
@@ -354,7 +386,11 @@ void main() {
       );
       expect(result.error.code, durable.ExecutionErrorCode.timeout);
       expect(result.error.exited?.exitCode, 3);
-      expect(result.error.exited!.afterMs, greaterThanOrEqualTo(200));
+      // Port of upstream 5af5d4a76c: below the sleep the shell already runs
+      // while spawn() returns and the clock starts after that, so the measured
+      // time can sit under the old 200 ms floor on a slow runner. 100 ms still
+      // tells a real exit time from none and from the timeout's.
+      expect(result.error.exited!.afterMs, greaterThanOrEqualTo(100));
       expect(result.error.exited!.afterMs, lessThan(1000));
     });
 
