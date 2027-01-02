@@ -115,7 +115,7 @@ import Testing
 	private func ended(_ arguments: [String], once files: [String]) async throws -> ChildOutcome {
 		let shell = self.shell
 		let running = Task.detached { try await ChildProcess.run(shell, arguments, deadline: Self.lastBound) }
-		defer { await Self.end(running) }
+		defer { Task.detached { await Self.end(running) } }
 		try await until("the program ready: \(files)") {
 			files.allSatisfy { FileManager.default.fileExists(atPath: $0) }
 		}
