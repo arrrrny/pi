@@ -130,35 +130,76 @@ void main() {
       await reader.close(Context.background);
     });
 
-    test('finishes a write aborted after it started (upstream 7b169fb991)',
-        () async {
-      // A write that has started must finish: aborting after the first chunk
-      // must not leave the file empty or cut short (earendil-works/pi#13228,
-      // commit 7b169fb991). The daemon truncates on the first chunk and
-      // appends the rest, so a client-side mid-write abort used to strand a
-      // short file and report an abort.
+    test('finishes a write aborted after it emptied the file', () async {
+      // Port of upstream 7b169fb991 (durable#13228): a write that has started
+      // finishes; an abort before it leaves the file as it was.
+      await remote.writeFile('file.txt', 'old', Context.background);
       final content = Uint8List.fromList(
-          List<int>.generate(8 * 1024 * 1024, (index) => index % 251));
-      final target = 'mid-abort.bin';
-      final onDisk = io.File('${root.path}/$target');
+        List<int>.generate(32 * 1024 * 1024, (_) => 0x6E), // 32 MiB of 'n'
+      );
       final signal = AbortSignal();
       final writing =
-          remote.writeFile(target, content, Context(signal: signal));
-      // Wait until the write has started: the daemon truncates and writes the
-      // first chunk before it can strand the file short, so abort from here.
+          remote.writeFile('file.txt', content, Context(signal: signal));
+      // Wait until the write has started and truncated the file (size != 3),
+      // then abort mid-flight. Before the fix the abort cut the file short;
+      // after it, the started write still finishes with the full content.
+      var started = false;
       final deadline = DateTime.now().add(const Duration(seconds: 30));
-      while (!onDisk.existsSync() || onDisk.lengthSync() == 0) {
-        if (DateTime.now().isAfter(deadline)) {
-          fail('write never started within 30s');
+      while (!started && DateTime.now().isBefore(deadline)) {
+        final info =
+            (await remote.fileInfo('file.txt', Context.background)).value;
+        if (info.size != 3) started = true;
+        if (!started) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
         }
-        await Future<void>.delayed(const Duration(milliseconds: 5));
       }
+      expect(started, isTrue, reason: 'the write never started');
       signal.abort();
       final result = await writing;
-      expect(result.ok, isTrue,
-          reason: 'a write that started must finish, not abort');
-      expect(await onDisk.readAsBytes(), content,
-          reason: 'a write that started must not leave the file cut short');
+      final read =
+          (await remote.readBinaryFile('file.txt', Context.background)).value;
+      expect(read, equals(content));
+      expect(result, isA<durable.Ok<void, durable.FileError>>());
+    });
+
+    test('finishes an append aborted after it started', () async {
+      // Port of upstream 7b169fb991 (durable#13228): an append that has
+      // started finishes and reports Ok; an abort before it leaves the file
+      // as it was. The PR removed the mid-flight append abort, so a started
+      // append must still complete with the full appended content instead of
+      // reporting Err(aborted) on the completed file.
+      await remote.writeFile('base.txt', 'old', Context.background);
+      final content = Uint8List.fromList(
+        List<int>.generate(8 * 1024 * 1024, (_) => 0x61), // 8 MiB of 'a'
+      );
+      final expected = Uint8List.fromList(
+          <int>[0x6F, 0x6C, 0x64, ...content]); // 'old' + content
+      final signal = AbortSignal();
+      final appending =
+          remote.appendFile('base.txt', content, Context(signal: signal));
+      // Wait until the append is well underway (past the base plus 1 MiB,
+      // still far short of the 8 MiB total) and abort mid-flight. Before the
+      // fix the post-completion _AbortCheck.both still reported the finished
+      // append as Err(aborted); after it, the started append returns Ok with
+      // the full content.
+      var started = false;
+      final deadline = DateTime.now().add(const Duration(seconds: 30));
+      final marker = 3 + 1024 * 1024; // base 3 bytes + 1 MiB written
+      while (!started && DateTime.now().isBefore(deadline)) {
+        final info =
+            (await remote.fileInfo('base.txt', Context.background)).value;
+        if (info.size >= marker) started = true;
+        if (!started) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      }
+      expect(started, isTrue, reason: 'the append never started');
+      signal.abort();
+      final result = await appending;
+      final read =
+          (await remote.readBinaryFile('base.txt', Context.background)).value;
+      expect(read, equals(expected));
+      expect(result, isA<durable.Ok<void, durable.FileError>>());
     });
 
     test('lists directories and reads pages, lines, and binary ranges',
@@ -347,7 +388,8 @@ void main() {
         Context.background,
       );
       expect(bom.value.exitCode, 0);
-      expect(bomOutput.join(), _daemonOverride == null ? '\ufeffhello' : 'hello');
+      expect(
+          bomOutput.join(), _daemonOverride == null ? '\ufeffhello' : 'hello');
     });
 
     test('times out and aborts commands', () async {
@@ -385,7 +427,11 @@ void main() {
       );
       expect(result.error.code, durable.ExecutionErrorCode.timeout);
       expect(result.error.exited?.exitCode, 3);
-      expect(result.error.exited!.afterMs, greaterThanOrEqualTo(200));
+      // Port of upstream 5af5d4a76c: below the sleep the shell already runs
+      // while spawn() returns and the clock starts after that, so the measured
+      // time can sit under the old 200 ms floor on a slow runner. 100 ms still
+      // tells a real exit time from none and from the timeout's.
+      expect(result.error.exited!.afterMs, greaterThanOrEqualTo(100));
       expect(result.error.exited!.afterMs, lessThan(1000));
     });
 
