@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "path": "apps/roam",
+      "decision": "not_applicable",
+      "reason": "Pi Roam product application (web UI, plugins, server and worker facets); it exercises the packages but exposes no Dart library surface to port. Revisited for the 2027-01-01 sync (0bf1039d): no Dart file changed under apps/roam.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/roam-mac",
+      "decision": "not_applicable",
+      "reason": "Native macOS shell for Pi Roam; platform-specific UI with no Dart library surface to port. Revisited for the 2027-01-01 sync (0bf1039d): no roam-mac files changed.",
+      "approved_by": "arrrrny"
+    },
+    {
+      "path": "apps/roam-windows",
+      "decision": "not_applicable",
+      "reason": "Native Windows shell for Pi Roam; platform-specific WinUI 3 UI with no Dart library surface to port. Revisited for the 2027-01-01 sync (0bf1039d): no roam-windows files changed.",
+      "approved_by": "arrrrny"
+    }
+  ]
+}
