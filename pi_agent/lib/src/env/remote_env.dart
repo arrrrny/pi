@@ -800,8 +800,8 @@ class RemoteExecutionEnv implements ExecutionEnv {
         : content is Uint8List
             ? content
             : Uint8List.fromList(content as List<int>);
-    // A started write finishes: an abort before the op is handled by
-    // _fileOp's before/both check, never mid-write (upstream 7b169fb991),
+    // A started write or append finishes: an abort before the op is handled
+    // by _fileOp's before check, never mid-write (upstream 7b169fb991),
     // so the file is never left empty or cut short.
     return _fileOp(path, context, (resolved) async {
       final first =
@@ -850,7 +850,7 @@ class RemoteExecutionEnv implements ExecutionEnv {
         await _settleAll(inFlight);
         await handle.close();
       }
-    }, append ? _AbortCheck.both : _AbortCheck.before);
+    }, _AbortCheck.before);
   }
 
   @override

@@ -146,8 +146,8 @@ void main() {
       var started = false;
       final deadline = DateTime.now().add(const Duration(seconds: 30));
       while (!started && DateTime.now().isBefore(deadline)) {
-        final info = (await remote.fileInfo('file.txt', Context.background))
-            .value;
+        final info =
+            (await remote.fileInfo('file.txt', Context.background)).value;
         if (info.size != 3) started = true;
         if (!started) {
           await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -159,6 +159,46 @@ void main() {
       final read =
           (await remote.readBinaryFile('file.txt', Context.background)).value;
       expect(read, equals(content));
+      expect(result, isA<durable.Ok<void, durable.FileError>>());
+    });
+
+    test('finishes an append aborted after it started', () async {
+      // Port of upstream 7b169fb991 (durable#13228): an append that has
+      // started finishes and reports Ok; an abort before it leaves the file
+      // as it was. The PR removed the mid-flight append abort, so a started
+      // append must still complete with the full appended content instead of
+      // reporting Err(aborted) on the completed file.
+      await remote.writeFile('base.txt', 'old', Context.background);
+      final content = Uint8List.fromList(
+        List<int>.generate(8 * 1024 * 1024, (_) => 0x61), // 8 MiB of 'a'
+      );
+      final expected = Uint8List.fromList(
+          <int>[0x6F, 0x6C, 0x64, ...content]); // 'old' + content
+      final signal = AbortSignal();
+      final appending =
+          remote.appendFile('base.txt', content, Context(signal: signal));
+      // Wait until the append is well underway (past the base plus 1 MiB,
+      // still far short of the 8 MiB total) and abort mid-flight. Before the
+      // fix the post-completion _AbortCheck.both still reported the finished
+      // append as Err(aborted); after it, the started append returns Ok with
+      // the full content.
+      var started = false;
+      final deadline = DateTime.now().add(const Duration(seconds: 30));
+      final marker = 3 + 1024 * 1024; // base 3 bytes + 1 MiB written
+      while (!started && DateTime.now().isBefore(deadline)) {
+        final info =
+            (await remote.fileInfo('base.txt', Context.background)).value;
+        if (info.size >= marker) started = true;
+        if (!started) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+      }
+      expect(started, isTrue, reason: 'the append never started');
+      signal.abort();
+      final result = await appending;
+      final read =
+          (await remote.readBinaryFile('base.txt', Context.background)).value;
+      expect(read, equals(expected));
       expect(result, isA<durable.Ok<void, durable.FileError>>());
     });
 
@@ -348,7 +388,8 @@ void main() {
         Context.background,
       );
       expect(bom.value.exitCode, 0);
-      expect(bomOutput.join(), _daemonOverride == null ? '\ufeffhello' : 'hello');
+      expect(
+          bomOutput.join(), _daemonOverride == null ? '\ufeffhello' : 'hello');
     });
 
     test('times out and aborts commands', () async {
