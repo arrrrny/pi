@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# shellcheck disable=SC2154 # lib.sh's variables ($scratch): test-scripts.sh sources it first
 # The p4-mac-build.yml "Report the contents" step must invoke scripts/contents.sh with the four arguments the
 # script requires (<app> <dmg> <channel URL> <out>) and succeed. Before the fix the step passed three arguments
 # (app, out, a name) and contents.sh exited 1 with a usage error, so the build job's report step never ran.
@@ -32,9 +33,9 @@ STUB
 
 	# Run the workflow's command from a cwd where ./scripts/contents.sh is the stand-in, with the workflow's
 	# variables set to fixture paths. The stand-in records what the workflow passed.
-	( cd "$stubdir" &&
-	 	APP="$stubdir/app" RUNNER_TEMP="$stubdir/temp" DL_APP="https://dl.example/pi-mac-dev" GH_TOKEN=dummy \
-	 	RECORDED="$recorded" bash -c "$cmd" ) >/dev/null 2>&1 ||
+	(cd "$stubdir" &&
+		APP="$stubdir/app" RUNNER_TEMP="$stubdir/temp" DL_APP="https://dl.example/pi-mac-dev" GH_TOKEN=dummy \
+			RECORDED="$recorded" bash -c "$cmd") >/dev/null 2>&1 ||
 		fail "the workflow's report command exited non-zero: $cmd"
 
 	# The script requires exactly four: app, dmg, channel URL, out.
@@ -44,12 +45,12 @@ STUB
 		fail "the report command passes ${#args[@]} arguments, contents.sh needs 4 (<app> <dmg> <channel URL> <out>): ${args[*]}"
 	# arg 2 is the dmg (an app/dmg/zip path), arg 3 a channel URL, arg 4 the output dir.
 	case "${args[1]}" in
-	*.zip | *.app | *.dmg) ;;
-	*) fail "arg 2 (dmg) is not an app/dmg/zip path: ${args[1]}" ;;
+		*.zip | *.app | *.dmg) ;;
+		*) fail "arg 2 (dmg) is not an app/dmg/zip path: ${args[1]}" ;;
 	esac
 	case "${args[2]}" in
-	*://*) ;;
-	*) fail "arg 3 (channel URL) is not a URL: ${args[2]}" ;;
+		*://*) ;;
+		*) fail "arg 3 (channel URL) is not a URL: ${args[2]}" ;;
 	esac
 	[ -n "${args[3]}" ] || fail "arg 4 (out) is empty"
 }
