@@ -822,7 +822,12 @@ class RemoteExecutionEnv implements ExecutionEnv {
         for (var offset = _writeChunk;
             offset < bytes.length;
             offset += _writeChunk) {
-          if (signal?.aborted == true) {
+          // A writeFile has already started (the first chunk is on the daemon),
+          // so an abort after that must not cut it short: finish it. Only an
+          // append aborts mid-flight; the before-start abort is _fileOp's
+          // pre-check, so an abort before the first chunk still leaves the
+          // file as it was.
+          if (append && signal?.aborted == true) {
             await _settleAll(inFlight);
             throw FileError(
               FileErrorCode.aborted,
