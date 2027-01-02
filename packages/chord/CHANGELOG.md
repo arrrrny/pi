@@ -1,12 +1,6 @@
 # Changelog
 
-## [1.12.0] - 2026-12-25
-
-### Breaking Changes
-
-- `@earendil-works/chord/workers/child` is now `@earendil-works/chord/workers`: `processLock`, `processLockState`, the crossing of errors and reload reports, and the comparison of what a worker runs. Import them from there.
-- `flushDir` is in `@earendil-works/chord/files` (it was in `@earendil-works/chord/app/files`).
-- The build memo (`BuildMemo`, `@earendil-works/chord/surfaces`) keeps base bundles only: `workerBase` is gone with the workers component.
+## [Unreleased]
 
 ### Added
 
