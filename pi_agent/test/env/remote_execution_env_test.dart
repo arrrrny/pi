@@ -130,6 +130,37 @@ void main() {
       await reader.close(Context.background);
     });
 
+    test('finishes a write aborted after it started (upstream 7b169fb991)',
+        () async {
+      // A write that has started must finish: aborting after the first chunk
+      // must not leave the file empty or cut short (earendil-works/pi#13228,
+      // commit 7b169fb991). The daemon truncates on the first chunk and
+      // appends the rest, so a client-side mid-write abort used to strand a
+      // short file and report an abort.
+      final content = Uint8List.fromList(
+          List<int>.generate(8 * 1024 * 1024, (index) => index % 251));
+      final target = 'mid-abort.bin';
+      final onDisk = io.File('${root.path}/$target');
+      final signal = AbortSignal();
+      final writing =
+          remote.writeFile(target, content, Context(signal: signal));
+      // Wait until the write has started: the daemon truncates and writes the
+      // first chunk before it can strand the file short, so abort from here.
+      final deadline = DateTime.now().add(const Duration(seconds: 30));
+      while (!onDisk.existsSync() || onDisk.lengthSync() == 0) {
+        if (DateTime.now().isAfter(deadline)) {
+          fail('write never started within 30s');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      signal.abort();
+      final result = await writing;
+      expect(result.ok, isTrue,
+          reason: 'a write that started must finish, not abort');
+      expect(await onDisk.readAsBytes(), content,
+          reason: 'a write that started must not leave the file cut short');
+    });
+
     test('lists directories and reads pages, lines, and binary ranges',
         () async {
       await remote.createDir('nested', null, Context.background);
