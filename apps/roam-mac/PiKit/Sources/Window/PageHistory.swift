@@ -73,7 +73,7 @@ struct HomeControl: View {
 		Button {
 			windowPage.model?.goHome()
 		} label: {
-			Label(LocalizedStringResource("Home", bundle: #bundle), image: .piLogo)
+			Label(LocalizedStringResource("Home", bundle: #bundle), image: "pi.logo")
 		}
 		.disabled(windowPage.model?.canGoHome != true)
 		.toolbarControl(.home)

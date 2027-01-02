@@ -257,7 +257,7 @@ import Testing
 	@Test func anAppOnAMountedDiskImageIsOnAReadOnlyVolumeTheDiskImageToEject() async throws {
 		let fixture = try AppLocationTests.Fixture()
 		let volume = DiskImage(in: fixture.folder, of: fixture.app.deletingLastPathComponent())
-		defer { await volume.detach(then: fixture.done) }
+		defer { Task.detached { await volume.detach(then: fixture.done) } }
 		try await volume.attach()
 		let mounted = volume.mount.appending(path: fixture.name, directoryHint: .isDirectory)
 		#expect(AppLocation.isReadOnly(mounted))
@@ -270,7 +270,7 @@ import Testing
 		let translocation = fixture.folder.appending(path: "AppTranslocation", directoryHint: .isDirectory)
 		try FileManager.default.createDirectory(at: translocation, withIntermediateDirectories: true)
 		let volume = DiskImage(in: translocation, of: fixture.app.deletingLastPathComponent())
-		defer { await volume.detach(then: fixture.done) }
+		defer { Task.detached { await volume.detach(then: fixture.done) } }
 		try await volume.attach()
 		let mounted = volume.mount.appending(path: fixture.name, directoryHint: .isDirectory)
 		try #require(AppLocation.isReadOnly(mounted))

@@ -347,7 +347,7 @@ import Testing
 		// A payload on a volume of its own (a disk image), the copies on the temporary folder's: no clone, a copy file
 		// by file. A file changed after the manifest, at the same size, is found by its hash.
 		let volume = DiskImage(in: fixture.folder)
-		defer { await volume.detach(then: fixture.done) }
+		defer { Task.detached { await volume.detach(then: fixture.done) } }
 		try await volume.attach()
 		let payload = volume.mount.appending(path: "payload", directoryHint: .isDirectory)
 		try FileManager.default.copyItem(at: fixture.payload, to: payload)

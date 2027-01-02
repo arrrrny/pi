@@ -12,12 +12,12 @@ import Testing
 		let folder = try temporaryDirectory()
 		defer { try? FileManager.default.removeItem(at: folder) }
 		let standIn = try StandInApp(in: folder)
-		defer { await standIn.end() }
+		defer { Task.detached { await standIn.end() } }
 		let waitedFor = try WaitedFor()
 		defer { waitedFor.end() }
 		let relaunched = try await Relaunch.arrange(standIn.app, ejecting: nil, after: waitedFor.pid)
 		let shell = await RelaunchShell(relaunched)
-		defer { await shell.end() }
+		defer { Task.detached { await shell.end() } }
 		#expect(getsid(shell.pid) == shell.pid, "it leads a session of its own")
 		try await shell.waits()
 		#expect(!standIn.opened, "nothing opened while the process runs")
@@ -34,7 +34,7 @@ import Testing
 	@Test func `The relaunch ejects the disk image once the process it waits for has ended`() async throws {
 		let folder = try temporaryDirectory()
 		let volume = DiskImage(in: folder)
-		defer { await volume.detach { try? FileManager.default.removeItem(at: folder) } }
+		defer { Task.detached { await volume.detach { try? FileManager.default.removeItem(at: folder) } } }
 		try await volume.attach()
 		let waitedFor = try WaitedFor()
 		defer { waitedFor.end() }
@@ -42,7 +42,7 @@ import Testing
 		let app = folder.appending(path: "Missing.app", directoryHint: .isDirectory)
 		let relaunched = try await Relaunch.arrange(app, ejecting: volume.mount, after: waitedFor.pid)
 		let shell = await RelaunchShell(relaunched)
-		defer { await shell.end() }
+		defer { Task.detached { await shell.end() } }
 		try await shell.waits()
 		#expect(volume.isAttached, "attached while the process runs")
 		waitedFor.end()
@@ -55,16 +55,16 @@ import Testing
 	{
 		let folder = try temporaryDirectory()
 		let volume = DiskImage(in: folder)
-		defer { await volume.detach { try? FileManager.default.removeItem(at: folder) } }
+		defer { Task.detached { await volume.detach { try? FileManager.default.removeItem(at: folder) } } }
 		try await volume.attach()
 		let standIn = try StandInApp(in: folder)
-		defer { await standIn.end() }
+		defer { Task.detached { await standIn.end() } }
 		let waitedFor = try WaitedFor()
 		defer { waitedFor.end() }
 		let relaunched = try await Relaunch.arrange(
 			standIn.app, ejecting: volume.mount, after: waitedFor.pid, waitingAtMost: .milliseconds(400))
 		let shell = await RelaunchShell(relaunched)
-		defer { await shell.end() }
+		defer { Task.detached { await shell.end() } }
 		try await shell.ended()
 		// `open` returns once the app is launched: the shell's end is late enough to look for it.
 		#expect(try await pids(["-f", standIn.name]).isEmpty, "nothing launched")

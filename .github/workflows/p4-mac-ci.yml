@@ -202,7 +202,7 @@ jobs:
       - name: Sign the app ad hoc
         env:
           APP: ${{ steps.unpack.outputs.path }}
-        run: ./scripts/sign-app.sh "$APP" "$RUNNER_TEMP/pi-env"
+        run: ./scripts/sign-app.sh "$APP"
 
       - name: Read the payload's Node version
         id: node
