@@ -15,34 +15,74 @@ import 'package:pi/src/ai/moonshot_compat.dart';
 void main() {
   group('moonshotCnKimiK27CodeHasNoThinkingOff', () {
     test('is true for the China Moonshot K2.7 Code models', () {
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2.7-code'), isTrue);
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2.7-code-highspeed'), isTrue);
+      expect(
+          moonshotCnKimiK27CodeHasNoThinkingOff(
+              'moonshotai-cn', 'kimi-k2.7-code'),
+          isTrue);
+      expect(
+          moonshotCnKimiK27CodeHasNoThinkingOff(
+              'moonshotai-cn', 'kimi-k2.7-code-highspeed'),
+          isTrue);
     });
 
-    test('is false off the China provider (K2.7 Code is no longer global-listed)', () {
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai', 'kimi-k2.7-code'), isFalse);
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai', 'kimi-k2.7-code-highspeed'), isFalse);
+    test(
+        'is false off the China provider (K2.7 Code is no longer global-listed)',
+        () {
+      expect(
+          moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai', 'kimi-k2.7-code'),
+          isFalse);
+      expect(
+          moonshotCnKimiK27CodeHasNoThinkingOff(
+              'moonshotai', 'kimi-k2.7-code-highspeed'),
+          isFalse);
     });
 
     test('is false for other Kimi models', () {
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2.6'), isFalse);
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2.5'), isFalse);
-      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2'), isFalse);
+      expect(
+          moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2.6'),
+          isFalse);
+      expect(
+          moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2.5'),
+          isFalse);
+      expect(moonshotCnKimiK27CodeHasNoThinkingOff('moonshotai-cn', 'kimi-k2'),
+          isFalse);
     });
   });
 
   group('moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions', () {
-    test('is true for K2.6 and both K2.7 Code variants on the China provider', () {
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai-cn', 'kimi-k2.6'), isTrue);
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai-cn', 'kimi-k2.7-code'), isTrue);
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai-cn', 'kimi-k2.7-code-highspeed'), isTrue);
+    test('is true for K2.6 and both K2.7 Code variants on the China provider',
+        () {
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai-cn', 'kimi-k2.6'),
+          isTrue);
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai-cn', 'kimi-k2.7-code'),
+          isTrue);
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai-cn', 'kimi-k2.7-code-highspeed'),
+          isTrue);
     });
 
     test('is false off the China provider and for other models', () {
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai', 'kimi-k2.6'), isFalse);
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai-cn', 'kimi-k2.5'), isFalse);
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai-cn', 'kimi-k2'), isFalse);
-      expect(moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions('moonshotai-cn', 'gpt-5.6-terra'), isFalse);
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai', 'kimi-k2.6'),
+          isFalse);
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai-cn', 'kimi-k2.5'),
+          isFalse);
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai-cn', 'kimi-k2'),
+          isFalse);
+      expect(
+          moonshotCnKimiK26OrK27CodeLacksMidConvoToolAdditions(
+              'moonshotai-cn', 'gpt-5.6-terra'),
+          isFalse);
     });
   });
 }
