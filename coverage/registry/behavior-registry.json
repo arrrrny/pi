@@ -47585,7 +47585,7 @@
       "behavior_kind": "test"
     },
     {
-      "description": "test behavior in packages/ai/test/model-catalog-types.test.ts (scaffolded; needs human review).",
+      "description": "Grok 5 Beta catalog facts: the model is present on the xai provider with the openai-responses API and the pinned identity (name, base URL, context window, max output tokens, input modalities, no long cache retention), and its supported thinking levels are low/medium/high/max.",
       "normative_refs": {
         "readme": "packages/ai/README.md",
         "spec": null,
@@ -47596,16 +47596,17 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/llm_client.dart",
-      "dart_impl": "pi_agent/lib/src/llm_client.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Upstream test behaviors not yet mirrored in the Dart suite; each lands with the slice that ports them.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/grok_model_id.dart",
+      "dart_test": "pi_agent/test/ai/grok_model_id_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/grok_model_id_test.dart",
+        "note": "Dart test passes; ports the Grok 5 Beta catalog facts and thinking levels at upstream dda8e30b94d993bdf673a925f1307bd9dc4669b6."
       },
-      "issue": "#65",
+      "divergence": null,
+      "issue": "arrrrny/pi#247",
       "id": "ai.packages-ai-test-model-catalog-types.test.ts.internal.test",
       "area": "ai",
       "upstream_path": "packages/ai/test/model-catalog-types.test.ts",
@@ -48339,7 +48340,7 @@
       "behavior_kind": "test"
     },
     {
-      "description": "test behavior in packages/ai/test/openai-completions-tool-choice.test.ts (scaffolded; needs human review).",
+      "description": "Kimi K2.7 Code on the China Moonshot provider omits disabled thinking: the model lists no `off` thinking level, so a disabled-thinking request is omitted.",
       "normative_refs": {
         "readme": "packages/ai/README.md",
         "spec": null,
@@ -48350,16 +48351,17 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/llm_client.dart",
-      "dart_impl": "pi_agent/lib/src/llm_client.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Upstream test behaviors not yet mirrored in the Dart suite; each lands with the slice that ports them.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/moonshot_compat.dart",
+      "dart_test": "pi_agent/test/ai/moonshot_compat_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/moonshot_compat_test.dart",
+        "note": "Dart test passes; ports the Kimi K2.7 Code no-off fact scoped to moonshotai-cn at upstream a4aa08c576629c9033e6e338a8f83734db5af959."
       },
-      "issue": "#65",
+      "divergence": null,
+      "issue": "arrrrny/pi#247",
       "id": "ai.packages-ai-test-openai-completions-tool-choice.test.ts.internal.test",
       "area": "ai",
       "upstream_path": "packages/ai/test/openai-completions-tool-choice.test.ts",
@@ -49355,7 +49357,7 @@
       "behavior_kind": "test"
     },
     {
-      "description": "test behavior in packages/ai/test/providers.test.ts (scaffolded; needs human review).",
+      "description": "Kimi K2.6 and both K2.7 Code variants on the China Moonshot provider carry no compat.supportsMidConvoToolAdditions (mid-conversation tool additions unsupported).",
       "normative_refs": {
         "readme": "packages/ai/README.md",
         "spec": null,
@@ -49366,16 +49368,17 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/llm_client.dart",
-      "dart_impl": "pi_agent/lib/src/llm_client.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Upstream test behaviors not yet mirrored in the Dart suite; each lands with the slice that ports them.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/moonshot_compat.dart",
+      "dart_test": "pi_agent/test/ai/moonshot_compat_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/moonshot_compat_test.dart",
+        "note": "Dart test passes; ports the Kimi K2.6/K2.7 Code no-supportsMidConvoToolAdditions fact scoped to moonshotai-cn at upstream 0bf1039d2114805fbbc88d9f5493b70205f55398."
       },
-      "issue": "#65",
+      "divergence": null,
+      "issue": "arrrrny/pi#247",
       "id": "ai.packages-ai-test-providers.test.ts.internal.test",
       "area": "ai",
       "upstream_path": "packages/ai/test/providers.test.ts",
@@ -49761,7 +49764,7 @@
       "behavior_kind": "test"
     },
     {
-      "description": "test behavior in packages/ai/test/supports-xhigh.test.ts (scaffolded; needs human review).",
+      "description": "Kimi K2.7 Code on the China Moonshot provider excludes `off` from its supported thinking levels.",
       "normative_refs": {
         "readme": "packages/ai/README.md",
         "spec": null,
@@ -49772,16 +49775,17 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/llm_client.dart",
-      "dart_impl": "pi_agent/lib/src/llm_client.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Upstream test behaviors not yet mirrored in the Dart suite; each lands with the slice that ports them.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/moonshot_compat.dart",
+      "dart_test": "pi_agent/test/ai/moonshot_compat_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/moonshot_compat_test.dart",
+        "note": "Dart test passes; ports the Kimi K2.7 Code no-off fact scoped to moonshotai-cn at upstream a4aa08c576629c9033e6e338a8f83734db5af959."
       },
-      "issue": "#65",
+      "divergence": null,
+      "issue": "arrrrny/pi#247",
       "id": "ai.packages-ai-test-supports-xhigh.test.ts.internal.test",
       "area": "ai",
       "upstream_path": "packages/ai/test/supports-xhigh.test.ts",
@@ -50312,7 +50316,7 @@
       "behavior_kind": "test"
     },
     {
-      "description": "test behavior in packages/ai/test/xai-responses.test.ts (scaffolded; needs human review).",
+      "description": "Grok 5 Beta through the xAI Responses API: supported thinking levels low/medium/high/max (no off/xhigh) and the effort resolution minimal/low->low, medium->medium, high->high, xhigh/max->max with the 128k output budget and no prompt-cache retention; the generic Responses protocol, encrypted-reasoning replay, usage mapping and cost tiers are host-side and not ported.",
       "normative_refs": {
         "readme": "packages/ai/README.md",
         "spec": null,
@@ -50323,16 +50327,17 @@
         "vm"
       ],
       "adapter_requirements": [],
-      "dart_entrypoint": "package:pi/llm_client.dart",
-      "dart_impl": "pi_agent/lib/src/llm_client.dart",
-      "dart_test": null,
-      "status": "unported",
-      "evidence": null,
-      "divergence": {
-        "reason": "Upstream test behaviors not yet mirrored in the Dart suite; each lands with the slice that ports them.",
-        "approved_by": null
+      "dart_entrypoint": "package:pi/ai.dart",
+      "dart_impl": "pi_agent/lib/src/ai/grok_model_id.dart",
+      "dart_test": "pi_agent/test/ai/grok_model_id_test.dart",
+      "status": "verified",
+      "evidence": {
+        "kind": "dart_test",
+        "dart_test": "pi_agent/test/ai/grok_model_id_test.dart",
+        "note": "Dart test passes; ports the Grok 5 Beta thinking-level set and effort resolution at upstream dda8e30b94d993bdf673a925f1307bd9dc4669b6. The Responses protocol/replay/usage/cost portions of the upstream file have no pi_agent surface (pi_agent streams chat-completions; pricing is host-side)."
       },
-      "issue": "#65",
+      "divergence": null,
+      "issue": "arrrrny/pi#247",
       "id": "ai.packages-ai-test-xai-responses.test.ts.internal.test",
       "area": "ai",
       "upstream_path": "packages/ai/test/xai-responses.test.ts",
