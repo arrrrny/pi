@@ -7,8 +7,7 @@
 #   test      the scripts linted (shellcheck, shfmt), PiKit's tests (scripts/test-pikit.sh, which also fails on any
 #             swift-format finding; the checkout installed and built first, for its real p4 on the payload's Node),
 #             the app, its UI tests and the packaged app's tests compiled (xcodebuild build-for-testing: every test plan
-#             of the scheme), contents.ts checked (scripts/check-ts.sh) and the release scripts' tests
-#             (scripts/test-scripts.sh)
+#             of the scheme) and the release scripts' tests (scripts/test-scripts.sh)
 #   daemons   env-daemons.yml with `stamp`: every system's pi-env daemon of the commit, as artifacts named `pi-env-*`
 #   p4-build  p4-build.yml, on Ubuntu, after daemons: the commit's p4 of those daemons, the one build the app and the
 #             command-line install ship, tried as installed (p4's release test against it), uploaded as one tar
@@ -89,8 +88,8 @@ jobs:
           "$bin/shellcheck" scripts/*.sh scripts/test/*.sh
           "$bin/shfmt" -d scripts
 
-      # The payload's Node, which p4 accepts: PiKit's test of the checkout's real p4 runs on it (`PI_ROAM_NODE`), and
-      # contents.ts's checks and tests below. The runner's login shell has an older one.
+      # The payload's Node, which p4 accepts: PiKit's test of the checkout's real p4 runs on it (`PI_ROAM_NODE`). The
+      # runner's login shell has an older one.
       - name: Read the payload's Node version
         id: node
         run: |
@@ -122,11 +121,6 @@ jobs:
         run: |
           xcodebuild build-for-testing -quiet -scheme Pi -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO \
             -destination 'platform=macOS,arch=arm64'
-
-      # contents.ts's types, lint and format, with the checkout's tsc and Biome. It goes when F4 moves contents.ts to
-      # Swift.
-      - name: Check contents.ts
-        run: ./scripts/check-ts.sh
 
       - name: The release scripts' tests
         run: ./scripts/test-scripts.sh
